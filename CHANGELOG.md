@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.7] - 2026-11-29
+
 ### Fixed
 - Sidebar: folded sections no longer jump open or shut a moment after a page appears. A section was remembered by its place, and the site adds entries after load (a pending-DMs notice), which shifted the places onto other sections; now a section is remembered by its first link. Folded sections open once after the update, fold them again.
 
