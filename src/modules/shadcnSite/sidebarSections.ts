@@ -1,36 +1,76 @@
 // Collapsible sidebar sections: a click on a section heading ("Creators", "Posts", "Account"...) folds its links
-// away like a tree branch, with a chevron. The folded set is remembered and lives as an attribute on <html>
-// (set at document start too), so a folded section never flashes open on load; the hiding itself is CSS.
+// away like a tree branch, with a chevron. The folded set is remembered and lives as an attribute on <html> plus
+// a small stylesheet (both set at document start too), so a folded section never flashes open on load.
+// A section is known by its first link (Creators by /artists, Community by its Telegram link...), not by its
+// place: the site adds entries after load (a pending-DMs notice), which used to shift the places and fold or open
+// the wrong section a moment after the page appeared.
 // The link of the current page stays visible inside a folded section.
 // Our only nodes are the chevrons in the headings; clicks are handled by one delegated listener, so headings
 // restored from an htmx history snapshot keep working.
 
 import { readStored, writeStored } from '../../state/gmStorage';
+import { keepInHead } from '../../core/page';
 import { t } from '../../i18n';
 
 const STORE_KEY = 'ui.sidebar.collapsed';
 const HTML_ATTR = 'data-kdl-sb-collapsed';
 const KEY_ATTR = 'data-kdl-sb';
 const CHEVRON = 'kdl-sb-chev';
-const MAX_SECTIONS = 16;
+const STYLE_ID = 'kdl-sb-fold';
+const SKIN = 'html[data-kdl-ui~="shadcn"]';
 const HEADING = '.global-sidebar > .global-sidebar-entry > .global-sidebar-entry-item.header';
 
-const stored = (): string[] => String(readStored<string>(STORE_KEY, '') || '').split(/\s+/).filter(Boolean);
+// Keys are "h:" + the first link's href, URI-encoded (so without spaces). Older positional keys ("s3") are
+// dropped: they were the ones that pointed at the wrong section
+const stored = (): string[] =>
+  String(readStored<string>(STORE_KEY, '') || '').split(/\s+/).filter((key) => key.startsWith('h:'));
 
-/** Puts the remembered folded set on <html> (document start and mount) */
-export function syncCollapsedSections(): void {
-  const value = stored().join(' ');
-  if (value) document.documentElement.setAttribute(HTML_ATTR, value);
-  else document.documentElement.removeAttribute(HTML_ATTR);
+const cssString = (value: string): string => JSON.stringify(value.replace(/[\r\n]/g, ' '));
+
+/** The rules for the folded sections, matched by their first link (rewritten whole on every change) */
+function foldRules(keys: string[]): string {
+  return keys
+    .map((key) => {
+      let href: string;
+      try {
+        href = decodeURIComponent(key.slice(2));
+      } catch {
+        return '';
+      }
+      const entry = `${SKIN} .global-sidebar > .global-sidebar-entry:has(> a.global-sidebar-entry-item[href=${cssString(href)}])`;
+      return [
+        `${entry} > .global-sidebar-entry-item:not(.header):not([data-kdl-active]) { display: none !important; }`,
+        `${entry} > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(-90deg); }`,
+        `${entry}.stuck-bottom > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(180deg); }`,
+      ].join('\n');
+    })
+    .join('\n');
 }
 
-function keyOf(heading: Element): string {
-  const entry = heading.parentElement!;
-  return `s${Array.prototype.indexOf.call(entry.parentElement!.children, entry) + 1}`;
+/** Puts the remembered folded set on <html> and in its stylesheet (document start and mount) */
+export function syncCollapsedSections(): void {
+  const keys = stored();
+  const value = keys.join(' ');
+  if (value) document.documentElement.setAttribute(HTML_ATTR, value);
+  else document.documentElement.removeAttribute(HTML_ATTR);
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = keepInHead(document.createElement('style'));
+    style.id = STYLE_ID;
+    (document.head ?? document.documentElement).append(style);
+  }
+  const css = foldRules(keys);
+  if (style.textContent !== css) style.textContent = css;
+}
+
+function keyOf(heading: Element): string | null {
+  const href = heading.parentElement?.querySelector(':scope > a.global-sidebar-entry-item[href]')?.getAttribute('href');
+  return href ? `h:${encodeURIComponent(href)}` : null;
 }
 
 function toggle(heading: HTMLElement): void {
   const key = heading.getAttribute(KEY_ATTR) || keyOf(heading);
+  if (!key) return;
   const set = new Set(stored());
   if (set.has(key)) set.delete(key);
   else set.add(key);
@@ -54,7 +94,8 @@ export function decorateSidebarSections(): void {
     // A heading with nothing under it has nothing to fold
     if (!heading.parentElement?.querySelector(':scope > .global-sidebar-entry-item:not(.header)')) return;
     const key = keyOf(heading);
-    heading.setAttribute(KEY_ATTR, key);
+    if (!key) return;
+    if (heading.getAttribute(KEY_ATTR) !== key) heading.setAttribute(KEY_ATTR, key);
     heading.setAttribute('role', 'button');
     heading.tabIndex = 0;
     heading.setAttribute('aria-expanded', String(!folded.has(key)));
@@ -78,6 +119,7 @@ export function undecorateSidebarSections(): void {
     heading.removeAttribute('title');
   });
   document.documentElement.removeAttribute(HTML_ATTR);
+  document.getElementById(STYLE_ID)?.remove();
 }
 
 function onClick(event: MouseEvent): void {
@@ -110,16 +152,8 @@ export function installSidebarSections(): () => void {
 
 const chevronMask = `url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
 
-/** Skin CSS: heading affordance and the hiding of folded sections (one rule per possible position) */
-export const sidebarSectionsCss = (): string => {
-  const rules: string[] = [];
-  for (let n = 1; n <= MAX_SECTIONS; n++) {
-    const scope = `html[${HTML_ATTR}~="s${n}"] .global-sidebar > .global-sidebar-entry:nth-child(${n})`;
-    rules.push(`${scope} > .global-sidebar-entry-item:not(.header):not([data-kdl-active]) { display: none !important; }`);
-    rules.push(`${scope} > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(-90deg); }`);
-    rules.push(`${scope}.stuck-bottom > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(180deg); }`);
-  }
-  return `
+/** Skin CSS: the heading affordance (the folding rules are in the #kdl-sb-fold sheet, see syncCollapsedSections) */
+export const sidebarSectionsCss = (): string => `
 .global-sidebar-entry-item.header[${KEY_ATTR}] { cursor: pointer; user-select: none; border-radius: calc(var(--kdl-radius) - 2px); transition: color 0.15s ease, background-color 0.15s ease; }
 .global-sidebar-entry-item.header[${KEY_ATTR}]:hover { color: var(--kdl-foreground); background: color-mix(in srgb, var(--kdl-accent) 60%, transparent); }
 .global-sidebar-entry-item.header[${KEY_ATTR}]:focus-visible { outline: 2px solid var(--kdl-ring); outline-offset: -2px; }
@@ -127,6 +161,4 @@ export const sidebarSectionsCss = (): string => {
 /* The section pinned to the bottom (Community) opens upwards: its links sit above its heading */
 .global-sidebar > .global-sidebar-entry.stuck-bottom:has(> [${KEY_ATTR}]) { display: flex; flex-direction: column; }
 .global-sidebar > .global-sidebar-entry.stuck-bottom > .global-sidebar-entry-item.header[${KEY_ATTR}] { order: 1; }
-${rules.join('\n')}
 `;
-};

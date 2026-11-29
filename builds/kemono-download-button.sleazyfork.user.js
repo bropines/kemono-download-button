@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.6
+// @version      2.2.7
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -737,7 +737,7 @@ ${pseudo} { content: ""; position: absolute; visibility: visible; pointer-events
   }
   const ATTR$2 = "data-kdl-cloak";
   const READY$1 = "data-kdl-ready";
-  const STYLE_ID$4 = "kdl-cloak-style";
+  const STYLE_ID$5 = "kdl-cloak-style";
   const FAILSAFE_MS = 2500;
   const FAILSAFE_RETRY_MS = 400;
   const HOLD_MS = 150;
@@ -844,10 +844,10 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     return document.documentElement.hasAttribute(ATTR$2);
   }
   function cloak(path = window.location.pathname, builtinOnly = false, skeleton2 = "now", tail = false) {
-    let style = document.getElementById(STYLE_ID$4);
+    let style = document.getElementById(STYLE_ID$5);
     if (!style) {
       style = keepInHead(document.createElement("style"));
-      style.id = STYLE_ID$4;
+      style.id = STYLE_ID$5;
       (document.head || document.documentElement).appendChild(style);
     }
     const css2 = skeleton2 === "none" ? NO_SKELETON : cloakCss(path, builtinOnly);
@@ -1445,53 +1445,53 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     new MutationObserver(onMutations).observe(document.body, { childList: true, subtree: true });
   }
   function css(rules) {
-    let cssString = "";
+    let cssString2 = "";
     for (const [selector, properties] of Object.entries(rules)) {
       if (selector.startsWith("@media") || selector.startsWith("@supports")) {
-        cssString += `${selector} {
+        cssString2 += `${selector} {
 `;
         for (const [subSelector, subProps] of Object.entries(properties)) {
-          cssString += `  ${subSelector} {
+          cssString2 += `  ${subSelector} {
 `;
           for (const [prop, value] of Object.entries(subProps)) {
             const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-            cssString += `    ${kebabProp}: ${value};
+            cssString2 += `    ${kebabProp}: ${value};
 `;
           }
-          cssString += `  }
+          cssString2 += `  }
 `;
         }
-        cssString += `}
+        cssString2 += `}
 `;
       } else if (selector.startsWith("@keyframes")) {
-        cssString += `${selector} {
+        cssString2 += `${selector} {
 `;
         for (const [step2, stepProps] of Object.entries(properties)) {
-          cssString += `  ${step2} {
+          cssString2 += `  ${step2} {
 `;
           for (const [prop, value] of Object.entries(stepProps)) {
             const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-            cssString += `    ${kebabProp}: ${value};
+            cssString2 += `    ${kebabProp}: ${value};
 `;
           }
-          cssString += `  }
+          cssString2 += `  }
 `;
         }
-        cssString += `}
+        cssString2 += `}
 `;
       } else {
-        cssString += `${selector} {
+        cssString2 += `${selector} {
 `;
         for (const [prop, value] of Object.entries(properties)) {
           const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-          cssString += `  ${kebabProp}: ${value};
+          cssString2 += `  ${kebabProp}: ${value};
 `;
         }
-        cssString += `}
+        cssString2 += `}
 `;
       }
     }
-    return cssString;
+    return cssString2;
   }
   const postCardStyles = css({
     ".user-card, .post-card": {
@@ -6154,7 +6154,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.6";
+    return "2.2.7";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -9213,7 +9213,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     listeners$2.add(listener);
     return () => listeners$2.delete(listener);
   }
-  const STYLE_ID$3 = "kdl-settings-styles";
+  const STYLE_ID$4 = "kdl-settings-styles";
   const settingsStyles = css({
     ".kdl-settings": { height: "min(760px, calc(calc(100 * var(--kdl-vh, 1vh)) - 32px))" },
     ".kdl-settings [hidden]": { display: "none !important" },
@@ -9488,7 +9488,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     }
   });
   function ensureSettingsStyles() {
-    addKitStyles(STYLE_ID$3, settingsStyles);
+    addKitStyles(STYLE_ID$4, settingsStyles);
   }
   const MIN_INTERVAL_MS = 1050;
   const MAX_ACTIVE = 5;
@@ -19282,7 +19282,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
   async function toggleSettingsModal(forceShow, tab) {
     await openSettings(tab);
   }
-  const STYLE_ID$2 = "kdl-global-styles";
+  const STYLE_ID$3 = "kdl-global-styles";
   let stylesInjected = false;
   let styleElement = null;
   function ensureStylesInjected() {
@@ -19291,7 +19291,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       return;
     }
     stylesInjected = true;
-    const existing = document.getElementById(STYLE_ID$2);
+    const existing = document.getElementById(STYLE_ID$3);
     if (existing instanceof HTMLStyleElement) {
       styleElement = existing;
       return;
@@ -19300,14 +19300,14 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       try {
         const result = GM_addStyle(CSS_STYLES);
         styleElement = result instanceof HTMLStyleElement ? result : Array.from(document.querySelectorAll("style")).find((node2) => node2.textContent === CSS_STYLES) || null;
-        if (styleElement) keepInHead(styleElement).id = STYLE_ID$2;
+        if (styleElement) keepInHead(styleElement).id = STYLE_ID$3;
         return;
       } catch (error) {
         debugLog("GM_addStyle failed, falling back to a <style> element:", error);
       }
     }
     styleElement = keepInHead(document.createElement("style"));
-    styleElement.id = STYLE_ID$2;
+    styleElement.id = STYLE_ID$3;
     styleElement.textContent = CSS_STYLES;
     (document.head || document.documentElement).appendChild(styleElement);
   }
@@ -22605,7 +22605,7 @@ ${theme.script}`, cleanups: [] };
       );
     }
   });
-  const STYLE_ID$1 = "kdl-themes-styles";
+  const STYLE_ID$2 = "kdl-themes-styles";
   const PREVIEW_DEBOUNCE_MS = 400;
   const ACTION_HINTS = {
     hide: "themes.transform.hint.hide",
@@ -22680,9 +22680,9 @@ ${theme.script}`, cleanups: [] };
   });
   function ensureStyles() {
     const root2 = getKitRoot();
-    if (root2.getElementById(STYLE_ID$1)) return;
+    if (root2.getElementById(STYLE_ID$2)) return;
     const style = document.createElement("style");
-    style.id = STYLE_ID$1;
+    style.id = STYLE_ID$2;
     style.textContent = styles$6 + themePreviewStyles;
     root2.appendChild(style);
   }
@@ -25983,21 +25983,50 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   const HTML_ATTR = "data-kdl-sb-collapsed";
   const KEY_ATTR = "data-kdl-sb";
   const CHEVRON = "kdl-sb-chev";
-  const MAX_SECTIONS = 16;
+  const STYLE_ID$1 = "kdl-sb-fold";
+  const SKIN = 'html[data-kdl-ui~="shadcn"]';
   const HEADING = ".global-sidebar > .global-sidebar-entry > .global-sidebar-entry-item.header";
-  const stored$1 = () => String(readStored(STORE_KEY$1, "") || "").split(/\s+/).filter(Boolean);
+  const stored$1 = () => String(readStored(STORE_KEY$1, "") || "").split(/\s+/).filter((key) => key.startsWith("h:"));
+  const cssString = (value) => JSON.stringify(value.replace(/[\r\n]/g, " "));
+  function foldRules(keys) {
+    return keys.map((key) => {
+      let href;
+      try {
+        href = decodeURIComponent(key.slice(2));
+      } catch {
+        return "";
+      }
+      const entry = `${SKIN} .global-sidebar > .global-sidebar-entry:has(> a.global-sidebar-entry-item[href=${cssString(href)}])`;
+      return [
+        `${entry} > .global-sidebar-entry-item:not(.header):not([data-kdl-active]) { display: none !important; }`,
+        `${entry} > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(-90deg); }`,
+        `${entry}.stuck-bottom > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(180deg); }`
+      ].join("\n");
+    }).join("\n");
+  }
   function syncCollapsedSections() {
-    const value = stored$1().join(" ");
+    const keys = stored$1();
+    const value = keys.join(" ");
     if (value) document.documentElement.setAttribute(HTML_ATTR, value);
     else document.documentElement.removeAttribute(HTML_ATTR);
+    let style = document.getElementById(STYLE_ID$1);
+    if (!style) {
+      style = keepInHead(document.createElement("style"));
+      style.id = STYLE_ID$1;
+      (document.head ?? document.documentElement).append(style);
+    }
+    const css2 = foldRules(keys);
+    if (style.textContent !== css2) style.textContent = css2;
   }
   function keyOf$2(heading) {
-    const entry = heading.parentElement;
-    return `s${Array.prototype.indexOf.call(entry.parentElement.children, entry) + 1}`;
+    var _a, _b;
+    const href = (_b = (_a = heading.parentElement) == null ? void 0 : _a.querySelector(":scope > a.global-sidebar-entry-item[href]")) == null ? void 0 : _b.getAttribute("href");
+    return href ? `h:${encodeURIComponent(href)}` : null;
   }
   function toggle(heading) {
     var _a;
     const key = heading.getAttribute(KEY_ATTR) || keyOf$2(heading);
+    if (!key) return;
     const set = new Set(stored$1());
     if (set.has(key)) set.delete(key);
     else set.add(key);
@@ -26017,7 +26046,8 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       var _a;
       if (!((_a = heading.parentElement) == null ? void 0 : _a.querySelector(":scope > .global-sidebar-entry-item:not(.header)"))) return;
       const key = keyOf$2(heading);
-      heading.setAttribute(KEY_ATTR, key);
+      if (!key) return;
+      if (heading.getAttribute(KEY_ATTR) !== key) heading.setAttribute(KEY_ATTR, key);
       heading.setAttribute("role", "button");
       heading.tabIndex = 0;
       heading.setAttribute("aria-expanded", String(!folded.has(key)));
@@ -26031,6 +26061,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     });
   }
   function undecorateSidebarSections() {
+    var _a;
     document.querySelectorAll(`.${CHEVRON}`).forEach((node2) => node2.remove());
     document.querySelectorAll(`[${KEY_ATTR}]`).forEach((heading) => {
       heading.removeAttribute(KEY_ATTR);
@@ -26040,6 +26071,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       heading.removeAttribute("title");
     });
     document.documentElement.removeAttribute(HTML_ATTR);
+    (_a = document.getElementById(STYLE_ID$1)) == null ? void 0 : _a.remove();
   }
   function onClick$1(event) {
     var _a, _b;
@@ -26068,15 +26100,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     };
   }
   const chevronMask = `url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
-  const sidebarSectionsCss = () => {
-    const rules = [];
-    for (let n = 1; n <= MAX_SECTIONS; n++) {
-      const scope = `html[${HTML_ATTR}~="s${n}"] .global-sidebar > .global-sidebar-entry:nth-child(${n})`;
-      rules.push(`${scope} > .global-sidebar-entry-item:not(.header):not([data-kdl-active]) { display: none !important; }`);
-      rules.push(`${scope} > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(-90deg); }`);
-      rules.push(`${scope}.stuck-bottom > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(180deg); }`);
-    }
-    return `
+  const sidebarSectionsCss = () => `
 .global-sidebar-entry-item.header[${KEY_ATTR}] { cursor: pointer; user-select: none; border-radius: calc(var(--kdl-radius) - 2px); transition: color 0.15s ease, background-color 0.15s ease; }
 .global-sidebar-entry-item.header[${KEY_ATTR}]:hover { color: var(--kdl-foreground); background: color-mix(in srgb, var(--kdl-accent) 60%, transparent); }
 .global-sidebar-entry-item.header[${KEY_ATTR}]:focus-visible { outline: 2px solid var(--kdl-ring); outline-offset: -2px; }
@@ -26084,9 +26108,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
 /* The section pinned to the bottom (Community) opens upwards: its links sit above its heading */
 .global-sidebar > .global-sidebar-entry.stuck-bottom:has(> [${KEY_ATTR}]) { display: flex; flex-direction: column; }
 .global-sidebar > .global-sidebar-entry.stuck-bottom > .global-sidebar-entry-item.header[${KEY_ATTR}] { order: 1; }
-${rules.join("\n")}
 `;
-  };
   const GRID = "#main .card-list__items";
   const ATTR$1 = "data-kdl-tail";
   const VAR = "--kdl-tail-shift";
