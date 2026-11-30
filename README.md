@@ -58,7 +58,7 @@ Greasemonkey 4 is not supported: it only offers the `GM.*` API.
 - Empty sections hidden, viewed posts marked, adjustable card grid, and an optional built-in ad blocker.
 
 ### Translation
-- **Text**: the post title, its content and every comment get their own translate button. Google and Yandex work without a key; OpenAI-compatible APIs (OpenAI, Gemini, OpenRouter, local servers), native Gemini and DeepL need one.
+- **Text**: the post title, its content and every comment get their own translate button. Google (the default), Yandex, Lara and free DeepL work without a key; OpenAI-compatible APIs (OpenAI, Gemini, OpenRouter, local servers), native Gemini and DeepL need one. If one fails, others can be tried in the order you choose (off by default).
 - **Text inside images** through Google Lens, rendered in place the way Chrome's Lens overlay does it: manga mode, two ways of erasing the original, line spacing, re-wrapping, and answers remembered across reloads. No key needed.
 
 ## Development

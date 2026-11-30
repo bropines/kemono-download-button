@@ -17,7 +17,7 @@ export const SETTING_CHOICES: Partial<Record<Key, readonly (string | number)[]>>
   imageTranslateAlign: ['auto', 'left', 'center', 'right'],
   imageTranslateVertical: ['auto', 'keep', 'horizontal'],
   imageTranslateSharpness: [1, 2, 3],
-  translationProvider: ['none', 'gemini', 'openai', 'deepl', 'yandex', 'google'],
+  translationProvider: ['none', 'gemini', 'openai', 'deepl', 'yandex', 'google', 'lara', 'deeplfree'],
   deeplApiTier: ['free', 'pro'],
   downloadPanelPosition: ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'bottom-center'],
   bulkDownloadMode: ['single', 'multiple'],

@@ -4,6 +4,20 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+### Added
+- Sidebar: the Account section folds too, with the arrow on its right; "Account" itself still opens the account page.
+- Sidebar: drag its right edge to make it wider or narrower (176 to 320 px, wide screens). A double click on the edge resets it; the arrow keys work too.
+- Translation: "If it fails, try other providers" in the settings. Choose the providers and their order; when one returns an error or does not answer, the next one gets the text. Off by default.
+- Translation: two more free providers without a key, Lara Translate and DeepL.
+
+### Changed
+- Translation is ready from the start: Google Translate is the default provider, and the target language follows the browser. Nothing is sent until you press a translate button, and choices you already made are kept.
+
+### Fixed
+- Sidebar: opening Community no longer moves the rest of the sidebar when the window is too short for all of it. Community stays at the bottom edge and opens upwards over the other entries, which scroll out from under it.
+- Settings backups: folded sidebar sections are restored again.
+- Russian: the import page and the Fanbox guide are translated again after the site moved Fanbox from the FANBOXSESSID cookie to Pixiv's PHPSESSID.
+
 ## [2.2.8] - 2026-12-01
 
 ### Fixed

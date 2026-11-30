@@ -1,8 +1,17 @@
-import { OPENAI_COMPATIBLE_PRESETS, TRANSLATION_LANGUAGES } from '../../../services/translators';
+import {
+  fallbackOrder,
+  isFreeProvider,
+  isProviderReady,
+  OPENAI_COMPATIBLE_PRESETS,
+  providerLabel,
+  TRANSLATION_LANGUAGES,
+  TRANSLATION_PROVIDERS,
+  type TranslationProvider,
+} from '../../../services/translators';
 import { saveSetting, state } from '../../../state/store';
 import { el } from '../../../utils/dom';
-import { field, select } from '../../kit';
-import { notifySaved, section, settingSelect, settingText, showWhen } from '../controls';
+import { button, checkbox, field, select } from '../../kit';
+import { notifySaved, section, settingSelect, settingSwitch, settingText, showWhen } from '../controls';
 import { registerSettingsSection } from '../registry';
 import { t } from '../../../i18n';
 
@@ -30,6 +39,66 @@ function openAiGroup(): HTMLElement {
   ]);
 }
 
+/** The fallback providers: a tick to use one, arrows to change the order they are tried in */
+function fallbackEditor(onChange: () => void): { node: HTMLElement; render: () => void } {
+  const list = el('ol', { id: 'kdl-translation-fallbacks', className: 'kdl-settings__order' });
+  const chosen = (): TranslationProvider[] => fallbackOrder(state.settings).filter((id) => id !== state.settings.translationProvider);
+
+  const save = async (next: TranslationProvider[], focus: string): Promise<void> => {
+    await saveSetting('translationFallbackOrder', next.join(','));
+    notifySaved();
+    onChange();
+    // The rows were rebuilt: keep the keyboard where it was
+    const target = list.querySelector<HTMLElement>(`${focus}:not(:disabled)`) ?? list.querySelector<HTMLElement>(focus.replace(/ .*/, ' input'));
+    target?.focus();
+  };
+
+  const row = (id: TranslationProvider, order: TranslationProvider[]): HTMLElement => {
+    const index = order.indexOf(id);
+    const used = index >= 0;
+    const label = providerLabel(id);
+    const move = (by: number, dir: string): void => {
+      const next = order.slice();
+      next.splice(index, 1);
+      next.splice(index + by, 0, id);
+      void save(next, `[data-provider="${id}"] [data-move="${dir}"]`);
+    };
+    const arrow = (by: number, dir: 'up' | 'down'): HTMLElement => {
+      const title = t(dir === 'up' ? 'settings.translation.fallbackUp' : 'settings.translation.fallbackDown', { provider: label });
+      const node = button({
+        icon: dir === 'up' ? 'chevron-up' : 'chevron-down', variant: 'ghost', size: 'icon', title, ariaLabel: title,
+        disabled: !used || index + by < 0 || index + by >= order.length,
+        onClick: () => move(by, dir),
+      });
+      node.dataset.move = dir;
+      return node;
+    };
+    const tick = checkbox({
+      checked: used,
+      onChange: (on) => void save(on ? [...order, id] : order.filter((other) => other !== id), `[data-provider="${id}"] input`),
+    });
+    const name = el('label', { className: 'kdl-settings__order-label' }, [
+      tick,
+      el('span', { textContent: used ? `${index + 1}. ${label}` : label }),
+      isProviderReady(id, state.settings) ? null : el('span', { className: 'kdl-settings__note', textContent: t('settings.translation.fallbackNotReady') }),
+    ]);
+    return el('li', { className: 'kdl-settings__order-row', dataset: { provider: id } }, [name, arrow(-1, 'up'), arrow(1, 'down')]);
+  };
+
+  const render = (): void => {
+    const order = chosen();
+    const rest = TRANSLATION_PROVIDERS.filter((id) => id !== state.settings.translationProvider && !order.includes(id));
+    list.replaceChildren(...[...order, ...rest].map((id) => row(id, order)));
+  };
+  return {
+    render,
+    node: el('div', { className: 'kdl-settings__nested' }, [
+      el('p', { className: 'kdl-settings__note', textContent: t('settings.translation.fallbackNote') }),
+      list,
+    ]),
+  };
+}
+
 registerSettingsSection({
   id: 'translation',
   title: 'Translation',
@@ -53,13 +122,26 @@ registerSettingsSection({
         { value: 'pro', label: 'Pro' },
       ]),
     ]);
-    const sync = (provider: string) => {
-      showWhen(freeNote, provider === 'google' || provider === 'yandex');
-      showWhen(openai, provider === 'openai');
-      showWhen(gemini, provider === 'gemini');
-      showWhen(deepl, provider === 'deepl');
-    };
-    sync(state.settings.translationProvider);
+    const fallbacks = fallbackEditor(() => sync());
+    const fallbackSwitch = settingSwitch(
+      'translationFallback',
+      t('settings.translation.fallback'),
+      t('settings.translation.fallbackDescription'),
+      () => sync()
+    );
+    function sync(): void {
+      const { translationProvider: provider, translationFallback } = state.settings;
+      const on = provider !== 'none' && translationFallback;
+      const uses = (id: TranslationProvider): boolean => provider === id || (on && fallbackOrder(state.settings).includes(id));
+      showWhen(freeNote, isFreeProvider(provider));
+      showWhen(fallbackSwitch, provider !== 'none');
+      showWhen(fallbacks.node, on);
+      showWhen(openai, uses('openai'));
+      showWhen(gemini, uses('gemini'));
+      showWhen(deepl, uses('deepl'));
+      fallbacks.render();
+    }
+    sync();
 
     const language = settingSelect(
       'translationLanguage',
@@ -76,14 +158,12 @@ registerSettingsSection({
       section(t('settings.translation.providerSection'), [
         settingSelect('translationProvider', t('settings.translation.provider'), t('settings.translation.providerDescription'), [
           { value: 'none', label: t('settings.translation.providerNone') },
-          { value: 'google', label: t('settings.translation.providerGoogle') },
-          { value: 'yandex', label: t('settings.translation.providerYandex') },
-          { value: 'openai', label: t('settings.translation.providerOpenai') },
-          { value: 'gemini', label: t('settings.translation.providerGemini') },
-          { value: 'deepl', label: 'DeepL' },
-        ], sync),
+          ...TRANSLATION_PROVIDERS.map((value) => ({ value, label: providerLabel(value) })),
+        ], () => sync()),
         language,
         freeNote,
+        fallbackSwitch,
+        fallbacks.node,
         openai,
         gemini,
         deepl,

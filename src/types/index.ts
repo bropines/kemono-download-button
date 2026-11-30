@@ -34,7 +34,11 @@ export interface DownloaderSettings {
   imageTranslateVertical: 'auto' | 'keep' | 'horizontal';
   imageTranslateMangaGrowth: number;
   imageTranslateFont: string;
-  translationProvider: 'none' | 'gemini' | 'openai' | 'deepl' | 'yandex' | 'google';
+  translationProvider: 'none' | 'gemini' | 'openai' | 'deepl' | 'yandex' | 'google' | 'lara' | 'deeplfree';
+  /** When the provider fails, try the ones in translationFallbackOrder */
+  translationFallback: boolean;
+  /** Provider ids in the order they are tried, comma-separated */
+  translationFallbackOrder: string;
   translationLanguage: string;
   geminiApiKey: string;
   translationModelName: string;

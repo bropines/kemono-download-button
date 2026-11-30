@@ -72,6 +72,11 @@ export const settingsStyles = css({
   },
   '.kdl-settings__row': { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' },
   '.kdl-settings__row > .kdl-ui-input, .kdl-settings__row > .kdl-ui-select': { flex: '1 1 160px', width: 'auto' },
+  '.kdl-settings__order': { display: 'flex', flexDirection: 'column', gap: '4px', margin: 0, padding: 0, listStyle: 'none' },
+  '.kdl-settings__order-row': { display: 'flex', alignItems: 'center', gap: '4px' },
+  '.kdl-settings__order-label': {
+    display: 'flex', flex: '1 1 auto', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', minWidth: 0, fontSize: '14px', cursor: 'pointer',
+  },
   '.kdl-settings__note': { fontSize: '13px', lineHeight: 1.4, color: 'var(--kdl-muted-foreground)' },
   '.kdl-settings__stat': { fontSize: '14px', fontVariantNumeric: 'tabular-nums' },
   '.kdl-settings__chips': { display: 'flex', flexWrap: 'wrap', gap: '6px' },

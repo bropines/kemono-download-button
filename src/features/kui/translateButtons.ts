@@ -1,6 +1,6 @@
 import type { IconName } from '../../config/icons';
 import { SELECTORS } from '../../config/selectors';
-import { isTranslationConfigured, translateText } from '../../services/translators';
+import { isTranslationConfigured, translateText, translationChain } from '../../services/translators';
 import { appState, getSettings, state } from '../../state/store';
 import { showMessage } from '../../ui/toast';
 import { el } from '../../utils/dom';
@@ -76,7 +76,7 @@ async function toggleTranslation(button: HTMLButtonElement): Promise<void> {
   setButtonState(button, 'loading');
   try {
     await getSettings();
-    const cacheKey = `${state.settings.translationProvider}:${state.settings.translationLanguage}:${text}`;
+    const cacheKey = `${translationChain(state.settings).join()}:${state.settings.translationLanguage}:${text}`;
     const translated = appState.translationCache[cacheKey] ?? (await translateText(text, state.settings));
     appState.translationCache[cacheKey] = translated;
     withoutKeptChildren(target, kind, () => {

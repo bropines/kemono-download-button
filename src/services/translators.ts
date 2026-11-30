@@ -1,6 +1,15 @@
 import { DownloaderSettings } from '../types';
-import { gmXmlhttpRequestWithRetries } from '../utils/http';
+import { abortError, gmXmlhttpRequestWithRetries, isAbortError } from '../utils/http';
 import { t } from '../i18n';
+
+export type TranslationProvider = Exclude<DownloaderSettings['translationProvider'], 'none'>;
+
+/** How a request is sent: cancelling, and the limits that let a chain of providers move on */
+interface Transport {
+  signal?: AbortSignal;
+  timeout?: number;
+  retryLimit?: number;
+}
 
 export interface TranslationLanguage {
   value: string;
@@ -49,6 +58,16 @@ const GOOGLE_API_KEY = 'AIzaSyATBXajvzQLTDHEQbcpq0Ihe0vWDHmO520';
 const YANDEX_API_URL = 'https://browser.translate.yandex.net/api/v1/tr.json/translate';
 const YANDEX_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 YaBrowser/26.6.0.0 Safari/537.36';
 
+// Keyless public endpoints, as in Glossa (github.com/bropines/glossa): Lara's web page and DeepL's free "one-shot"
+const LARA_API_URL = 'https://webapi.laratranslate.com/translate';
+const DEEPL_FREE_API_URL = 'https://oneshot-free.www.deepl.com/v1/translate';
+const LARA_MAX_CHARS = 4500;
+const DEEPL_FREE_MAX_CHARS = 1500;
+
+// With other providers to try, a stalled one must not hold the text up (a local model may need its time)
+const CHAIN_TIMEOUT_MS = 15000;
+const CHAIN_LLM_TIMEOUT_MS = 120000;
+
 const MACHINE_BATCH_CHARS = 4000;
 const MACHINE_BATCH_LINES = 100;
 
@@ -67,11 +86,27 @@ export function resolveLanguage(value: string): TranslationLanguage {
   return TRANSLATION_LANGUAGES.find((lang) => lang.code.split('-')[0] === browserCode) || TRANSLATION_LANGUAGES[2];
 }
 
-export function isTranslationConfigured(settings: DownloaderSettings): boolean {
-  switch (settings.translationProvider) {
-    case 'google':
-    case 'yandex':
-      return true;
+/** Every provider, in the order the settings list them */
+export const TRANSLATION_PROVIDERS: TranslationProvider[] = ['google', 'yandex', 'lara', 'deeplfree', 'openai', 'gemini', 'deepl'];
+
+export function providerLabel(provider: TranslationProvider): string {
+  switch (provider) {
+    case 'google': return t('settings.translation.providerGoogle');
+    case 'yandex': return t('settings.translation.providerYandex');
+    case 'lara': return t('settings.translation.providerLara');
+    case 'deeplfree': return t('settings.translation.providerDeeplFree');
+    case 'openai': return t('settings.translation.providerOpenai');
+    case 'gemini': return t('settings.translation.providerGemini');
+    default: return t('settings.translation.providerDeepl');
+  }
+}
+
+/** The public services that need no key */
+export const isFreeProvider = (provider: string): boolean => ['google', 'yandex', 'lara', 'deeplfree'].includes(provider);
+
+/** Has what it needs to translate (a key, an address) */
+export function isProviderReady(provider: TranslationProvider, settings: DownloaderSettings): boolean {
+  switch (provider) {
     case 'gemini':
       return !!settings.geminiApiKey;
     case 'deepl':
@@ -79,26 +114,72 @@ export function isTranslationConfigured(settings: DownloaderSettings): boolean {
     case 'openai':
       return !!settings.openaiBaseUrl && !!settings.openaiModel;
     default:
-      return false;
+      return isFreeProvider(provider);
   }
 }
 
-export async function translateText(text: string, settings: DownloaderSettings, signal?: AbortSignal): Promise<string> {
+/** The stored fallback order: known providers, each once */
+export function fallbackOrder(settings: DownloaderSettings): TranslationProvider[] {
+  const ids = String(settings.translationFallbackOrder || '').split(',').map((id) => id.trim());
+  return [...new Set(ids)].filter((id): id is TranslationProvider => (TRANSLATION_PROVIDERS as string[]).includes(id));
+}
+
+/** The providers a text is tried with: the chosen one, then (when switched on) the others in their order */
+export function translationChain(settings: DownloaderSettings): TranslationProvider[] {
+  if (settings.translationProvider === 'none') return [];
+  const chain = [settings.translationProvider, ...(settings.translationFallback ? fallbackOrder(settings) : [])];
+  return [...new Set(chain)].filter((provider) => isProviderReady(provider, settings));
+}
+
+export const isTranslationConfigured = (settings: DownloaderSettings): boolean => translationChain(settings).length > 0;
+
+function translateWith(provider: TranslationProvider, text: string, settings: DownloaderSettings, transport: Transport): Promise<string> {
   const language = resolveLanguage(settings.translationLanguage);
-  switch (settings.translationProvider) {
+  switch (provider) {
     case 'google':
-      return translateByLines(text, (lines) => translateGoogle(lines, language.code, signal));
+      return translateByLines(text, (lines) => translateGoogle(lines, language.code, transport));
     case 'yandex':
-      return translateByLines(text, (lines) => translateYandex(lines, language.code, signal));
+      return translateByLines(text, (lines) => translateYandex(lines, language.code, transport));
+    case 'lara':
+      return translateByPieces(text, LARA_MAX_CHARS, (piece) => translateLara(piece, language.code, transport));
+    case 'deeplfree':
+      return translateByPieces(text, DEEPL_FREE_MAX_CHARS, (piece) => translateDeepLFree(piece, language.code, transport));
     case 'deepl':
-      return translateDeepL(text, language.code, settings, signal);
+      return translateDeepL(text, language.code, settings, transport);
     case 'gemini':
-      return translateGemini(text, language.name, settings, signal);
+      return translateGemini(text, language.name, settings, transport);
     case 'openai':
-      return translateOpenAiCompatible(text, language.name, settings, signal);
+      return translateOpenAiCompatible(text, language.name, settings, transport);
     default:
-      throw new Error(t('kui.translate.error.unsupported', { provider: settings.translationProvider }));
+      throw new Error(t('kui.translate.error.unsupported', { provider }));
   }
+}
+
+/** Translates with the chosen provider; when it fails and fallbacks are on, with the next ones. The whole text is
+    always one provider's work. Cancelling stops the chain. */
+export async function translateText(text: string, settings: DownloaderSettings, signal?: AbortSignal): Promise<string> {
+  const chain = translationChain(settings);
+  if (!chain.length) throw new Error(t('kui.translate.error.unsupported', { provider: settings.translationProvider }));
+  if (chain.length === 1) return translateWith(chain[0], text, settings, { signal });
+
+  const failures: string[] = [];
+  for (const [index, provider] of chain.entries()) {
+    if (signal?.aborted) throw abortError();
+    try {
+      const translated = await translateWith(provider, text, settings, {
+        signal,
+        timeout: provider === 'openai' || provider === 'gemini' ? CHAIN_LLM_TIMEOUT_MS : CHAIN_TIMEOUT_MS,
+        // The next provider is the retry; the last one has the usual retries
+        ...(index < chain.length - 1 ? { retryLimit: 0 } : {}),
+      });
+      if (translated.trim()) return translated;
+      failures.push(`${providerLabel(provider)}: ${t('kui.translate.error.empty')}`);
+    } catch (error: any) {
+      if (signal?.aborted || isAbortError(error)) throw error;
+      failures.push(`${providerLabel(provider)}: ${error?.message || error}`);
+    }
+  }
+  throw new Error(failures.join('; '));
 }
 
 const escapeHtml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -140,16 +221,53 @@ async function translateByLines(text: string, translateBatch: (lines: string[]) 
   return lines.join('\n');
 }
 
-/** Google machine translation of up to ~100 short lines, one answer per line (search uses it for names) */
-export function translateLinesGoogle(lines: string[], targetCode: string, signal?: AbortSignal): Promise<string[]> {
-  return translateGoogle(lines, targetCode, signal);
+/** Cuts a text into pieces of at most `max` characters that join back into it: at a line break, else after a
+    sentence or a space */
+export function splitText(text: string, max: number): string[] {
+  const pieces: string[] = [];
+  let rest = text;
+  while (rest.length > max) {
+    const head = rest.slice(0, max);
+    let cut = head.lastIndexOf('\n') + 1;
+    for (const pattern of [/[.!?。！？]+\s*/g, /\s+/g]) {
+      if (cut) break;
+      const last = [...head.matchAll(pattern)].pop();
+      if (last) cut = last.index! + last[0].length;
+    }
+    // Never through a surrogate pair (an emoji)
+    if (!cut) cut = /[\uD800-\uDBFF]$/.test(head) ? max - 1 : max;
+    pieces.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  if (rest) pieces.push(rest);
+  return pieces;
 }
 
-async function translateGoogle(lines: string[], targetCode: string, signal?: AbortSignal): Promise<string[]> {
+// Services that keep line breaks get whole paragraphs (more context); the space around a piece is put back as it was
+async function translateByPieces(text: string, max: number, translatePiece: (piece: string) => Promise<string>): Promise<string> {
+  let result = '';
+  for (const piece of splitText(text, max)) {
+    const body = piece.trim();
+    if (!body) {
+      result += piece;
+      continue;
+    }
+    const start = piece.indexOf(body);
+    result += piece.slice(0, start) + (await translatePiece(body)).trim() + piece.slice(start + body.length);
+  }
+  return result;
+}
+
+/** Google machine translation of up to ~100 short lines, one answer per line (search uses it for names) */
+export function translateLinesGoogle(lines: string[], targetCode: string, signal?: AbortSignal): Promise<string[]> {
+  return translateGoogle(lines, targetCode, { signal });
+}
+
+async function translateGoogle(lines: string[], targetCode: string, transport: Transport): Promise<string[]> {
   const response = await gmXmlhttpRequestWithRetries({
     method: 'POST',
     url: GOOGLE_API_URL,
-    signal,
+    ...transport,
     headers: { 'Content-Type': 'application/json+protobuf', 'X-Goog-API-Key': GOOGLE_API_KEY },
     // translateHtml parses markup: escape the plain text going in, decode entities coming out
     data: JSON.stringify([[lines.map(escapeHtml), 'auto', targetCode], 'wt_lib']),
@@ -159,13 +277,13 @@ async function translateGoogle(lines: string[], targetCode: string, signal?: Abo
   return translations.map((item: unknown) => decodeHtmlEntities(String(item ?? '')));
 }
 
-async function translateYandex(lines: string[], targetCode: string, signal?: AbortSignal): Promise<string[]> {
+async function translateYandex(lines: string[], targetCode: string, transport: Transport): Promise<string[]> {
   // Only the target language is passed, so Yandex detects the source; it has no Traditional Chinese
   const lang = targetCode.split('-')[0];
   const response = await gmXmlhttpRequestWithRetries({
     method: 'POST',
     url: `${YANDEX_API_URL}?srv=browser_video_translation&lang=${encodeURIComponent(lang)}`,
-    signal,
+    ...transport,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': YANDEX_USER_AGENT },
     // Text goes in the body: long posts would exceed URL limits as query parameters
     data: new URLSearchParams(lines.map((line) => ['text', line])).toString(),
@@ -185,13 +303,48 @@ function deeplTargetCode(code: string): string {
   return upper;
 }
 
-async function translateDeepL(text: string, targetCode: string, settings: DownloaderSettings, signal?: AbortSignal): Promise<string> {
+async function translateLara(text: string, targetCode: string, transport: Transport): Promise<string> {
+  const target = targetCode === 'zh-CN' ? 'zh-Hans' : targetCode === 'zh-TW' ? 'zh-Hant' : targetCode;
+  const response = await gmXmlhttpRequestWithRetries({
+    method: 'POST',
+    url: LARA_API_URL,
+    ...transport,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    // An empty source: detect it
+    data: JSON.stringify({ q: text, source: '', target, instructions: [] }),
+    responseType: 'json',
+  });
+  const output = response.response?.content?.translation;
+  if (typeof output !== 'string' || !output) throw new Error(response.response?.error?.message || 'Unexpected response from Lara');
+  return output;
+}
+
+// The codes are case-sensitive here (unlike the API with a key): for a target it does not know, the service answers
+// with English and no error, so the one language of ours it lacks (Thai) is refused before asking.
+// It answers 429 after a burst of requests.
+const DEEPL_FREE_CODES: Record<string, string> = { en: 'en-US', pt: 'pt-PT', 'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant' };
+async function translateDeepLFree(text: string, targetCode: string, transport: Transport): Promise<string> {
+  if (targetCode === 'th') throw new Error(t('kui.translate.error.language'));
+  const response = await gmXmlhttpRequestWithRetries({
+    method: 'POST',
+    url: DEEPL_FREE_API_URL,
+    ...transport,
+    headers: { 'Content-Type': 'application/json' },
+    data: JSON.stringify({ text: [text], target_lang: DEEPL_FREE_CODES[targetCode] ?? targetCode, usage_type: 'translate' }),
+    responseType: 'json',
+  });
+  const output = response.response?.translations?.[0]?.text;
+  if (typeof output !== 'string' || !output) throw new Error(response.response?.message || 'Unexpected response from DeepL');
+  return output;
+}
+
+async function translateDeepL(text: string, targetCode: string, settings: DownloaderSettings, transport: Transport): Promise<string> {
   if (!settings.deeplApiKey) throw new Error(t('kui.translate.error.deeplKey'));
   const baseUrl = settings.deeplApiTier === 'pro' ? 'https://api.deepl.com' : 'https://api-free.deepl.com';
   const response = await gmXmlhttpRequestWithRetries({
     method: 'POST',
     url: `${baseUrl}/v2/translate`,
-    signal,
+    ...transport,
     headers: { Authorization: `DeepL-Auth-Key ${settings.deeplApiKey}`, 'Content-Type': 'application/json' },
     data: JSON.stringify({ text: [text], target_lang: deeplTargetCode(targetCode) }),
     responseType: 'json',
@@ -201,14 +354,14 @@ async function translateDeepL(text: string, targetCode: string, settings: Downlo
   return output.trim();
 }
 
-async function translateGemini(text: string, languageName: string, settings: DownloaderSettings, signal?: AbortSignal): Promise<string> {
+async function translateGemini(text: string, languageName: string, settings: DownloaderSettings, transport: Transport): Promise<string> {
   if (!settings.geminiApiKey) throw new Error(t('kui.translate.error.geminiKey'));
   const storedModel = settings.translationModelName?.trim();
   const model = !storedModel || storedModel === LEGACY_GEMINI_MODEL ? DEFAULT_GEMINI_MODEL : storedModel;
   const response = await gmXmlhttpRequestWithRetries({
     method: 'POST',
     url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-    signal,
+    ...transport,
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiApiKey },
     data: JSON.stringify({
       systemInstruction: { parts: [{ text: llmInstruction(languageName) }] },
@@ -221,7 +374,7 @@ async function translateGemini(text: string, languageName: string, settings: Dow
   return output.trim();
 }
 
-async function translateOpenAiCompatible(text: string, languageName: string, settings: DownloaderSettings, signal?: AbortSignal): Promise<string> {
+async function translateOpenAiCompatible(text: string, languageName: string, settings: DownloaderSettings, transport: Transport): Promise<string> {
   const baseUrl = (settings.openaiBaseUrl || '').trim().replace(/\/+$/, '');
   if (!baseUrl) throw new Error(t('kui.translate.error.openaiUrl'));
   if (!settings.openaiModel) throw new Error(t('kui.translate.error.openaiModel'));
@@ -233,7 +386,7 @@ async function translateOpenAiCompatible(text: string, languageName: string, set
   const response = await gmXmlhttpRequestWithRetries({
     method: 'POST',
     url: `${baseUrl}/chat/completions`,
-    signal,
+    ...transport,
     headers,
     data: JSON.stringify({
       model: settings.openaiModel,

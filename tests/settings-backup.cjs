@@ -55,7 +55,7 @@ function makeBrowser() {
   a.gm.set('kui_comments_layout', 'grid');
   a.gm.set('kui.video.loop', true);
   a.gm.set('i18n.lang', 'ru');
-  a.gm.set('ui.sidebar.collapsed', 's1 s3');
+  a.gm.set('ui.sidebar.collapsed', 'h:%2Faccount h:https%3A%2F%2Ft.me%2Fpawchivest');
   a.gm.set('mod.creators.overview.collapsed.tags', true);
   a.gm.set('postBlocks.order', JSON.stringify(['files', 'content', 'downloads', 'videos']));
   const themes = a.require('src/modules/restyle/store.ts');

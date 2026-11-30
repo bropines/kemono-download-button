@@ -5,7 +5,9 @@
 // place: the site adds entries after load (a pending-DMs notice), which used to shift the places and fold or open
 // the wrong section a moment after the page appeared.
 // The link of the current page stays visible inside a folded section.
-// Our only nodes are the chevrons in the headings; clicks are handled by one delegated listener, so headings
+// The Account heading is a link to the account page and stays one: its chevron is a button of its own beside it.
+// Community is pinned to the bottom (sticky, see layout.ts) and opens upwards over the sidebar: nothing else moves.
+// Our only nodes are the chevrons and that button; clicks are handled by one delegated listener, so headings
 // restored from an htmx history snapshot keep working.
 
 import { readStored, writeStored } from '../../state/gmStorage';
@@ -19,6 +21,8 @@ const CHEVRON = 'kdl-sb-chev';
 const STYLE_ID = 'kdl-sb-fold';
 const SKIN = 'html[data-kdl-ui~="shadcn"]';
 const HEADING = '.global-sidebar > .global-sidebar-entry > .global-sidebar-entry-item.header';
+const LINK_HEADING = '.global-sidebar > .global-sidebar-entry > a.global-sidebar-entry-item.account-header';
+const TOGGLE = 'kdl-sb-toggle';
 
 // Keys are "h:" + the first link's href, URI-encoded (so without spaces). Older positional keys ("s3") are
 // dropped: they were the ones that pointed at the wrong section
@@ -39,9 +43,9 @@ function foldRules(keys: string[]): string {
       }
       const entry = `${SKIN} .global-sidebar > .global-sidebar-entry:has(> a.global-sidebar-entry-item[href=${cssString(href)}])`;
       return [
-        `${entry} > .global-sidebar-entry-item:not(.header):not([data-kdl-active]) { display: none !important; }`,
-        `${entry} > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(-90deg); }`,
-        `${entry}.stuck-bottom > .global-sidebar-entry-item.header .${CHEVRON} { transform: rotate(180deg); }`,
+        `${entry} > .global-sidebar-entry-item:not(.header, .account-header, [data-kdl-active]) { display: none !important; }`,
+        `${entry} > [${KEY_ATTR}] .${CHEVRON} { transform: rotate(-90deg); }`,
+        `${entry}.stuck-bottom > [${KEY_ATTR}] .${CHEVRON} { transform: rotate(180deg); }`,
       ].join('\n');
     })
     .join('\n');
@@ -74,17 +78,36 @@ function toggle(heading: HTMLElement): void {
   const set = new Set(stored());
   if (set.has(key)) set.delete(key);
   else set.add(key);
-  // The section pinned to the bottom (Community) opens upwards: its links come above the heading, which stays
-  // where it was on screen (when the sidebar has to grow, it scrolls by the same amount)
-  const bar = heading.closest('.global-sidebar');
-  const before = heading.getBoundingClientRect().top;
   writeStored(STORE_KEY, [...set].join(' '));
   syncCollapsedSections();
   heading.setAttribute('aria-expanded', String(!set.has(key)));
-  if (bar && heading.parentElement?.classList.contains('stuck-bottom')) {
-    const shift = heading.getBoundingClientRect().top - before;
-    if (Math.abs(shift) > 0.5) bar.scrollTop += shift;
+}
+
+function addChevron(parent: Element): void {
+  if (parent.querySelector(`.${CHEVRON}`)) return;
+  const chevron = document.createElement('span');
+  chevron.className = CHEVRON;
+  chevron.setAttribute('aria-hidden', 'true');
+  parent.append(chevron);
+}
+
+/** The chevron button beside a heading that is a link (Account) */
+function decorateLinkHeading(heading: HTMLElement, folded: Set<string>): void {
+  const entry = heading.parentElement;
+  const key = keyOf(heading);
+  if (!entry || !key || !entry.querySelector(':scope > .global-sidebar-entry-item:not(.account-header)')) return;
+  let button = entry.querySelector<HTMLButtonElement>(`:scope > .${TOGGLE}`);
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = TOGGLE;
+    heading.after(button);
   }
+  if (button.getAttribute(KEY_ATTR) !== key) button.setAttribute(KEY_ATTR, key);
+  button.setAttribute('aria-expanded', String(!folded.has(key)));
+  button.title = t('sidebar.toggleSection');
+  button.setAttribute('aria-label', t('sidebar.toggleSection'));
+  addChevron(button);
 }
 
 /** Marks the headings (role, chevron); idempotent, so it can run on every update */
@@ -100,16 +123,13 @@ export function decorateSidebarSections(): void {
     heading.tabIndex = 0;
     heading.setAttribute('aria-expanded', String(!folded.has(key)));
     heading.title = t('sidebar.toggleSection');
-    if (!heading.querySelector(`.${CHEVRON}`)) {
-      const chevron = document.createElement('span');
-      chevron.className = CHEVRON;
-      chevron.setAttribute('aria-hidden', 'true');
-      heading.append(chevron);
-    }
+    addChevron(heading);
   });
+  document.querySelectorAll<HTMLElement>(LINK_HEADING).forEach((heading) => decorateLinkHeading(heading, folded));
 }
 
 export function undecorateSidebarSections(): void {
+  document.querySelectorAll(`.${TOGGLE}`).forEach((node) => node.remove());
   document.querySelectorAll(`.${CHEVRON}`).forEach((node) => node.remove());
   document.querySelectorAll<HTMLElement>(`[${KEY_ATTR}]`).forEach((heading) => {
     heading.removeAttribute(KEY_ATTR);
@@ -132,7 +152,8 @@ function onClick(event: MouseEvent): void {
 function onKey(event: KeyboardEvent): void {
   if (event.key !== 'Enter' && event.key !== ' ') return;
   const heading = (event.target as Element | null)?.closest?.<HTMLElement>(`[${KEY_ATTR}]`);
-  if (!heading) return;
+  // A real button clicks itself on these keys
+  if (!heading || heading instanceof HTMLButtonElement) return;
   event.preventDefault();
   toggle(heading);
 }
@@ -158,6 +179,16 @@ export const sidebarSectionsCss = (): string => `
 .global-sidebar-entry-item.header[${KEY_ATTR}]:hover { color: var(--kdl-foreground); background: color-mix(in srgb, var(--kdl-accent) 60%, transparent); }
 .global-sidebar-entry-item.header[${KEY_ATTR}]:focus-visible { outline: 2px solid var(--kdl-ring); outline-offset: -2px; }
 .${CHEVRON} { flex: 0 0 auto; width: 14px; height: 14px; margin-left: auto; background: currentColor; opacity: 0.7; -webkit-mask: ${chevronMask} center / contain no-repeat; mask: ${chevronMask} center / contain no-repeat; transition: transform 0.15s ease; }
+/* Account: the heading stays a link, the chevron beside it folds */
+.global-sidebar > .global-sidebar-entry:has(> .${TOGGLE}) { position: relative; }
+.global-sidebar > .global-sidebar-entry > .${TOGGLE} {
+  position: absolute; top: 6px; right: 0; display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem;
+  margin: 0; padding: 0; border: 0; border-radius: calc(var(--kdl-radius) - 2px); background: transparent;
+  color: var(--kdl-muted-foreground); cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease;
+}
+.global-sidebar > .global-sidebar-entry > .${TOGGLE}:hover { color: var(--kdl-foreground); background: color-mix(in srgb, var(--kdl-foreground) 10%, transparent); }
+.global-sidebar > .global-sidebar-entry > .${TOGGLE}:focus-visible { outline: 2px solid var(--kdl-ring); outline-offset: -2px; }
+.${TOGGLE} > .${CHEVRON} { margin: 0; }
 /* The section pinned to the bottom (Community) opens upwards: its links sit above its heading */
 .global-sidebar > .global-sidebar-entry.stuck-bottom:has(> [${KEY_ATTR}]) { display: flex; flex-direction: column; }
 .global-sidebar > .global-sidebar-entry.stuck-bottom > .global-sidebar-entry-item.header[${KEY_ATTR}] { order: 1; }

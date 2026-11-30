@@ -30,6 +30,7 @@ import { pagesCss } from './css/pages';
 import { shadcnCreatorTransform, shadcnPagesTransform } from './pages';
 import { communityLinks, installLogoutConfirm } from './chrome';
 import { decorateSidebarSections, installSidebarSections, sidebarSectionsCss, syncCollapsedSections } from './sidebarSections';
+import { ensureSidebarHandle, installSidebarResize, sidebarResizeCss, syncSidebarWidth } from './sidebarResize';
 import { centerTailCss, clearCenterTail, installCenterTail, syncCenterTail } from './centerTail';
 import { ACCENT_OPTIONS, BASE_OPTIONS, SURFACE_OPTIONS, paletteCss } from './palette';
 
@@ -184,7 +185,7 @@ function overlaySidebar(get: SettingGetter): () => void {
     const bar = sidebarOpen();
     if (!bar) return;
     const target = event.target as Element | null;
-    if (!target || target.closest('#burgor, .close-sidebar')) return;
+    if (!target || target.closest('#burgor, .close-sidebar, .kdl-sb-resizer')) return;
     if (bar.contains(target)) {
       if (target.closest('a[href]')) setTimeout(closeSidebar, 0);
       return;
@@ -314,7 +315,7 @@ export const shadcnSiteModule: KdlModule = {
       hint: 'Over the page: the sidebar starts closed, opens from the menu button and closes on a click outside it.',
     },
   ],
-  styles: scoped(() => tokensCss() + baseCss() + formsCss() + layoutCss() + sidebarSectionsCss() + centerTailCss),
+  styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarSectionsCss() + centerTailCss),
   mount(ctx) {
     setFlag(true);
     const get: SettingGetter = (key) => ctx.settings.get(key);
@@ -337,6 +338,7 @@ export const shadcnSiteModule: KdlModule = {
     ctx.onCleanup(() => communityLinks.unmount?.(ctx));
     ctx.onCleanup(installLogoutConfirm());
     ctx.onCleanup(installSidebarSections());
+    ctx.onCleanup(installSidebarResize());
     ctx.onCleanup(installCenterTail());
     ctx.onCleanup(clearLayout);
     ctx.onCleanup(() => {
@@ -360,6 +362,7 @@ export const shadcnSiteModule: KdlModule = {
     syncPalette((key) => ctx.settings.get(key));
     communityLinks.update?.(ctx);
     decorateSidebarSections();
+    ensureSidebarHandle();
     syncCenterTail();
   },
   // The sidebar is outside the swapped content: its entries are not taken out before an htmx snapshot (that made
@@ -371,6 +374,7 @@ export const shadcnSiteModule: KdlModule = {
     const get: SettingGetter = (key) => getModuleSetting(SHADCN_ID, key);
     setFlag(true);
     syncCollapsedSections();
+    syncSidebarWidth();
     syncPalette(get);
     syncWidth(get);
     syncLayout(get);

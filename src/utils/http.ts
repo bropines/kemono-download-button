@@ -272,7 +272,8 @@ async function fetchFileStreaming(url: string, signal: AbortSignal | undefined, 
 }
 
 export async function gmXmlhttpRequestWithRetries(details: any): Promise<any> {
-  const maxRetries = state.settings.enableDownloadRetries ? Number(state.settings.downloadRetryCount) || 0 : 0;
+  // `retryLimit`: at most this many retries, whatever the settings say (a caller with another way to go on)
+  const maxRetries = Math.min(details.retryLimit ?? Infinity, state.settings.enableDownloadRetries ? Number(state.settings.downloadRetryCount) || 0 : 0);
   const retryDelay = state.settings.downloadRetryDelay;
   let retries = 0;
   let redirects = 0;
@@ -282,7 +283,7 @@ export async function gmXmlhttpRequestWithRetries(details: any): Promise<any> {
   let currentUrl = details.url;
   const visited = new Set<string>([currentUrl]);
   // The signal is ours, not a GM_xmlhttpRequest option (and it can't be cloned into the extension)
-  const { signal, ...requestDetails } = details as { signal?: AbortSignal; [key: string]: any };
+  const { signal, retryLimit, ...requestDetails } = details as { signal?: AbortSignal; retryLimit?: number; [key: string]: any };
   const wantsBytes = requestDetails.responseType === 'arraybuffer';
   const canPageFetch = wantsBytes && typeof fetch === 'function' && /^get$/i.test(String(requestDetails.method || 'GET'));
   const inactivity = Number(requestDetails.timeout) > 0 ? Number(requestDetails.timeout) : 0;

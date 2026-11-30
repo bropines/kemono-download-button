@@ -44,7 +44,12 @@ export const layoutCss = (): string => `
   scrollbar-width: none;
 }
 .global-sidebar-entry { gap: 1px; margin: 0 8px; padding: 6px 0; }
-.global-sidebar-entry.stuck-bottom { margin-top: auto; }
+/* Community stays at the bottom edge (over the sidebar's 8px padding) and, when the sidebar is too short for
+   everything, lies over the entries behind it: opening it moves nothing. They scroll out from under it. */
+.global-sidebar > .global-sidebar-entry.stuck-bottom {
+  position: sticky; z-index: 1; bottom: -8px; flex-shrink: 0; margin-top: auto; margin-bottom: -8px; padding-bottom: 14px;
+  background-color: inherit; box-shadow: 0 -1px 0 var(--kdl-border);
+}
 .global-sidebar-entry.clickable-header-entry { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--kdl-border); }
 .global-sidebar-entry-item {
   gap: 8px;

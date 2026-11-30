@@ -97,6 +97,8 @@ export default {
   'kui.translate.showOriginal': 'Show original',
   'kui.translate.failed': 'Translation failed: {message}',
   'kui.translate.error.unsupported': 'Provider {provider} is not supported.',
+  'kui.translate.error.empty': 'empty answer',
+  'kui.translate.error.language': 'this target language is not supported',
   'kui.translate.error.deeplKey': 'DeepL API key is missing in settings.',
   'kui.translate.error.geminiKey': 'Gemini API key is missing in settings.',
   'kui.translate.error.openaiUrl': 'OpenAI-compatible base URL is missing in settings.',

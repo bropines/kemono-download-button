@@ -20,6 +20,9 @@ interface Entry {
 const COMMENT_LAYOUTS = ['list', 'grid', 'carousel'];
 const LANGUAGE = /^(auto|[a-z]{2,3}(-[A-Za-z0-9]{2,8})?)$/;
 
+const SIDEBAR_SECTION = "(?:s\\d{1,2}|h:[\\w.!~*'()%-]{1,500})";
+const SIDEBAR_SECTIONS = new RegExp(`^(?:${SIDEBAR_SECTION}(?: ${SIDEBAR_SECTION}){0,30})?$`);
+
 const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0;
 
 function storedNumber(key: string, fallback: number): Entry {
@@ -86,10 +89,14 @@ function interfaceEntries(): Record<string, Entry> {
       get: () => readStored(LANG_SETTING_KEY, 'auto') || 'auto',
       set: (value) => typeof value === 'string' && LANGUAGE.test(value) && (setLanguageSetting(value), true),
     },
-    // Folded sidebar sections: "s1 s3"
+    // Folded sidebar sections by their first link: "h:%2Faccount h:%2Fimporter" (older files: places, "s1 s3")
     'ui.sidebar.collapsed': {
       get: () => String(readStored<string>('ui.sidebar.collapsed', '') || ''),
-      set: (value) => typeof value === 'string' && /^(s\d{1,2}( s\d{1,2})*)?$/.test(value.trim()) && (writeStored('ui.sidebar.collapsed', value.trim()), true),
+      set: (value) => typeof value === 'string' && SIDEBAR_SECTIONS.test(value.trim()) && (writeStored('ui.sidebar.collapsed', value.trim()), true),
+    },
+    'ui.sidebar.width': {
+      get: () => readStored<number>('ui.sidebar.width', 192),
+      set: (value) => isCount(value) && value >= 176 && value <= 320 && (writeStored('ui.sidebar.width', value), true),
     },
     // Folded blocks on creator pages
     ...Object.fromEntries(['announcements', 'tags', 'links'].map((id) => {
