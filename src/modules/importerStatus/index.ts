@@ -509,6 +509,47 @@ function undo(): void {
   lastCount = 0;
 }
 
+// ---- The site's repeated log ----
+
+// The site sets a page up at htmx:historyRestore and at an htmx:afterSettle around #main, each time with an empty
+// memory of the log: on a section that already shows it (a page from the history, one set up before) it appends
+// the whole log once more, a still running poll of the earlier set-up adds new lines twice, and "Reverse order"
+// gets a second listener that cancels the first. Such a section is replaced by a copy with an empty log just
+// before: the site fills it once, and whatever the earlier set-up still does goes to the detached section.
+// Lines are not compared: a log may repeat a line for real.
+const prepared = new WeakSet<Element>();
+
+function resetBeforeSiteSetup(event: Event): void {
+  if (event.type === 'htmx:afterSettle') {
+    // The site's own condition: without its set-up nothing would fill the log again
+    const target = (event as CustomEvent).detail?.target as Element | undefined;
+    if (target?.id !== 'main' && !target?.querySelector?.('#main')) return;
+  }
+  let section = document.querySelector(SECTION);
+  if (!section) return;
+  if (prepared.has(section) || section.querySelector('.log-list > *')) {
+    undo();
+    const fresh = section.cloneNode(true) as Element;
+    fresh.querySelector('.log-list')?.replaceChildren();
+    section.replaceWith(fresh);
+    section = fresh;
+  }
+  prepared.add(section);
+}
+
+// On window in the capture phase: before the site's listeners on <body>
+const SETUP_EVENTS = ['htmx:historyRestore', 'htmx:afterSettle'];
+
+function mount(): void {
+  SETUP_EVENTS.forEach((type) => window.addEventListener(type, resetBeforeSiteSetup, true));
+  enhance();
+}
+
+function unmount(): void {
+  SETUP_EVENTS.forEach((type) => window.removeEventListener(type, resetBeforeSiteSetup, true));
+  undo();
+}
+
 const styles = `
 ${SECTION} .import__status[${MARK}-state] {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content;
@@ -629,8 +670,8 @@ export const importerStatusModule: KdlModule = {
   // Part of the redesign: switched off with it
   requires: ['ui.shadcn'],
   styles,
-  mount: enhance,
+  mount,
   update: enhance,
-  unmount: undo,
+  unmount,
   beforeSnapshot: undo,
 };

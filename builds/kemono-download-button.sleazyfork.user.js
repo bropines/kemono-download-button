@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.7
+// @version      2.2.8
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -316,7 +316,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     node2.textContent = typeof def.styles === "function" ? def.styles() : def.styles;
     (document.head || document.documentElement).appendChild(node2);
   }
-  function mount(record) {
+  function mount$1(record) {
     const { def } = record;
     if (!record.setupDone) {
       record.setupDone = true;
@@ -328,7 +328,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     if (def.mount) safely(record, "mount", () => def.mount(record.ctx));
     emit$1({ type: "mounted", id: def.id });
   }
-  function unmount(record) {
+  function unmount$1(record) {
     if (!record.mounted) return;
     const { def } = record;
     record.mounted = false;
@@ -347,16 +347,16 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     const list = ordered();
     const want2 = new Map(list.map((r) => [r.def.id, isEligible(r.def.id) && matchesPage(r.def, page)]));
     [...list].reverse().forEach((r) => {
-      if (r.mounted && !want2.get(r.def.id)) unmount(r);
+      if (r.mounted && !want2.get(r.def.id)) unmount$1(r);
     });
     list.forEach((r) => {
       syncStyle(r, isEligible(r.def.id));
-      if (!r.mounted && want2.get(r.def.id)) mount(r);
+      if (!r.mounted && want2.get(r.def.id)) mount$1(r);
     });
   }
   function unmountPageScoped() {
     [...ordered()].reverse().forEach((r) => {
-      if (r.def.pages !== "any") unmount(r);
+      if (r.def.pages !== "any") unmount$1(r);
     });
   }
   function bootEarlyFor(page) {
@@ -5877,14 +5877,14 @@ ul.tabs .tab a.active { background: var(--anchour-colour1-primary, #99ddff); col
     }
     const raws = Array.isArray(d.themes) ? d.themes : d.theme ? [d.theme] : [];
     if (!raws.length) throw new ThemeError(t("themes.error.noThemes"));
-    const prepared = raws.map((raw) => {
+    const prepared2 = raws.map((raw) => {
       const r = { ...raw };
       delete r.script;
       const theme = sanitizeTheme({ ...r, id: newThemeId(), origin: "import", enabled: false });
       assertSize(theme);
       return theme;
     });
-    return prepared.map(saveTheme);
+    return prepared2.map(saveTheme);
   }
   const MAX_THEMES = 50;
   const isObject$1 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
@@ -5896,7 +5896,7 @@ ul.tabs .tab a.active { background: var(--anchour-colour1-primary, #99ddff); col
   function prepareThemes(value) {
     if (!Array.isArray(value) || value.length > MAX_THEMES) return null;
     const existing = new Map(userThemes().map((theme) => [theme.id, theme]));
-    const prepared = [];
+    const prepared2 = [];
     for (const raw of value) {
       if (!isObject$1(raw) || typeof raw.name !== "string" || !raw.name.trim()) return null;
       if (raw.css !== void 0 && typeof raw.css !== "string") return null;
@@ -5908,9 +5908,9 @@ ul.tabs .tab a.active { background: var(--anchour-colour1-primary, #99ddff); col
       const before = existing.get(id);
       const theme = sanitizeTheme(before ? { ...before, ...rest, id, origin: before.origin, script: before.script } : { ...rest, id, origin: "import" }, id);
       if (themeSize(theme) > MAX_THEME_BYTES) return null;
-      prepared.push(theme);
+      prepared2.push(theme);
     }
-    return prepared;
+    return prepared2;
   }
   function prompt$3() {
     const vars = THEME_VARS.map((def) => `  - \`${def.name}\` (${def.kind}${def.placeholder ? `, e.g. ${def.placeholder}` : ""}): drives ${[...def.site, ...def.kit].join(", ") || def.rules.map(([selector, prop]) => `${selector} ${prop}`).join("; ")}`).join("\n");
@@ -6154,7 +6154,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.7";
+    return "2.2.8";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -28636,6 +28636,33 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     document.querySelectorAll(`[${MARK$4}-root]`).forEach((n) => n.removeAttribute(`${MARK$4}-root`));
     lastCount = 0;
   }
+  const prepared = /* @__PURE__ */ new WeakSet();
+  function resetBeforeSiteSetup(event) {
+    var _a, _b, _c;
+    if (event.type === "htmx:afterSettle") {
+      const target2 = (_a = event.detail) == null ? void 0 : _a.target;
+      if ((target2 == null ? void 0 : target2.id) !== "main" && !((_b = target2 == null ? void 0 : target2.querySelector) == null ? void 0 : _b.call(target2, "#main"))) return;
+    }
+    let section2 = document.querySelector(SECTION$1);
+    if (!section2) return;
+    if (prepared.has(section2) || section2.querySelector(".log-list > *")) {
+      undo$5();
+      const fresh = section2.cloneNode(true);
+      (_c = fresh.querySelector(".log-list")) == null ? void 0 : _c.replaceChildren();
+      section2.replaceWith(fresh);
+      section2 = fresh;
+    }
+    prepared.add(section2);
+  }
+  const SETUP_EVENTS = ["htmx:historyRestore", "htmx:afterSettle"];
+  function mount() {
+    SETUP_EVENTS.forEach((type) => window.addEventListener(type, resetBeforeSiteSetup, true));
+    enhance$2();
+  }
+  function unmount() {
+    SETUP_EVENTS.forEach((type) => window.removeEventListener(type, resetBeforeSiteSetup, true));
+    undo$5();
+  }
   const styles$2 = `
 ${SECTION$1} .import__status[${MARK$4}-state] {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content;
@@ -28755,9 +28782,9 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
     // Part of the redesign: switched off with it
     requires: ["ui.shadcn"],
     styles: styles$2,
-    mount: enhance$2,
+    mount,
     update: enhance$2,
-    unmount: undo$5,
+    unmount,
     beforeSnapshot: undo$5
   };
   const KANA = /[぀-ヿㇰ-ㇿｦ-ﾟ]/;

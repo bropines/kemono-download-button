@@ -4,6 +4,9 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+### Fixed
+- Import status page: the log is no longer repeated after going back to the page. The site adds the whole log again each time it sets the page up, next to the lines already there; this also inflated the summary, doubled new lines of a running import and could break "Reverse order".
+
 ## [2.2.7] - 2026-11-29
 
 ### Fixed
