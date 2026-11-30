@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.10] - 2026-12-01
+
 ### Added
 - Sidebar: the Account section folds too, with the arrow on its right; "Account" itself still opens the account page.
 - Sidebar: drag its right edge to make it wider or narrower (176 to 320 px, wide screens). A double click on the edge resets it; the arrow keys work too.
