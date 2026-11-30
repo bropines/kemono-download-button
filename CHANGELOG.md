@@ -11,10 +11,12 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 - Translation: two more free providers without a key, Lara Translate and DeepL.
 
 ### Changed
+- Text and image translation have separate target languages (Settings: Translation and Images). A language you already chose stays for both until you change one.
 - Translation is ready from the start: Google Translate is the default provider, and the target language follows the browser. Nothing is sent until you press a translate button, and choices you already made are kept.
 
 ### Fixed
 - Sidebar: opening Community no longer moves the rest of the sidebar when the window is too short for all of it. Community stays at the bottom edge and opens upwards over the other entries, which scroll out from under it.
+- Image viewer: pictures are sharp on phones and other high-density screens. They were drawn at a half or a third of the screen's resolution and stretched, even though the original file was loaded.
 - Settings backups: folded sidebar sections are restored again.
 - Russian: the import page and the Fanbox guide are translated again after the site moved Fanbox from the FANBOXSESSID cookie to Pixiv's PHPSESSID.
 

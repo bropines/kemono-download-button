@@ -38,6 +38,27 @@ function makeBrowser() {
 }
 
 (async () => {
+  // ---- Text and image target languages -----------------------------------------------------------
+  const language = async (gm) => {
+    const b = makeBrowser();
+    Object.entries(gm).forEach(([key, value]) => b.gm.set(key, value));
+    await b.store.getSettings();
+    return b;
+  };
+  const fresh = await language({});
+  assert.equal(fresh.store.state.settings.imageTranslateLanguage, 'auto');
+  // Reload after choosing a language for text only
+  await fresh.store.saveSetting('translationLanguage', 'german');
+  const reloaded = await language(Object.fromEntries(fresh.gm));
+  assert.equal(reloaded.store.state.settings.imageTranslateLanguage, 'auto', 'a later text language never reaches images');
+  const upgraded = await language({ translationLanguage: 'japanese' });
+  assert.equal(upgraded.store.state.settings.imageTranslateLanguage, 'japanese', 'the shared choice is kept for images');
+  await upgraded.store.importSettings(JSON.stringify({ translationLanguage: 'korean' }));
+  assert.equal(upgraded.store.state.settings.imageTranslateLanguage, 'korean', 'an old backup sets both');
+  await upgraded.store.importSettings(JSON.stringify({ translationLanguage: 'french', imageTranslateLanguage: 'polish' }));
+  assert.equal(upgraded.store.state.settings.translationLanguage, 'french');
+  assert.equal(upgraded.store.state.settings.imageTranslateLanguage, 'polish', 'a new one sets each');
+
   // ---- A configured browser ----------------------------------------------------------------------
   const a = makeBrowser();
   await a.store.getSettings();

@@ -53,6 +53,10 @@ export const lightboxModule = {
   panel: null as HTMLElement | null,
   imageLinks: [] as HTMLAnchorElement[],
   currentIndex: 0,
+  // The canvas's size on screen. Zoom, position and gestures are all in these CSS pixels; the canvas itself holds
+  // device pixels (a phone has 2-3 per CSS pixel), and only drawing knows about them
+  viewWidth: 0,
+  viewHeight: 0,
   zoom: 1,
   offsetX: 0,
   offsetY: 0,
@@ -380,8 +384,13 @@ export const lightboxModule = {
     if (!this.canvas) return;
     const width = container?.clientWidth || window.innerWidth;
     const height = container?.clientHeight || window.innerHeight;
-    this.canvas.width = width;
-    this.canvas.height = height;
+    const density = window.devicePixelRatio || 1;
+    this.viewWidth = width;
+    this.viewHeight = height;
+    this.canvas.width = Math.round(width * density);
+    this.canvas.height = Math.round(height * density);
+    this.canvas.style.width = `${width}px`;
+    this.canvas.style.height = `${height}px`;
     this.drawImage();
   },
   // Only a loaded image can be drawn: one that is loading or failed makes drawImage throw
@@ -393,6 +402,7 @@ export const lightboxModule = {
     const shown = this.isTranslated && this.translation ? this.translation : this.image;
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     this.ctx.save();
+    this.ctx.scale(this.canvas.width / (this.viewWidth || this.canvas.width), this.canvas.height / (this.viewHeight || this.canvas.height));
     this.ctx.translate(this.offsetX, this.offsetY);
     this.ctx.scale(this.zoom, this.zoom);
     // Always in the original's size, whatever the resolution of what is shown: the translation is the
@@ -403,11 +413,9 @@ export const lightboxModule = {
   },
   resetPanZoom() {
     if (!this.isDrawable() || !this.canvas) return;
-    const hRatio = this.canvas.width / this.image.width;
-    const vRatio = this.canvas.height / this.image.height;
-    this.zoom = Math.min(hRatio, vRatio, 1);
-    this.offsetX = (this.canvas.width - this.image.width * this.zoom) / 2;
-    this.offsetY = (this.canvas.height - this.image.height * this.zoom) / 2;
+    this.zoom = this.fitZoom();
+    this.offsetX = (this.viewWidth - this.image.width * this.zoom) / 2;
+    this.offsetY = (this.viewHeight - this.image.height * this.zoom) / 2;
     this.drawImage();
   },
   handleWheel(e: WheelEvent) {
@@ -432,7 +440,7 @@ export const lightboxModule = {
   },
   fitZoom(): number {
     if (!this.isDrawable() || !this.canvas) return 1;
-    return Math.min(this.canvas.width / this.image.width, this.canvas.height / this.image.height, 1);
+    return Math.min(this.viewWidth / this.image.width, this.viewHeight / this.image.height, 1);
   },
   localPoint(e: { clientX: number; clientY: number }): { x: number; y: number } {
     const rect = this.canvas!.getBoundingClientRect();

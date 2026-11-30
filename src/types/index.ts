@@ -40,6 +40,8 @@ export interface DownloaderSettings {
   /** Provider ids in the order they are tried, comma-separated */
   translationFallbackOrder: string;
   translationLanguage: string;
+  /** Target language of image translation (Lens) */
+  imageTranslateLanguage: string;
   geminiApiKey: string;
   translationModelName: string;
   openaiBaseUrl: string;

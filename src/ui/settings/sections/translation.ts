@@ -4,7 +4,6 @@ import {
   isProviderReady,
   OPENAI_COMPATIBLE_PRESETS,
   providerLabel,
-  TRANSLATION_LANGUAGES,
   TRANSLATION_PROVIDERS,
   type TranslationProvider,
 } from '../../../services/translators';
@@ -12,6 +11,7 @@ import { saveSetting, state } from '../../../state/store';
 import { el } from '../../../utils/dom';
 import { button, checkbox, field, select } from '../../kit';
 import { notifySaved, section, settingSelect, settingSwitch, settingText, showWhen } from '../controls';
+import { languageSelect } from '../languageSelect';
 import { registerSettingsSection } from '../registry';
 import { t } from '../../../i18n';
 
@@ -143,16 +143,7 @@ registerSettingsSection({
     }
     sync();
 
-    const language = settingSelect(
-      'translationLanguage',
-      t('settings.translation.target'),
-      t('settings.translation.targetDescription'),
-      TRANSLATION_LANGUAGES.map(({ value, name }) => ({ value, label: name }))
-    );
-    // Older versions stored display names ("Russian"); options use lowercase values
-    const languageSelect = language.querySelector('select')!;
-    languageSelect.value = (state.settings.translationLanguage || 'auto').toLowerCase();
-    if (!languageSelect.value) languageSelect.value = 'auto';
+    const language = languageSelect('translationLanguage', t('settings.translation.target'), t('settings.translation.targetDescription'));
 
     container.append(
       section(t('settings.translation.providerSection'), [

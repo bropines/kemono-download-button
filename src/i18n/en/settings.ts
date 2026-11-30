@@ -231,7 +231,7 @@ export default {
   'settings.translation.providerOpenai': 'OpenAI-compatible LLM (GPT, Gemini, OpenRouter, local…)',
   'settings.translation.providerGemini': 'Gemini AI (native API)',
   'settings.translation.target': 'Target language',
-  'settings.translation.targetDescription': 'Also used by image translation.',
+  'settings.translation.targetDescription': 'For titles, posts and comments. Images have their own, in the Images section.',
   'settings.translation.freeNote': 'No API key needed: uses the public web translator, which may rate-limit very heavy use.',
   'settings.translation.preset': 'Preset',
   'settings.translation.presetDescription': 'Fills in the base URL and a default model for a known provider.',
@@ -251,6 +251,8 @@ export default {
   'settings.images.showButton': 'Show the Translate button on post images',
   'settings.images.showButtonDescription':
     'Translates text drawn inside an image, in the gallery and the lightbox. Needs no key; uses the target language from the Translation tab.',
+  'settings.images.target': 'Image target language',
+  'settings.images.targetDescription': 'For text inside images. Posts and comments have their own, in the Translation section.',
   'settings.images.persist': 'Remember across reloads',
   'settings.images.persistDescription':
     'Recognises a picture by its pixels, so reopening a post asks Lens nothing. Kept by this browser, per site.',

@@ -59,6 +59,7 @@ export const DEFAULT_SETTINGS: DownloaderSettings = {
   translationFallback: false,
   translationFallbackOrder: 'google,yandex,lara,deeplfree',
   translationLanguage: 'auto',
+  imageTranslateLanguage: 'auto',
   geminiApiKey: '',
   translationModelName: 'gemini-2.5-flash',
   openaiBaseUrl: 'https://api.openai.com/v1',

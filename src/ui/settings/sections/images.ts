@@ -1,8 +1,9 @@
-import { clearImageTranslationCache } from '../../../services/lensImages';
+import { clearImageTranslationCache, notifyLensDisplayChanged } from '../../../services/lensImages';
 import { el } from '../../../utils/dom';
 import { button, setButtonLoading } from '../../kit';
 import { showMessage } from '../../toast';
 import { section, settingSwitch } from '../controls';
+import { languageSelect } from '../languageSelect';
 import { registerSettingsSection } from '../registry';
 import { aiPackActions } from '../transfer';
 import { imageTranslationPack } from '../../../state/aiPacks';
@@ -35,6 +36,8 @@ registerSettingsSection({
           t('settings.images.showButton'),
           t('settings.images.showButtonDescription')
         ),
+        // Translations on screen are redrawn in the new language
+        languageSelect('imageTranslateLanguage', t('settings.images.target'), t('settings.images.targetDescription'), notifyLensDisplayChanged),
         settingSwitch(
           'imageTranslatePersist',
           t('settings.images.persist'),

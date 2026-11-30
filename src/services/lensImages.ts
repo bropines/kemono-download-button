@@ -62,8 +62,7 @@ export function lensSettings(): Settings {
   const settings = state.settings;
   return {
     ...LENS_DEFAULTS,
-    // The same target language the text translators use
-    targetLang: resolveLanguage(settings.translationLanguage).code,
+    targetLang: resolveLanguage(settings.imageTranslateLanguage).code,
     mangaMode: settings.imageTranslateManga,
     eraseMode: settings.imageTranslateErase,
     minReadablePx: Number(settings.imageTranslateMinPx) || 0,

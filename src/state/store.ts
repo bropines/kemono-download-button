@@ -175,7 +175,10 @@ export function inspectImport(jsonString: string): ImportPlan {
 export async function applyBackup(plan: ImportPlan): Promise<ImportResult> {
   if (plan.kind === 'ai' || plan.kind === 'theme') throw new Error(t('settings.import.notSettings'));
   await getSettings();
-  const values = plan.values;
+  // A backup from when text and images shared one target language
+  const values = 'translationLanguage' in plan.values && !('imageTranslateLanguage' in plan.values)
+    ? { ...plan.values, imageTranslateLanguage: plan.values.translationLanguage }
+    : plan.values;
   const applied: string[] = [];
   for (const key of Object.keys(DEFAULT_SETTINGS) as Array<keyof DownloaderSettings>) {
     if (!Object.prototype.hasOwnProperty.call(values, key)) continue;
@@ -238,6 +241,13 @@ export async function setDebug(enabled: boolean): Promise<void> {
 }
 
 function migrateMergedSettings(): void {
+  // Text and images used to share one target language: images keep the one chosen then. Written once, whatever it
+  // is, so a language chosen for text later never reaches images
+  if (!readStored('imageTranslateLanguage', '')) {
+    const shared = readStored('translationLanguage', '') || DEFAULT_SETTINGS.imageTranslateLanguage;
+    state.settings.imageTranslateLanguage = shared;
+    writeStored('imageTranslateLanguage', shared);
+  }
   // The old KUI session key moves into the downloader cookie once
   if (!readStored(SESSION_MIGRATED_KEY, false)) {
     const oldKey = kuiState.sessionKey.trim();
