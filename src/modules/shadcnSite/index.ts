@@ -28,7 +28,7 @@ import { creatorCss } from './css/creator';
 import { formsCss } from './css/forms';
 import { pagesCss } from './css/pages';
 import { shadcnCreatorTransform, shadcnPagesTransform } from './pages';
-import { communityLinks, installLogoutConfirm } from './chrome';
+import { accountSection, communityLinks, installLogoutConfirm } from './chrome';
 import { decorateSidebarSections, installSidebarSections, sidebarSectionsCss, syncCollapsedSections } from './sidebarSections';
 import { ensureSidebarHandle, installSidebarResize, sidebarResizeCss, syncSidebarWidth } from './sidebarResize';
 import { centerTailCss, clearCenterTail, installCenterTail, syncCenterTail } from './centerTail';
@@ -334,6 +334,8 @@ export const shadcnSiteModule: KdlModule = {
       }
     });
     labelHeaderLinks();
+    accountSection.mount?.(ctx);
+    ctx.onCleanup(() => accountSection.unmount?.(ctx));
     communityLinks.mount?.(ctx);
     ctx.onCleanup(() => communityLinks.unmount?.(ctx));
     ctx.onCleanup(installLogoutConfirm());
@@ -357,6 +359,7 @@ export const shadcnSiteModule: KdlModule = {
     });
   },
   update(ctx) {
+    accountSection.update?.(ctx);
     syncActive();
     labelHeaderLinks();
     syncPalette((key) => ctx.settings.get(key));

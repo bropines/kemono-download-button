@@ -1,6 +1,8 @@
 // Site chrome changes of the skin outside #main (the sidebar and the footer stay across htmx swaps):
 // - the footer links ([Contact] [API]) become entries of the sidebar's Community section and the footer
 //   bar is hidden; reversible (unmount, and before htmx stores a history snapshot, which copies <body>)
+// - the Account heading, a link on the site, becomes a plain heading like the others (so it folds like them),
+//   and the link to the account page the first entry under it
 // - Logout asks first in a kit dialog instead of the browser's confirm()
 
 import { icon, type IconName } from '../../config/icons';
@@ -12,6 +14,7 @@ import { reversibleTransform } from './reversibleTransform';
 
 const MARK = 'data-kdl-sk';
 const COMMUNITY = 'community';
+const ACCOUNT = 'account';
 // On <html>, outside the snapshot: the skin's layout sheet hides the footer while it is set
 const FOOTER_ATTR = 'data-kdl-sk-footer';
 
@@ -37,19 +40,17 @@ function footerIsOnlyLinks(footer: Element, links: HTMLAnchorElement[]): boolean
   return !/[^\s[\]|·•\-–—]/.test(rest);
 }
 
-function sidebarItem(link: HTMLAnchorElement): HTMLAnchorElement {
+/** A sidebar entry that stands in for a (hidden) link of the site */
+function sidebarItem(link: HTMLAnchorElement, mark: string, iconName: IconName, label: string): HTMLAnchorElement {
   const href = link.getAttribute('href') || '/';
   const item = document.createElement('a');
   item.className = 'global-sidebar-entry-item';
-  item.setAttribute(MARK, COMMUNITY);
+  item.setAttribute(MARK, mark);
   item.href = href;
   if (link.target) item.target = link.target;
   if (link.rel) item.rel = link.rel;
-  const name = FOOTER_ICONS.find(([match]) => match.test(href))?.[1] ?? 'link';
-  // The site's English text (without brackets): i18n.site translates the sidebar like the rest of it
-  const label = (originalText(link) || link.textContent || '').trim().replace(/^\[\s*|\s*\]$/g, '');
-  item.append(icon(name, 'global-sidebar-entry-item-icon'), document.createTextNode(label));
-  // A plain click goes through the site's own (hidden, htmx-boosted) footer link. Were this copy the request's
+  item.append(icon(iconName, 'global-sidebar-entry-item-icon'), document.createTextNode(label));
+  // A plain click goes through the site's own (hidden, htmx-boosted) link. Were this copy the request's
   // element, the history snapshot taken before the swap would detach it (beforeSnapshot strips the copies), htmx
   // would lose the inherited hx-select and swap the whole response into #main. Nothing else may see the click
   // (htmx may have boosted the copy too, which would send a second request).
@@ -65,6 +66,15 @@ function sidebarItem(link: HTMLAnchorElement): HTMLAnchorElement {
   return item;
 }
 
+/** The site's English text (without brackets): i18n.site translates the sidebar like the rest of it */
+const siteLabel = (link: Element): string =>
+  (originalText(link) || link.textContent || '').trim().replace(/^\[\s*|\s*\]$/g, '');
+
+function footerItem(link: HTMLAnchorElement): HTMLAnchorElement {
+  const href = link.getAttribute('href') || '/';
+  return sidebarItem(link, COMMUNITY, FOOTER_ICONS.find(([match]) => match.test(href))?.[1] ?? 'link', siteLabel(link));
+}
+
 function moveFooterLinks(): void {
   if (document.querySelector(`.global-sidebar [${MARK}="${COMMUNITY}"]`)) return;
   const footer = document.querySelector('.global-footer');
@@ -76,7 +86,7 @@ function moveFooterLinks(): void {
   const items = Array.from(entry.querySelectorAll<HTMLElement>(':scope > a.global-sidebar-entry-item'));
   const anchor = items.filter((item) => !/\bnofollow\b/.test(item.getAttribute('rel') || '')).pop()
     ?? entry.querySelector(':scope > .global-sidebar-entry-item.header');
-  const nodes = links.map(sidebarItem);
+  const nodes = links.map(footerItem);
   if (anchor) anchor.after(...nodes);
   else entry.append(...nodes);
   document.documentElement.setAttribute(FOOTER_ATTR, 'moved');
@@ -89,6 +99,36 @@ function restoreFooterLinks(): void {
 
 /** Footer links in the sidebar's Community section; the footer bar hidden */
 export const communityLinks = reversibleTransform(moveFooterLinks, restoreFooterLinks);
+
+const ACCOUNT_LINK = '.global-sidebar > .global-sidebar-entry > a.global-sidebar-entry-item.account-header';
+
+// Both nodes go before the site's link, which layout.ts hides then. Until then it is drawn as the heading, with
+// room for the entry below it, so nothing moves when they come in. The entry comes before the hidden link, so the
+// marker of the current page (the first match) is on the one that shows.
+function splitAccountHeading(): void {
+  const link = document.querySelector<HTMLAnchorElement>(ACCOUNT_LINK);
+  const entry = link?.parentElement;
+  if (!link || !entry) return;
+  const label = t('sidebar.profile');
+  const present = entry.querySelector<HTMLElement>(`:scope > a[${MARK}="${ACCOUNT}"]`);
+  if (present) {
+    // The language may have changed
+    if (present.lastChild && present.textContent !== label) present.lastChild.nodeValue = label;
+    return;
+  }
+  const heading = document.createElement('div');
+  heading.className = 'global-sidebar-entry-item header';
+  heading.setAttribute(MARK, ACCOUNT);
+  heading.textContent = siteLabel(link);
+  link.before(heading, sidebarItem(link, ACCOUNT, 'user', label));
+}
+
+function joinAccountHeading(): void {
+  document.querySelectorAll(`.global-sidebar [${MARK}="${ACCOUNT}"]`).forEach((node) => node.remove());
+}
+
+/** The Account heading as a plain heading, and the account page as an entry under it */
+export const accountSection = reversibleTransform(splitAccountHeading, joinAccountHeading);
 
 // Logout: the sidebar entry and the top bar link. The site asks with confirm() from an inline onclick;
 // a plain click is taken first (window, capture) and asked in a kit dialog. Modified and middle clicks

@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 41,
+  "version": 42,
   "ui": {
     "common.close": "Закрыть",
     "common.dismiss": "Скрыть",
@@ -1139,6 +1139,7 @@
     "mod.lists.infiniteScroll.setting.cacheDays.hint": "Как только у автора выходят новые посты, его страницы в кеше сбрасываются.",
     "mod.lists.infiniteScroll.setting.maxCards": "Спрашивать, прежде чем загрузить больше стольких карточек",
     "mod.lists.infiniteScroll.setting.maxCards.hint": "После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.",
+    "sidebar.profile": "Профиль",
     "sidebar.resize": "Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную",
     "sidebar.toggleSection": "Показать или скрыть раздел",
     "blocks.collapse": "Свернуть «{section}»",

@@ -166,6 +166,7 @@ export default {
 
   // ui.shadcn: confirmation before Logout
   'sidebar.toggleSection': 'Show or hide this section',
+  'sidebar.profile': 'Profile',
   'sidebar.resize': 'Drag to change the sidebar width, double-click to reset',
   'sk.logout.title': 'Log out of {site}?',
   'sk.logout.description': 'You will need to log in again to see your favorites and imports.',
