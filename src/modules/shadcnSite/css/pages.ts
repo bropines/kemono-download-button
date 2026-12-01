@@ -545,6 +545,8 @@ body:has(.site-section--home) .global-sidebar {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+/* A second translucent layer would be a darker box (sidebarOverlap.ts clips the entries under it) */
+body:has(.site-section--home) .global-sidebar > .global-sidebar-entry.stuck-bottom { background: none; }
 /* File hash search: a card with a drop zone for the file, an "or" divider and the hash field */
 .site-section--file-hash-search { max-width: 560px; margin-inline: auto; }
 #file-search {

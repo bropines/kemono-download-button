@@ -80,7 +80,7 @@ with HTTP 400. Upstream 2.14.1 sends the same request as text; taken from it:
   asked for; `gmTransport`. Tampermonkey and Violentmonkey still take the typed
   array first and never reach the text rung.
 
-One local change in `gm.ts`'s `ladder`, not upstream's: once the text form is
+Two local changes in `gm.ts`. The first, in `ladder` (upstream has it since 2.15.0): once the text form is
 what works, a request that has no text form goes straight to the page `fetch`
 rung. Search is such a request: upstream's `lens/search.ts` passes no `text`, and
 its messages cannot simply be written as JSON by the names in `gen/fields.ts`
@@ -89,6 +89,12 @@ an opaque blob). Upstream's ladder would repeat the two refused binary shapes
 and then stop, because the latch on the working transport drops the fetch rung.
 Whether a page `fetch` gets through depends on the site's CSP; the endpoint
 itself answers the CORS preflight.
+
+The second: the working transport is remembered apart for requests with no text
+form (`workingTextlessTransport`). With one latch, a search that got through by
+`fetch` moved every later translation to `fetch` as well, with no way back to
+the text form until the page was reloaded. This also covers a search made
+before any translation, when the text form is not known to work yet.
 
 ## Long strips as tiles (from upstream 2.14.1)
 

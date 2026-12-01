@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.11
+// @version      2.2.12
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -494,9 +494,9 @@ ${pseudo} { content: ""; position: absolute; visibility: visible; pointer-events
       right: clips(style.overflowX) ? Math.min(outer.right, rect.right) : outer.right
     };
   }
-  function within(rect, clip) {
-    const left = Math.max(rect.left, clip.left), right = Math.min(rect.right, clip.right);
-    const top2 = Math.max(rect.top, clip.top), bottom = Math.min(rect.bottom, clip.bottom);
+  function within(rect, clip2) {
+    const left = Math.max(rect.left, clip2.left), right = Math.min(rect.right, clip2.right);
+    const top2 = Math.max(rect.top, clip2.top), bottom = Math.min(rect.bottom, clip2.bottom);
     return right - left >= 2 && bottom - top2 >= 2 ? new DOMRect(left, top2, right - left, bottom - top2) : null;
   }
   function visible(el2, style) {
@@ -6178,7 +6178,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.11";
+    return "2.2.12";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -13137,6 +13137,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     };
   }
   let workingTransport = null;
+  let workingTextlessTransport = null;
   let workingEncoding = null;
   function ladder(hasBody, remember2, allowFetch, hasText = false) {
     const latchedEncoding = remember2 ? workingEncoding : null;
@@ -13146,7 +13147,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     if (hasBody && latchedEncoding === "text" && !hasText && allowFetch) {
       return [{ transport: "fetch", encoding: "typed" }];
     }
-    const latchedTransport = remember2 ? workingTransport : null;
+    const latchedTransport = !remember2 ? null : hasText ? workingTransport : workingTextlessTransport ?? workingTransport;
     return latchedTransport ? rungs.filter((rung) => rung.transport === latchedTransport) : rungs;
   }
   const BAD_REQUEST = 400;
@@ -13164,7 +13165,8 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       }
       if (response.status < 400) {
         if (remember2) {
-          workingTransport = rung.transport;
+          if (attempt.text) workingTransport = rung.transport;
+          else workingTextlessTransport = rung.transport;
           if (rung.transport === "gm") workingEncoding = rung.encoding;
         }
         return response;
@@ -15467,7 +15469,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     }
     scopes.forEach(translateScope);
   }
-  let observer$1 = null;
+  let observer$2 = null;
   const siteTranslationModule = {
     id: "i18n.site",
     name: "Translate the site",
@@ -15486,19 +15488,19 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     },
     // Translates the chrome while the page is still being parsed, so a new tab never shows the English menus
     early() {
-      if (getLanguage() === "en" || observer$1) return;
-      observer$1 = new MutationObserver(translateAdded);
-      observer$1.observe(document.documentElement, { childList: true, subtree: true });
+      if (getLanguage() === "en" || observer$2) return;
+      observer$2 = new MutationObserver(translateAdded);
+      observer$2.observe(document.documentElement, { childList: true, subtree: true });
     },
     mount(ctx) {
       mounted = true;
-      observer$1 == null ? void 0 : observer$1.disconnect();
+      observer$2 == null ? void 0 : observer$2.disconnect();
       translateSite();
-      observer$1 = new MutationObserver(translateAdded);
-      observer$1.observe(document.body, { childList: true, subtree: true });
+      observer$2 = new MutationObserver(translateAdded);
+      observer$2.observe(document.body, { childList: true, subtree: true });
       ctx.onCleanup(() => {
-        observer$1 == null ? void 0 : observer$1.disconnect();
-        observer$1 = null;
+        observer$2 == null ? void 0 : observer$2.disconnect();
+        observer$2 = null;
       });
     },
     update: translateSite,
@@ -23840,7 +23842,8 @@ ${PRIMARY} {
 }
 .global-sidebar-entry { gap: 1px; margin: 0 8px; padding: 6px 0; }
 /* Community stays at the bottom edge (over the sidebar's 8px padding) and, when the sidebar is too short for
-   everything, lies over the entries behind it: opening it moves nothing. They scroll out from under it. */
+   everything, lies over the entries behind it: opening it moves nothing. They scroll out from under it.
+   The background only covers them until sidebarOverlap.ts clips them. */
 .global-sidebar > .global-sidebar-entry.stuck-bottom {
   position: sticky; z-index: 1; bottom: -8px; flex-shrink: 0; margin-top: auto; margin-bottom: -8px; padding-bottom: 14px;
   background-color: inherit; box-shadow: 0 -1px 0 var(--kdl-border);
@@ -25457,6 +25460,8 @@ body:has(.site-section--home) .global-sidebar {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+/* A second translucent layer would be a darker box (sidebarOverlap.ts clips the entries under it) */
+body:has(.site-section--home) .global-sidebar > .global-sidebar-entry.stuck-bottom { background: none; }
 /* File hash search: a card with a drop zone for the file, an "or" divider and the hash field */
 .site-section--file-hash-search { max-width: 560px; margin-inline: auto; }
 #file-search {
@@ -26499,6 +26504,48 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   html.kdl-art-view body:has(.global-sidebar) > .${HANDLE} { display: none; }
 }
 `;
+  const BAR = ".global-sidebar";
+  const ENTRIES = `${BAR} > .global-sidebar-entry`;
+  const CLIPPED = "data-kdl-sb-clipped";
+  function clip() {
+    const pinned = document.querySelector(`${ENTRIES}.stuck-bottom`);
+    if (!pinned) return;
+    const edge = pinned.offsetHeight ? pinned.getBoundingClientRect().top - 1 : Infinity;
+    const entries2 = Array.from(document.querySelectorAll(ENTRIES)).filter((entry) => entry !== pinned);
+    const hidden2 = entries2.map((entry) => Math.max(0, entry.getBoundingClientRect().bottom - edge));
+    entries2.forEach((entry, i) => {
+      const value = hidden2[i] > 0 ? `inset(-8px -8px ${hidden2[i]}px)` : "";
+      if (entry.style.clipPath !== value) entry.style.clipPath = value;
+    });
+    if (!pinned.hasAttribute(CLIPPED)) pinned.setAttribute(CLIPPED, "");
+  }
+  let observer$1 = null;
+  function syncSidebarOverlap() {
+    if (!observer$1) return;
+    const current2 = observer$1;
+    current2.disconnect();
+    document.querySelectorAll(`${BAR}, ${ENTRIES}`).forEach((node2) => current2.observe(node2));
+    clip();
+  }
+  function installSidebarOverlap() {
+    observer$1 = new ResizeObserver(clip);
+    const onScroll2 = (event) => {
+      var _a, _b;
+      if (event.target === document || ((_b = (_a = event.target).matches) == null ? void 0 : _b.call(_a, BAR))) clip();
+    };
+    document.addEventListener("scroll", onScroll2, { capture: true, passive: true });
+    syncSidebarOverlap();
+    return () => {
+      document.removeEventListener("scroll", onScroll2, { capture: true });
+      observer$1 == null ? void 0 : observer$1.disconnect();
+      observer$1 = null;
+      document.querySelectorAll(ENTRIES).forEach((entry) => entry.style.removeProperty("clip-path"));
+      document.querySelectorAll(`[${CLIPPED}]`).forEach((node2) => node2.removeAttribute(CLIPPED));
+    };
+  }
+  const sidebarOverlapCss = () => `
+.global-sidebar > .global-sidebar-entry.stuck-bottom[${CLIPPED}] { background: none; }
+`;
   const GRID = "#main .card-list__items";
   const ATTR$1 = "data-kdl-tail";
   const VAR = "--kdl-tail-shift";
@@ -26842,7 +26889,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
         hint: "Over the page: the sidebar starts closed, opens from the menu button and closes on a click outside it."
       }
     ],
-    styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarSectionsCss() + centerTailCss),
+    styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarOverlapCss() + sidebarSectionsCss() + centerTailCss),
     mount(ctx) {
       var _a, _b;
       setFlag(true);
@@ -26878,6 +26925,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       ctx.onCleanup(installLogoutConfirm());
       ctx.onCleanup(installSidebarSections());
       ctx.onCleanup(installSidebarResize());
+      ctx.onCleanup(installSidebarOverlap());
       ctx.onCleanup(installCenterTail());
       ctx.onCleanup(clearLayout);
       ctx.onCleanup(() => {
@@ -26904,6 +26952,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       (_b = communityLinks.update) == null ? void 0 : _b.call(communityLinks, ctx);
       decorateSidebarSections();
       ensureSidebarHandle();
+      syncSidebarOverlap();
       syncCenterTail();
     },
     // The sidebar is outside the swapped content: its entries are not taken out before an htmx snapshot (that made

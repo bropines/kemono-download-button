@@ -44,7 +44,8 @@ export const layoutCss = (): string => `
 }
 .global-sidebar-entry { gap: 1px; margin: 0 8px; padding: 6px 0; }
 /* Community stays at the bottom edge (over the sidebar's 8px padding) and, when the sidebar is too short for
-   everything, lies over the entries behind it: opening it moves nothing. They scroll out from under it. */
+   everything, lies over the entries behind it: opening it moves nothing. They scroll out from under it.
+   The background only covers them until sidebarOverlap.ts clips them. */
 .global-sidebar > .global-sidebar-entry.stuck-bottom {
   position: sticky; z-index: 1; bottom: -8px; flex-shrink: 0; margin-top: auto; margin-bottom: -8px; padding-bottom: 14px;
   background-color: inherit; box-shadow: 0 -1px 0 var(--kdl-border);

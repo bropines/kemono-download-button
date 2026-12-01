@@ -4,6 +4,12 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.12] - 2026-12-01
+
+### Fixed
+- Sidebar: Community no longer looks like a darker box on a translucent sidebar, such as on the home page.
+- AdGuard for Android: after a Google Lens search, image translation keeps using the way of sending that works for it. It used to switch to the one the search needs, and could fail until the page was reloaded.
+
 ## [2.2.11] - 2026-12-01
 
 ### Changed

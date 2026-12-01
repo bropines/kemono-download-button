@@ -155,7 +155,7 @@ function load(request, extra = {}) {
     const answer = Uint8Array.from([0x12, 0x03, 0x61, 0x62, 0x63]);
     const asText = Buffer.from(answer).toString('base64');
     const { sent, request } = host(
-      [{ status: 400 }, { status: 400 }, { status: 200, body: asText }, { status: 200, body: asText }],
+      [{ status: 400 }, { status: 400 }, { status: 200, body: asText }, { status: 200, body: asText }, { status: 200, body: asText }],
       { errorsViaOnerror: true }
     );
     const { gm, wire, request: lens, fetched } = load(request);
@@ -194,6 +194,42 @@ function load(request, extra = {}) {
     assert.equal(fetched.length, 1);
     assert.deepEqual([...search.bytes], [9]);
     assert.equal(fetched[0].init.credentials, 'omit');
+
+    // And that fetch is the search's own: the next picture still goes as text through the host
+    await post();
+    assert.equal(sent.length, 5);
+    assert.equal(sent[4].url, `${ENDPOINT}?%24alt=proto`);
+    assert.equal(fetched.length, 1);
+  }
+
+  // --- The same host, searching before anything was translated ---
+  {
+    const bad = { status: 400 };
+    const { sent, request } = host([bad, bad, bad, bad, { status: 200, body: 'ok' }], { errorsViaOnerror: true });
+    const { gm, fetched } = load(request);
+    const text = { build: async () => ({ url: ENDPOINT, headers: {}, body: '{}' }), decode: (bytes) => bytes };
+    const post = (extra) => gm.postBinary({ url: ENDPOINT, headers: {}, body: Uint8Array.from([1]), timeoutMs: 1000, ...extra });
+    await post();
+    assert.deepEqual([sent.length, fetched.length], [2, 1]);
+    // The search's next requests go straight to the fetch that worked
+    await post();
+    assert.deepEqual([sent.length, fetched.length], [2, 2]);
+    // A translation finds its own way: both binary shapes, then text, and no fetch
+    assert.equal(latin1((await post({ text })).bytes), 'ok');
+    assert.deepEqual([sent.length, fetched.length], [5, 2]);
+  }
+
+  // --- A host whose transport never works: what a translation found out serves the search too ---
+  {
+    let asked = 0;
+    const { gm, fetched } = load((options) => { asked++; setTimeout(() => options.onerror({ status: 0, error: 'blocked' }), 0); });
+    const text = { build: async () => ({ url: ENDPOINT, headers: {}, body: '{}' }), decode: (bytes) => bytes };
+    const post = (extra) => gm.postBinary({ url: ENDPOINT, headers: {}, body: Uint8Array.from([1]), timeoutMs: 1000, ...extra });
+    await post({ text });
+    assert.deepEqual([asked, fetched.length], [3, 1]);
+    await post();
+    await post({ text });
+    assert.deepEqual([asked, fetched.length], [3, 3]);
   }
 
   // --- A 400 from Lens itself is still an error once every shape has heard it ---

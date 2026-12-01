@@ -379,6 +379,9 @@ async function sendViaFetch(attempt: Attempt): Promise<BinaryResponse> {
 type Transport = 'gm' | 'fetch';
 
 let workingTransport: Transport | null = null;
+// Local to this copy: kept apart for requests with no text form (a search). On AdGuard for Android only a page
+// fetch carries those; sharing the latch moved every later translation to it, though the text form works there.
+let workingTextlessTransport: Transport | null = null;
 let workingEncoding: BodyEncoding | null = null;
 
 interface Rung {
@@ -407,7 +410,7 @@ function ladder(hasBody: boolean, remember: boolean, allowFetch: boolean, hasTex
     return [{ transport: 'fetch', encoding: 'typed' }];
   }
 
-  const latchedTransport = remember ? workingTransport : null;
+  const latchedTransport = !remember ? null : hasText ? workingTransport : (workingTextlessTransport ?? workingTransport);
   return latchedTransport ? rungs.filter((rung) => rung.transport === latchedTransport) : rungs;
 }
 
@@ -432,7 +435,8 @@ async function climb(attempt: Attempt, remember: boolean, allowFetch = true): Pr
 
     if (response.status < 400) {
       if (remember) {
-        workingTransport = rung.transport;
+        if (attempt.text) workingTransport = rung.transport;
+        else workingTextlessTransport = rung.transport;
         if (rung.transport === 'gm') workingEncoding = rung.encoding;
       }
       return response;

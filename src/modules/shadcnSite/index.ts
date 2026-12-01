@@ -31,6 +31,7 @@ import { shadcnCreatorTransform, shadcnPagesTransform } from './pages';
 import { accountSection, communityLinks, installLogoutConfirm } from './chrome';
 import { decorateSidebarSections, installSidebarSections, sidebarSectionsCss, syncCollapsedSections } from './sidebarSections';
 import { ensureSidebarHandle, installSidebarResize, sidebarResizeCss, syncSidebarWidth } from './sidebarResize';
+import { installSidebarOverlap, sidebarOverlapCss, syncSidebarOverlap } from './sidebarOverlap';
 import { centerTailCss, clearCenterTail, installCenterTail, syncCenterTail } from './centerTail';
 import { ACCENT_OPTIONS, BASE_OPTIONS, SURFACE_OPTIONS, paletteCss } from './palette';
 
@@ -315,7 +316,7 @@ export const shadcnSiteModule: KdlModule = {
       hint: 'Over the page: the sidebar starts closed, opens from the menu button and closes on a click outside it.',
     },
   ],
-  styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarSectionsCss() + centerTailCss),
+  styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarOverlapCss() + sidebarSectionsCss() + centerTailCss),
   mount(ctx) {
     setFlag(true);
     const get: SettingGetter = (key) => ctx.settings.get(key);
@@ -341,6 +342,7 @@ export const shadcnSiteModule: KdlModule = {
     ctx.onCleanup(installLogoutConfirm());
     ctx.onCleanup(installSidebarSections());
     ctx.onCleanup(installSidebarResize());
+    ctx.onCleanup(installSidebarOverlap());
     ctx.onCleanup(installCenterTail());
     ctx.onCleanup(clearLayout);
     ctx.onCleanup(() => {
@@ -366,6 +368,7 @@ export const shadcnSiteModule: KdlModule = {
     communityLinks.update?.(ctx);
     decorateSidebarSections();
     ensureSidebarHandle();
+    syncSidebarOverlap();
     syncCenterTail();
   },
   // The sidebar is outside the swapped content: its entries are not taken out before an htmx snapshot (that made
