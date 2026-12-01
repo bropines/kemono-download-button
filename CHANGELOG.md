@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.11] - 2026-12-01
+
 ### Changed
 - Sidebar: Account is now a section heading like the others. It looks the same and a click anywhere on it folds the section; the account page is the new "Profile" entry under it. A section you already folded stays folded.
 
