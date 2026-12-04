@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: DownloaderSettings = {
   showShareButton: true,
   showTranslateButton: true,
   showImageTranslateButton: true,
+  replaceVideoPlayer: true,
   imageTranslateManga: false,
   imageTranslateErase: 'patch',
   imageTranslateMinPx: 12,

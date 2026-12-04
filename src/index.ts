@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.12
+// @version      2.2.13
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -22,7 +22,6 @@
 // @match        https://*.pawchive.pw/*
 // @match        https://pawchive.st/*
 // @match        https://*.pawchive.st/*
-// @require      https://cdn.plyr.io/3.7.8/plyr.js
 // @connect      *
 // @grant        GM_addStyle
 // @grant        GM_download

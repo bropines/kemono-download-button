@@ -1,5 +1,5 @@
 import { css } from '../../utils/cssBuilder';
-import { LAYERS } from '../../ui/kit/layers';
+import { LAYERS } from '../../ui/kit';
 
 /** Light DOM: the settings entries injected into the site's sidebar and header. */
 export const fixedControlsStyles = css({

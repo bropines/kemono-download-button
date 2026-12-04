@@ -6,7 +6,7 @@
 // falls back through its restyle variable, and restyle writes the kit tokens with the same
 // specificity in a later sheet, so user themes keep winning.
 
-import { KIT_DARK_TOKENS, kitIconTokens } from '../../ui/kit/tokens';
+import { kitDarkTokens, kitIconTokens } from '../../ui/kit';
 import { THEME_VARS } from '../restyle/vars';
 
 interface Base {
@@ -95,7 +95,7 @@ export function paletteTokens(options: PaletteOptions): Record<string, string> {
   const card = mix(base.surface, base.background, surface.card);
   const border = surface.card >= 100 ? mix(base.foreground, base.border, 7) : base.border;
   const tokens: Record<string, string> = {
-    ...KIT_DARK_TOKENS,
+    ...kitDarkTokens(),
     '--kdl-background': base.background,
     '--kdl-foreground': base.foreground,
     '--kdl-card': card,

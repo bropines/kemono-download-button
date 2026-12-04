@@ -19,6 +19,8 @@ export interface DownloaderSettings {
   showShareButton: boolean;
   showTranslateButton: boolean;
   showImageTranslateButton: boolean;
+  /** Post videos play in the script's player; off leaves the site's own player */
+  replaceVideoPlayer: boolean;
   imageTranslateManga: boolean;
   imageTranslateErase: 'patch' | 'hull';
   imageTranslateMinPx: number;
@@ -182,16 +184,5 @@ declare global {
     onabort?: (response?: any) => void;
     [option: string]: any;
   }): any;
-
-  class Plyr {
-    constructor(targets: HTMLElement | string, options?: Record<string, any>);
-    on(event: string, callback: (event: any) => void): void;
-    destroy(): void;
-    media?: HTMLVideoElement;
-    elements: {
-      container?: HTMLElement;
-    };
-    source: any;
-  }
 }
 

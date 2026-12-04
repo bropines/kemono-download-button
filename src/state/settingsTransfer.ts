@@ -39,6 +39,25 @@ function storedBoolean(key: string): Entry {
   };
 }
 
+// The video player's remembered settings (features/kui/player.ts: kui.player.<name>)
+const PLAYER_RATE = (v: number) => v >= 0.25 && v <= 4;
+function playerEntries(): Record<string, Entry> {
+  const key = (name: string) => `kui.player.${name}`;
+  const number = (name: string, fallback: number, ok: (v: number) => boolean): Entry => ({
+    get: () => readStored(key(name), fallback),
+    set: (value) => typeof value === 'number' && Number.isFinite(value) && ok(value) && (writeStored(key(name), value), true),
+  });
+  const entries: Record<string, Entry> = {
+    [key('volume')]: number('volume', 1, (v) => v >= 0 && v <= 1),
+    [key('rate')]: number('rate', 1, PLAYER_RATE),
+    [key('seekStep')]: number('seekStep', 10, (v) => v >= 1 && v <= 120),
+  };
+  for (const name of ['muted', 'loop', 'autoplay', 'gestures', 'rememberPosition', 'captions']) entries[key(name)] = storedBoolean(key(name));
+  // Gestures default to on: an export from before they were stored must not turn them off
+  entries[key('gestures')].get = () => readStored<boolean>(key('gestures'), true) !== false;
+  return entries;
+}
+
 /** A block order kept as an array of ids: every id known and none repeated */
 function storedOrder(key: string, ids: string[]): Entry {
   return {
@@ -84,7 +103,7 @@ function interfaceEntries(): Record<string, Entry> {
       set: (value) => typeof value === 'boolean' && (setVerboseDebugMode(value), true),
     },
     [KUI_STORAGE_KEYS.LENS_PANEL_OPEN]: storedBoolean(KUI_STORAGE_KEYS.LENS_PANEL_OPEN),
-    'kui.video.loop': storedBoolean('kui.video.loop'),
+    ...playerEntries(),
     [LANG_SETTING_KEY]: {
       get: () => readStored(LANG_SETTING_KEY, 'auto') || 'auto',
       set: (value) => typeof value === 'string' && LANGUAGE.test(value) && (setLanguageSetting(value), true),

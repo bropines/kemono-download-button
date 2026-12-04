@@ -27,7 +27,7 @@
   - Floating UI controls (`#kdl-fixed-controls`, `#kdl-progress-container`) MUST be attached directly to `document.body` (outside `#main`), ensuring they are never wiped during HTMX DOM swaps.
 
 ### 4. UI Kit & Styling
-- New and migrated UI is built from the kit in `src/ui/kit/` (shadcn/ui look: zinc dark default, `--kdl-*` tokens, `kdl-ui-*` classes). Read `src/ui/kit/README.md` first.
+- New and migrated UI is built from the kit (shadcn/ui look: zinc dark default, `--kdl-*` tokens, `kdl-ui-*` classes). It comes from [pinus-ui-kit](https://github.com/bropines/pinus-ui-kit), a git dependency pinned to a tag, and is imported only through `src/ui/kit.ts`, which sets it up (prefix `kdl`, our icons and strings) before anything is drawn. Read the package README (`node_modules/pinus-ui-kit/README.md`) first. Fix the kit itself in that repository and bump the tag here; never patch `node_modules`. In the lock file its `resolved` must stay `git+https://`, which CI can fetch without an SSH key.
 - Floating surfaces (dialogs, sheets, panels, toasts, overlays) mount into the shadow root from `getKitRoot()`/`portal()`, so site CSS cannot reach them. Widgets injected into the site's own layout use kit primitives inside a `.kdl-scope` element.
 - No hardcoded colours, radii or z-indexes in components: use the kit tokens and `LAYERS`. Icons come from `src/config/icons.ts`.
 - Keep IDs and classes stable once shipped: user themes and the restyle layer select on them.
@@ -35,7 +35,7 @@
 
 ### 5. Dependencies & Userscript Hosts
 - **ZIP**: archives are streamed with `fflate`, which is small and bundled. JSZip is no longer used; do not bring it back.
-- **Plyr**: loaded at runtime with `@require https://cdn.plyr.io/3.7.8/plyr.js` and used from the global `Plyr`; never imported or bundled.
+- **Video player**: the kit's `videoPlayer` (no Plyr, no `@require`), set up in `src/features/kui/player.ts` (GM store under `kui.player.*`, labels `kui.player.*`). Its settings rows are the kit's `playerSettings` with the same store. The site still runs its own Plyr on the originals we hide; leave that alone.
 - **Lens**: `src/vendor/lens/` is a copy of the chrome-lens-userscript engine. Read its README before touching it.
 - **Hosts**: Tampermonkey, Violentmonkey and AdGuard (desktop and Android). AdGuard has no `GM_download` or menu, drops objects written with `GM_setValue` on reload and ignores `responseType`, so store through `readStored`/`writeStored` (`src/state/gmStorage.ts`), save files through `saveBlob` (`src/utils/saveFile.ts`) and request through `gmXmlhttpRequestWithRetries`.
 

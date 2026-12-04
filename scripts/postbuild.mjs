@@ -17,22 +17,22 @@ const headerMatch = indexContent.match(/\/\/\s*==UserScript==[\s\S]*?\/\/\s*==\/
 const header = headerMatch ? headerMatch[0] : '';
 
 // --target sleazyfork: the unminified copy for Sleazy Fork / Greasy Fork (vite build --mode sleazyfork). The sites
-// strip @updateURL/@downloadURL and accept @require only from known CDNs, so Plyr comes from jsDelivr there,
-// together with the libraries that build leaves out to stay under their 2 MB limit (pinned to installed versions)
+// strip @updateURL/@downloadURL and accept @require only from known CDNs, so the libraries that build leaves out to
+// stay under their 2 MB limit come from jsDelivr (pinned to installed versions), added at the end of the header
 const sleazy = process.argv.includes('--target') && process.argv[process.argv.indexOf('--target') + 1] === 'sleazyfork';
 const installed = (name) => JSON.parse(fs.readFileSync(path.join(rootDir, 'node_modules', name, 'package.json'), 'utf-8')).version;
 const scriptHeader = !sleazy ? header : header
   .split('\n')
   .filter((line) => !/^\/\/\s*@(updateURL|downloadURL)\b/.test(line))
-  .map((line) => (/^\/\/\s*@require\s+https:\/\/cdn\.plyr\.io\//.test(line)
+  .map((line) => (/^\/\/\s*==\/UserScript==/.test(line)
     ? [
-      `// @require      https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.js`,
       `// @require      https://cdn.jsdelivr.net/npm/fflate@${installed('fflate')}/umd/index.js`,
       `// @require      https://cdn.jsdelivr.net/npm/wanakana@${installed('wanakana')}/wanakana.min.js`,
+      line,
     ].join('\n')
     : line))
   .join('\n');
-if (sleazy && !scriptHeader.includes('cdn.jsdelivr.net/npm/fflate')) throw new Error('The Plyr @require line was not found: the Sleazy Fork header would miss its libraries');
+if (sleazy && !scriptHeader.includes('cdn.jsdelivr.net/npm/fflate')) throw new Error('The end of the userscript header was not found: the Sleazy Fork header would miss its libraries');
 
 const bundlePath = path.join(rootDir, sleazy ? 'dist-sleazyfork/bundle.js' : 'dist/bundle.js');
 let bundleCode = fs.readFileSync(bundlePath, 'utf-8');

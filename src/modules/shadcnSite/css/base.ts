@@ -1,5 +1,5 @@
 // Typography, links, form controls, buttons, pagination, tabs, tooltip and scrollbars.
-// NK keeps generic element rules off the script's own kit widgets and third-party markup (Plyr).
+// NK keeps generic element rules off the script's own kit widgets and third-party markup.
 
 export const NK = ':where(:not(.kdl-scope, .kdl-scope *, .kdl-tokens, .kdl-tokens *))';
 // A link inside running text (not a button, a card or a picture)

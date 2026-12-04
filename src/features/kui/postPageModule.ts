@@ -118,7 +118,7 @@ export const postPageModule = {
       return;
     }
     const activeElement = document.activeElement;
-    if (activeElement && activeElement.closest(".plyr")) {
+    if (activeElement && activeElement.closest(".kdl-ui-player")) {
       return;
     }
     const gallery = document.querySelector<GalleryLayoutElement>(".kui-gallery-layout");

@@ -6,7 +6,7 @@ import { compileTheme } from '../../modules/restyle/apply';
 import { scopeSelector } from '../../modules/restyle/scopeCss';
 import type { Theme } from '../../modules/restyle/types';
 import { el } from '../../utils/dom';
-import { button, getKitRoot, KIT_ROOT_ID } from '../kit';
+import { button, getKitRoot, kitRootId } from '../kit';
 import { t, tx, type UiKey } from '../../i18n';
 
 type MockPage = 'grid' | 'post' | 'creator';
@@ -158,7 +158,7 @@ function startPeek(theme: Theme): void {
   // Own id: never collides with the theme's live <style> or the compile cache entry of the real theme
   style.textContent = compileTheme({ ...theme, id: `peek-${theme.id}`, enabled: true });
   (document.head || document.documentElement).appendChild(style);
-  document.getElementById(KIT_ROOT_ID)?.classList.add(PEEK_CLASS);
+  document.getElementById(kitRootId())?.classList.add(PEEK_CLASS);
   peekHint?.remove();
   peekHint = el('div', { className: 'kdl-tp-peek-hint', textContent: t('themes.peek.hint', { name: themeName(theme) }) });
   getKitRoot().appendChild(peekHint);
@@ -166,7 +166,7 @@ function startPeek(theme: Theme): void {
 
 export function stopPeek(): void {
   document.getElementById(PEEK_STYLE_ID)?.remove();
-  document.getElementById(KIT_ROOT_ID)?.classList.remove(PEEK_CLASS);
+  document.getElementById(kitRootId())?.classList.remove(PEEK_CLASS);
   peekHint?.remove();
   peekHint = null;
 }

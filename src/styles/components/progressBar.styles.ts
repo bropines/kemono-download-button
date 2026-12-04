@@ -1,5 +1,5 @@
 import { css } from '../../utils/cssBuilder';
-import { LAYERS } from '../../ui/kit/layers';
+import { LAYERS } from '../../ui/kit';
 
 /**
  * Kit shadow root: the downloads panel (progressManager.ts). A launcher button and a panel of task cards,

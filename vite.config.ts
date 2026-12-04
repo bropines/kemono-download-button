@@ -26,10 +26,9 @@ export default defineConfig(({ mode }) => {
       // The userscript header is prepended afterwards by scripts/postbuild.mjs, so minifying cannot strip it
       minify: sleazy ? false : 'esbuild',
       rollupOptions: {
-        external: sleazy ? ['plyr', 'fflate', 'wanakana'] : ['plyr'],
+        external: sleazy ? ['fflate', 'wanakana'] : [],
         output: {
           globals: {
-            plyr: 'Plyr',
             fflate: 'fflate',
             wanakana: 'wanakana'
           }

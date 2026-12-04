@@ -4,7 +4,7 @@ const PANEL_WIDTH = 'min(320px, calc(100vw - 32px))';
 
 /**
  * The translation display panel inside the image viewer. Like the viewer it renders in the kit's
- * shadow root, so it is injected by the lightbox together with lightboxStyles, not with the page styles.
+ * shadow root, so it is added by the lightbox to the kit root (addKitStyles), not with the page styles.
  */
 export const lensPanelStyles = css({
   // Styled like a kit popover / sheet, but non-modal: the picture behind it redraws live
@@ -85,7 +85,7 @@ export const lensPanelStyles = css({
     fontSize: '13px',
   },
   // The next-image arrow would sit on top of the panel
-  '.kui-lightbox.kui-lens-panel-open .kui-lightbox-nav.next': {
+  '.kdl-ui-lightbox.kui-lens-panel-open .kdl-ui-lightbox__nav--next': {
     right: `calc(${PANEL_WIDTH} + 32px)`,
   },
   '@media (max-width: 600px)': {
@@ -99,11 +99,11 @@ export const lensPanelStyles = css({
       borderRadius: 'var(--kdl-radius) var(--kdl-radius) 0 0',
       animation: 'kdl-ui-slide-up 0.2s ease-out',
     },
-    '.kui-lightbox.kui-lens-panel-open .kui-lightbox-nav': {
+    '.kdl-ui-lightbox.kui-lens-panel-open .kdl-ui-lightbox__nav': {
       top: '25%',
     },
-    '.kui-lightbox.kui-lens-panel-open .kui-lightbox-nav.next': {
-      right: '16px',
+    '.kdl-ui-lightbox.kui-lens-panel-open .kdl-ui-lightbox__nav--next': {
+      right: 'max(16px, env(safe-area-inset-right))',
     },
   },
 });

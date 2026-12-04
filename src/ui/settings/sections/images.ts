@@ -1,8 +1,9 @@
 import { clearImageTranslationCache, notifyLensDisplayChanged } from '../../../services/lensImages';
 import { el } from '../../../utils/dom';
-import { button, setButtonLoading } from '../../kit';
+import { button, playerSettings, setButtonLoading } from '../../kit';
+import { migratePlayerSettings, PLAYER_PREFIX, playerLabels, playerStore } from '../../../features/kui/player';
 import { showMessage } from '../../toast';
-import { section, settingSwitch } from '../controls';
+import { notifySaved, section, settingSwitch } from '../controls';
 import { languageSelect } from '../languageSelect';
 import { registerSettingsSection } from '../registry';
 import { aiPackActions } from '../transfer';
@@ -15,6 +16,7 @@ registerSettingsSection({
   icon: 'image',
   order: 40,
   render(container) {
+    migratePlayerSettings();
     const clear: HTMLButtonElement = button({
       id: 'kdl-clear-lens-cache-btn',
       label: t('settings.images.clearCache'),
@@ -49,7 +51,12 @@ registerSettingsSection({
         }),
         el('div', { className: 'kdl-settings__row' }, [clear]),
         aiPackActions(imageTranslationPack),
-      ], { icon: 'image' })
+      ], { icon: 'image' }),
+      // The same keys the post's player reads: a video opened afterwards starts with these
+      section(t('kui.player.section'), [
+        settingSwitch('replaceVideoPlayer', t('kui.player.replace'), t('kui.player.replaceDescription')),
+        ...playerSettings({ store: playerStore, storePrefix: PLAYER_PREFIX, labels: playerLabels, onChange: notifySaved }),
+      ], { icon: 'circle-play' })
     );
   },
 });

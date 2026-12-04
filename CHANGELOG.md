@@ -4,6 +4,19 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.13] - 2026-12-04
+
+### Changed
+- The interface kit (buttons, dialogs, panels, notifications) now comes from the shared [pinus-ui-kit](https://github.com/bropines/pinus-ui-kit) library. Nothing should look different; themes keep working as before.
+- The image viewer is the library's too. It looks and works as before, and the mouse double click now zooms like a double tap.
+- New video player from the same library, in place of Plyr: nothing is loaded from a CDN for it any more. It has a playlist beside the video (under it on narrow screens), keys (k or Space, arrows, m, f, l, c, < >, 0–9), the same tap gestures, and in fullscreen swipes up and down for volume and brightness. Loop, volume and speed carry over from the old player. Also new: WebM files without a recorded length can be seeked, subtitles drawn above the controls with a language menu, a click on the time shows the time left, an error screen with a link to the file, phone lock-screen controls, and only one video plays at a time.
+
+### Added
+- Settings → Images → Video player: a switch to keep the site's own player instead, default speed and volume, seek step, autoplay, loop, captions, gestures, and resuming each video where you left it. They are included in settings export.
+
+### Fixed
+- Closing the image viewer no longer scrolls the post back to the top.
+
 ## [2.2.12] - 2026-12-01
 
 ### Fixed

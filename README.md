@@ -52,7 +52,7 @@ Greasemonkey 4 is not supported: it only offers the `GM.*` API.
 
 ### Reading
 - **Image gallery** with thumbnails and a lightbox (zoom, pan, swipe, download the original, search with Google Lens).
-- **Video player** built on Plyr, replacing the site's own player.
+- **Video player** replacing the site's own: playlist, keys, tap and swipe gestures, loop, speed, remembered volume. Its defaults are in Settings → Images.
 - **Link buttons** for Mega, Gofile and other hosts, with passwords recognised even when glued to the link.
 - **Comments** as a list, a grid of equal cards or a carousel; author replies threaded under the comment they answer; long comments expand in place.
 - Empty sections hidden, viewed posts marked, adjustable card grid, and an optional built-in ad blocker.
@@ -101,7 +101,8 @@ Every push to `main` reaches users through the auto-update link, so the committe
 
 - Original script by hoami_523.
 - Image translation: the engine of [chrome-lens-userscript](https://github.com/bropines/chrome-lens-userscript) (MIT).
-- [Plyr](https://plyr.io) (MIT), [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC).
+- Interface kit: [pinus-ui-kit](https://github.com/bropines/pinus-ui-kit) (MIT).
+- [fflate](https://github.com/101arrowz/fflate) (MIT), [Lucide](https://lucide.dev) icons (ISC).
 
 ## License
 

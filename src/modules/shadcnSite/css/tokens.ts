@@ -2,7 +2,7 @@
 // kit tokens (which come from the palette sheet, see ../palette.ts), so areas the skin does not style
 // rule by rule follow too.
 
-import { KIT_FONT } from '../../../ui/kit/tokens';
+import { KIT_FONT } from '../../../ui/kit';
 
 export const tokensCss = (): string => `
 html {

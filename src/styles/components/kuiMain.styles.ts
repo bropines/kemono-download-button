@@ -1,6 +1,6 @@
 import { css } from '../../utils/cssBuilder';
 import { THEME } from '../theme';
-import { LAYERS } from '../../ui/kit/layers';
+import { LAYERS } from '../../ui/kit';
 
 /**
  * Kemono UI Refactor Application Styles.
@@ -142,7 +142,7 @@ export const kuiMainStyles = css({
     gap: '6px',
   },
   // Overlay chrome on the preview and the video: the kit buttons, positioned
-  '.kui-gallery-preview > .kui-gallery-thumb-toggle, .kui-video-player-container > .kui-video-playlist-toggle': {
+  '.kui-gallery-preview > .kui-gallery-thumb-toggle': {
     position: 'absolute',
     top: '10px',
     right: '10px',
@@ -174,80 +174,9 @@ export const kuiMainStyles = css({
     height: '28px',
   },
 
-  /* Video Gallery Component */
-  '.kui-video-gallery-layout': {
-    display: 'flex',
-    gap: '10px',
-    alignItems: 'flex-start',
-  },
-  '.kui-video-list': {
-    width: '300px',
-    flexShrink: 0,
-    maxHeight: 'calc(60 * var(--kdl-vh, 1vh))',
-    overflowY: 'auto',
-    paddingRight: '5px',
-    marginLeft: 0,
-  },
-  '.kui-video-list.kui-anim': {
-    transition: 'width 0.3s ease, opacity 0.3s ease, margin-left 0.3s ease',
-  },
-  '.kui-video-list.kui-collapsed': {
-    width: 0,
-    opacity: 0,
-    marginLeft: '-10px',
-    paddingRight: 0,
-    pointerEvents: 'none',
-  },
-  '.kui-video-list-item': {
-    padding: '8px 12px',
-    marginBottom: '6px',
-    border: '1px solid var(--kdl-border)',
-    borderRadius: 'calc(var(--kdl-radius) - 2px)',
-    background: 'var(--kdl-card)',
-    color: 'var(--kdl-card-foreground)',
-    fontSize: '13px',
-    cursor: 'pointer',
-    transition: 'background-color 0.15s, border-color 0.15s',
-    userSelect: 'none',
-    whiteSpace: 'nowrap',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-  },
-  '.kui-video-list-item:hover': {
-    background: 'var(--kdl-accent)',
-  },
-  '.kui-video-list-item.kui-video-item-active': {
-    borderColor: 'var(--kdl-ring)',
-    background: 'var(--kdl-secondary)',
-  },
-  '.kui-video-player-area': {
-    flexGrow: 1,
-    minWidth: 0,
-    maxWidth: '100%',
-  },
-  '.kui-video-player-container': {
-    position: 'relative',
-    width: '100%',
-    backgroundColor: 'var(--kdl-background)',
-    borderRadius: 'var(--kdl-radius)',
-    overflow: 'hidden',
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: '150px',
-  },
-  '.kui-video-player-container video': {
-    width: '100% !important',
-    height: '100% !important',
-    objectFit: 'contain',
-  },
-  '.kui-video-player-area .plyr': {
-    width: '100%',
-    maxWidth: '100%',
+  // The kit's video player (videoGallery.ts): no taller than most of the screen, as before
+  '.kui-video-gallery-layout .kdl-ui-player': {
     maxHeight: 'calc(85 * var(--kdl-vh, 1vh))',
-    // Room for a 16:9 picture until the video's own size is known (set inline on loadedmetadata): the player
-    // used to start 150px tall and push the rest of the post down when the metadata came in
-    aspectRatio: '16 / 9',
   },
   /* Embeds & Attachments Buttons (kit outline buttons; the host keeps only a favicon or a dot in its colour) */
   '.kui-embed-container': {
@@ -331,19 +260,19 @@ export const kuiMainStyles = css({
   },
 
   /* Custom Scrollbars */
-  '.kui-gallery-thumbnails::-webkit-scrollbar, .kui-video-list::-webkit-scrollbar': {
+  '.kui-gallery-thumbnails::-webkit-scrollbar': {
     width: THEME.scrollbars.width,
     height: THEME.scrollbars.width,
   },
-  '.kui-gallery-thumbnails::-webkit-scrollbar-track, .kui-video-list::-webkit-scrollbar-track': {
+  '.kui-gallery-thumbnails::-webkit-scrollbar-track': {
     background: THEME.scrollbars.trackBg,
     borderRadius: '10px',
   },
-  '.kui-gallery-thumbnails::-webkit-scrollbar-thumb, .kui-video-list::-webkit-scrollbar-thumb': {
+  '.kui-gallery-thumbnails::-webkit-scrollbar-thumb': {
     background: THEME.scrollbars.thumbBg,
     borderRadius: '10px',
   },
-  '.kui-gallery-thumbnails::-webkit-scrollbar-thumb:hover, .kui-video-list::-webkit-scrollbar-thumb:hover': {
+  '.kui-gallery-thumbnails::-webkit-scrollbar-thumb:hover': {
     background: THEME.scrollbars.thumbHoverBg,
   },
 
@@ -394,37 +323,6 @@ export const kuiMainStyles = css({
       width: '14px',
       height: '14px',
     },
-    '.kui-video-gallery-layout': {
-      flexDirection: 'column',
-    },
-    '.kui-video-gallery-layout .kui-video-list, .kui-video-gallery-layout .kui-video-player-area': {
-      width: '100%',
-      maxWidth: '100%',
-    },
-    '.kui-video-gallery-layout .kui-video-list': {
-      order: 2,
-      marginTop: '8px',
-      marginLeft: 0,
-      maxHeight: 'calc(30 * var(--kdl-vh, 1vh))',
-    },
-    '.kui-video-gallery-layout .kui-video-list.kui-anim': {
-      transition: 'max-height 0.3s ease-in-out, padding 0.3s ease-in-out, margin 0.3s ease-in-out',
-    },
-    '.kui-video-gallery-layout .kui-video-player-area': {
-      order: 1,
-    },
-    '.kui-video-gallery-layout .kui-video-list.kui-collapsed': {
-      maxHeight: 0,
-      paddingTop: 0,
-      paddingBottom: 0,
-      marginTop: 0,
-      borderWidth: 0,
-      transform: 'none',
-    },
-    // Volume slider otherwise squeezes the seek bar to a few pixels; mute button stays
-    '.kui-video-player-area .plyr__volume input[type=range]': {
-      display: 'none',
-    },
   },
 
   '.site-section--user .card-list__items, .site-section--user .card-list, .site-section--posts .card-list__items, .card-list__items:has(article.post-card), .card-list:has(article.post-card)': {
@@ -440,65 +338,3 @@ export const kuiMainStyles = css({
   },
 });
 
-/**
- * The image viewer, rendered in the kit's shadow root (so only kit tokens and these rules apply there).
- * Injected by the lightbox itself, not with the page styles.
- */
-export const lightboxStyles = css({
-  '.kui-lightbox': {
-    position: 'fixed',
-    inset: 0,
-    zIndex: LAYERS.overlay,
-    background: 'var(--kdl-overlay)',
-    opacity: 0,
-    visibility: 'hidden',
-    transition: 'opacity 0.2s, visibility 0.2s',
-  },
-  '.kui-lightbox.kui-active': {
-    opacity: 1,
-    visibility: 'visible',
-  },
-  '.kui-lightbox-top-actions': {
-    position: 'absolute',
-    top: '16px',
-    right: '16px',
-    zIndex: 2,
-    display: 'flex',
-    gap: '8px',
-  },
-  '.kui-lightbox .kui-action-btn[data-state="on"]': {
-    background: 'var(--kdl-primary)',
-    color: 'var(--kdl-primary-foreground)',
-  },
-  '.kui-lightbox .kui-lightbox-nav': {
-    position: 'absolute',
-    top: '50%',
-    zIndex: 2,
-    width: '44px',
-    height: '72px',
-    transform: 'translateY(-50%)',
-  },
-  '.kui-lightbox .kui-lightbox-nav svg.kdl-ui-icon': {
-    width: '24px',
-    height: '24px',
-  },
-  '.kui-lightbox-nav.prev': { left: '16px' },
-  '.kui-lightbox-nav.next': { right: '16px' },
-  '#kui-lightbox-img-container': {
-    position: 'absolute',
-    inset: 0,
-    overflow: 'hidden',
-    touchAction: 'none',
-  },
-  '#kui-image-canvas': {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    transformOrigin: '0 0',
-    cursor: 'grab',
-    transition: 'opacity 0.2s linear',
-  },
-  '#kui-image-canvas:active': {
-    cursor: 'grabbing',
-  },
-});
