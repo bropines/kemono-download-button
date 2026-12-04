@@ -1,6 +1,6 @@
 {
   "name": "kemono-download-button",
-  "version": "2.2.14",
+  "version": "2.2.15",
   "description": "Kemono, Coomer, and Pawchive Download Button & UI Refactor",
   "main": "src/index.ts",
   "scripts": {
@@ -23,7 +23,7 @@
   "author": "bropines",
   "license": "MIT",
   "devDependencies": {
-    "pinus-ui-kit": "github:bropines/pinus-ui-kit#v0.4.1",
+    "pinus-ui-kit": "github:bropines/pinus-ui-kit#v0.6.1",
     "typescript": "^5.0.0",
     "vite": "^5.0.0"
   },

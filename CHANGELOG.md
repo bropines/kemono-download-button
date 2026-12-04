@@ -4,6 +4,20 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.15] - 2026-12-04
+
+### Added
+- 15 more themes, dark but not black: Dracula, One Dark, Tokyo Night Storm, Catppuccin Mocha, Macchiato and Frappé, Gruvbox, Solarized Dark, Everforest, Rosé Pine Moon, Kanagawa, Ayu Mirage, GitHub Dimmed, Palenight and Monokai Pro.
+- The preview on the Appearance tab can be hidden (it stays hidden next time), and it looks more like the site: a browser window with a creator header, tabs and post cards.
+
+### Changed
+- The settings dialog is wider on big screens.
+- Image viewer (UI library 0.5.0): the post's preview shows at once while the full picture loads; a picture that fails to load shows the error with a Try again button inside the viewer instead of a notification; a click beside the picture, or a swipe up or down at fit size, closes it.
+- Themes tab (UI library 0.6.0): the theme thumbnails and the hold-to-preview eye come from the UI library. While a theme is held, Escape only ends the preview instead of closing the settings, and switching to another tab or window ends it too.
+
+### Fixed
+- Dragging the sidebar edge, resizing the window and opening or closing the sidebar no longer stutter with the skin on (frames of up to 100 ms are down to the usual 16). Card thumbnails are sharpened again once the size stops changing, the last row of cards is only re-centred when it actually moves, and post cards no longer restyle their buttons on every frame.
+
 ## [2.2.14] - 2026-12-04
 
 ### Added

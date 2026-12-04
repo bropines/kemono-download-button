@@ -57,7 +57,7 @@ async function draw(img: HTMLImageElement, entry: Entry): Promise<void> {
     canvas.height = height;
     canvas.getContext('2d')?.drawImage(bitmap, Math.round((width - drawWidth) / 2), Math.round((height - drawHeight) / 2));
     bitmap.close();
-    img.setAttribute(READY, '');
+    if (!img.hasAttribute(READY)) img.setAttribute(READY, '');
   } catch {
     // No resize options here (or the image failed): the browser's own rendering stays
     img.removeAttribute(READY);
@@ -154,11 +154,20 @@ function schedule(): void {
 }
 
 function undo(): void {
+  clearTimeout(settleTimer);
+  resized.clear();
   entries.forEach((entry, img) => {
     img.removeAttribute(READY);
     forget(img, entry);
   });
 }
+
+// While the boxes keep changing size (a window or sidebar being dragged, the sidebar sliding open) the canvases
+// are only stretched; they are drawn again once the size has held still for a moment. Drawing every thumbnail
+// on every frame of a drag froze the page.
+const SETTLE_MS = 200;
+const resized = new Map<HTMLImageElement, Entry>();
+let settleTimer = 0;
 
 function onResize(records: ResizeObserverEntry[]): void {
   records.forEach((record) => {
@@ -169,8 +178,16 @@ function onResize(records: ResizeObserverEntry[]): void {
     const size = record.borderBoxSize?.[0];
     entry.width = size ? size.inlineSize : record.contentRect.width;
     entry.height = size ? size.blockSize : record.contentRect.height;
-    queueDraw(img, entry);
+    // The first size of a new card is drawn right away; later changes wait for the resize to settle
+    if (!entry.key) return queueDraw(img, entry);
+    resized.set(img, entry);
   });
+  if (!resized.size) return;
+  clearTimeout(settleTimer);
+  settleTimer = window.setTimeout(() => {
+    resized.forEach((entry, img) => queueDraw(img, entry));
+    resized.clear();
+  }, SETTLE_MS);
 }
 
 export const smoothThumbsModule: KdlModule = {

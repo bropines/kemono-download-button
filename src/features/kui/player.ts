@@ -14,7 +14,7 @@ export const playerStore: PlayerStore = {
 const LABEL_KEYS = [
   'play', 'pause', 'mute', 'unmute', 'volume', 'seek', 'speed', 'normal', 'loop', 'captions', 'pip', 'fullscreen',
   'exitFullscreen', 'playlist', 'player', 'captionsOff', 'airplay', 'remaining', 'error', 'openFile', 'defaultSpeed', 'defaultVolume', 'autoplay', 'gestures', 'gesturesHint',
-  'seekStep', 'rememberPosition', 'seconds',
+  'seekStep', 'rememberPosition', 'seconds', 'cast', 'quality', 'auto',
 ] as const satisfies ReadonlyArray<keyof PlayerLabels>;
 
 export const playerLabels = Object.fromEntries(LABEL_KEYS.map((key) => [key, () => t(`kui.player.${key}`)])) as unknown as PlayerLabels;

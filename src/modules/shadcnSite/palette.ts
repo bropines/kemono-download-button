@@ -50,9 +50,32 @@ const LEGACY: Record<string, Theme> = {
 // The kit's 'dim' (dim blue) would clash with the legacy 'dim'
 const presetId = (id: string) => (id === 'dim' ? 'dimblue' : id);
 
+const scheme = (label: string, bg: string, surface: string, text: string, accent: string): Theme => ({ label, bg, surface, text, accent });
+
+/** Well-known editor and terminal schemes: dark, but greyish or tinted rather than black. Colours from their
+ *  published palettes (background, the next panel shade, foreground, the signature accent) */
+const SOFT_DARK: Record<string, Theme> = {
+  dracula: scheme('Dracula', '#282a36', '#343746', '#f8f8f2', '#bd93f9'),
+  onedark: scheme('One Dark', '#282c34', '#31363f', '#abb2bf', '#61afef'),
+  tokyostorm: scheme('Tokyo Night Storm', '#24283b', '#2f344d', '#c0caf5', '#7aa2f7'),
+  mocha: scheme('Catppuccin Mocha', '#1e1e2e', '#2a2b3c', '#cdd6f4', '#cba6f7'),
+  macchiato: scheme('Catppuccin Macchiato', '#24273a', '#2f3247', '#cad3f5', '#8aadf4'),
+  frappe: scheme('Catppuccin Frappé', '#303446', '#3b3f54', '#c6d0f5', '#ca9ee6'),
+  gruvbox: scheme('Gruvbox', '#282828', '#32302f', '#ebdbb2', '#fabd2f'),
+  solarized: scheme('Solarized Dark', '#002b36', '#073642', '#93a1a1', '#268bd2'),
+  everforest: scheme('Everforest', '#2d353b', '#343f44', '#d3c6aa', '#a7c080'),
+  rosepine: scheme('Rosé Pine Moon', '#232136', '#2a273f', '#e0def4', '#c4a7e7'),
+  kanagawa: scheme('Kanagawa', '#1f1f28', '#2a2a37', '#dcd7ba', '#7e9cd8'),
+  ayumirage: scheme('Ayu Mirage', '#1f2430', '#272d38', '#cccac2', '#ffcc66'),
+  githubdimmed: scheme('GitHub Dimmed', '#22272e', '#2d333b', '#adbac7', '#539bf5'),
+  palenight: scheme('Palenight', '#292d3e', '#32364a', '#a6accd', '#82aaff'),
+  monokai: scheme('Monokai Pro', '#2d2a2e', '#363337', '#fcfcfa', '#ffd866'),
+};
+
 export const THEMES: Record<string, Theme> = {
   ...LEGACY,
   ...Object.fromEntries(PRESETS.map((p) => [presetId(p.id), { label: p.label, bg: p.bg, surface: p.surface, text: p.text, accent: p.accent }])),
+  ...SOFT_DARK,
 };
 export const CUSTOM = 'custom';
 

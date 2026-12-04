@@ -20,24 +20,37 @@ function clear(list: HTMLElement): void {
   });
 }
 
-function layout(list: HTMLElement): void {
-  clear(list);
+/** The cards to shift and by how much (none: the grid stays as it is). Reads only: offsetLeft and offsetTop ignore
+ *  `translate`, so the shifts already set need not come off first */
+function measure(list: HTMLElement): { tail: HTMLElement[]; shift: string } | null {
   const style = getComputedStyle(list);
-  if (style.display !== 'grid') return;
+  if (style.display !== 'grid') return null;
   const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length;
-  const cards = Array.from(list.children).filter((card): card is HTMLElement => card instanceof HTMLElement && card.getClientRects().length > 0);
+  const cards = Array.from(list.children).filter((card): card is HTMLElement => card instanceof HTMLElement && card.offsetParent !== null);
   const rest = cards.length % columns;
-  if (columns < 2 || !rest || cards.length < columns) return;
+  if (columns < 2 || !rest || cards.length < columns) return null;
   const tail = cards.slice(-rest);
   // Every card of the row must sit in the same grid row (a full-width notice would break the count)
   const top = tail[0].offsetTop;
-  if (tail.some((card) => card.offsetTop !== top)) return;
+  if (tail.some((card) => card.offsetTop !== top)) return null;
   const step = cards[1].offsetLeft - cards[0].offsetLeft;
-  if (!(step > 0)) return;
-  const shift = ((columns - rest) * step) / 2;
-  tail.forEach((card) => {
-    card.setAttribute(ATTR, '');
-    card.style.setProperty(VAR, `${Math.round(shift * 10) / 10}px`);
+  if (!(step > 0)) return null;
+  return { tail, shift: `${Math.round((((columns - rest) * step) / 2) * 10) / 10}px` };
+}
+
+// Writes only what changed: the site's styles have :has() rules, so any attribute flipped on a card restyles the
+// whole page. Taking the shifts off and putting them back on every frame of a resize froze it (~1.6 s per drag).
+function layout(list: HTMLElement): void {
+  const next = measure(list);
+  const keep = new Set(next?.tail ?? []);
+  list.querySelectorAll<HTMLElement>(`:scope > [${ATTR}]`).forEach((card) => {
+    if (keep.has(card)) return;
+    card.removeAttribute(ATTR);
+    card.style.removeProperty(VAR);
+  });
+  next?.tail.forEach((card) => {
+    if (!card.hasAttribute(ATTR)) card.setAttribute(ATTR, '');
+    if (card.style.getPropertyValue(VAR) !== next.shift) card.style.setProperty(VAR, next.shift);
   });
 }
 

@@ -328,6 +328,8 @@ export default {
   'settings.appearance.skin': 'Site skin',
   'settings.appearance.skinDescription': 'Restyles the site like a shadcn/ui app in the look chosen below. Off: the site keeps its own look; the script\'s panels still follow the theme.',
   'settings.appearance.preview': 'Preview',
+  'settings.appearance.hidePreview': 'Hide',
+  'settings.appearance.showPreview': 'Show',
   'settings.appearance.colours': 'Theme and colours',
   'settings.appearance.surface': 'Surfaces and corners',
   'settings.appearance.backdrop': 'Backdrop',

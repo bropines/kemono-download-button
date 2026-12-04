@@ -153,7 +153,7 @@ export async function openSettings(tab?: SettingsTab): Promise<void> {
   const options: DialogOptions = {
     title: t('settings.dialog.title'),
     description: t('settings.dialog.description'),
-    size: 'lg',
+    size: 'xl',
     className: 'kdl-settings',
     content: () => [tabsNode],
     footer: buildFooter(),

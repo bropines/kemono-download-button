@@ -28,6 +28,35 @@ function apply(width: number): void {
   document.querySelector(`.${HANDLE}`)?.setAttribute('aria-valuenow', String(current));
 }
 
+// During a drag the width goes straight onto the three elements that use it, and onto <html> once at the end: a
+// variable on <html> restyles every element of the page, and the site's :has() rules make that ~16 ms a frame.
+// The content is only moved when it is pushed aside now (not in overlay mode, whose rules win over the variable).
+interface Live { sidebar: HTMLElement | null; content: HTMLElement | null; handle: HTMLElement | null }
+
+function liveTargets(): Live {
+  const content = document.querySelector<HTMLElement>('.content-wrapper.shifted');
+  const pushed = !!content && Math.round(parseFloat(getComputedStyle(content).marginLeft)) === current;
+  return {
+    sidebar: document.querySelector<HTMLElement>('.global-sidebar'),
+    content: pushed ? content : null,
+    handle: document.querySelector<HTMLElement>(`body > .${HANDLE}`),
+  };
+}
+
+function applyLive(live: Live, width: number): void {
+  current = clamp(width);
+  const px = `${current}px`;
+  live.sidebar?.style.setProperty('width', px);
+  live.content?.style.setProperty('margin-left', px);
+  live.handle?.style.setProperty('left', `${current - 4}px`);
+}
+
+function endLive(live: Live): void {
+  live.sidebar?.style.removeProperty('width');
+  live.content?.style.removeProperty('margin-left');
+  live.handle?.style.removeProperty('left');
+}
+
 function save(width: number): void {
   apply(width);
   writeStored(SIDEBAR_WIDTH_KEY, current);
@@ -63,27 +92,29 @@ const handleOf = (event: Event): HTMLElement | null =>
 
 /** Starts resizing; returns the cleanup */
 export function installSidebarResize(): () => void {
-  let drag: { id: number; offset: number; moved: boolean } | null = null;
+  let drag: { id: number; offset: number; moved: boolean; live: Live } | null = null;
 
   const onDown = (event: PointerEvent): void => {
     const handle = handleOf(event);
     if (!handle || event.button !== 0 || !event.isPrimary) return;
     event.preventDefault();
     handle.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, offset: current - event.clientX, moved: false };
+    drag = { id: event.pointerId, offset: current - event.clientX, moved: false, live: liveTargets() };
     document.documentElement.setAttribute(DRAGGING, '');
   };
   const onMove = (event: PointerEvent): void => {
     if (!drag || event.pointerId !== drag.id) return;
     drag.moved = true;
-    apply(event.clientX + drag.offset);
+    applyLive(drag.live, event.clientX + drag.offset);
   };
   const stop = (): void => {
     if (!drag) return;
-    const { moved } = drag;
+    const { moved, live } = drag;
     drag = null;
-    document.documentElement.removeAttribute(DRAGGING);
+    // The variable first, then the inline sizes off: the page never sees the old width in between
     if (moved) save(current);
+    endLive(live);
+    document.documentElement.removeAttribute(DRAGGING);
   };
   const onEnd = (event: PointerEvent): void => {
     if (drag && event.pointerId === drag.id) stop();

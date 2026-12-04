@@ -26,7 +26,7 @@ import { notifySaved, section, switchRow, whileConnected, row } from '../control
 import { registerSettingsSection } from '../registry';
 import { aiPackActions } from '../transfer';
 import { themesPack } from '../../../state/aiPacks';
-import { peekButton, themeDescription, themeName, themePreviewStyles, themeThumbnail } from '../themePreview';
+import { peekButton, themeDescription, themeName, themeThumbnail } from '../themePreview';
 import { t, tx, type UiKey } from '../../../i18n';
 
 const STYLE_ID = 'kdl-themes-styles';
@@ -55,7 +55,7 @@ const styles = css({
     borderRadius: 'calc(var(--kdl-radius) - 2px)',
   },
   '.kdl-themes__row:hover': { background: 'var(--kdl-muted)' },
-  '.kdl-themes__row > .kdl-tp-figure': { alignSelf: 'flex-start' },
+  '.kdl-themes__row > .kdl-ui-pm-figure': { alignSelf: 'flex-start' },
   '.kdl-themes__preview': { display: 'flex', gap: '12px', alignItems: 'flex-start', flexWrap: 'wrap' },
   '.kdl-themes__preview-note': { fontSize: '12px', lineHeight: 1.4, color: 'var(--kdl-muted-foreground)', maxWidth: '36ch' },
   '.kdl-themes__info': { flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
@@ -100,7 +100,7 @@ const styles = css({
     '.kdl-themes__row': { flexWrap: 'wrap', alignItems: 'flex-start' },
     // Switch + text on the first line, the sketch and the buttons under it
     '.kdl-themes__info': { flex: '1 1 calc(100% - 60px)' },
-    '.kdl-themes__row > .kdl-tp-figure': { order: 3, marginLeft: '48px' },
+    '.kdl-themes__row > .kdl-ui-pm-figure': { order: 3, marginLeft: '48px' },
     '.kdl-themes__actions': { order: 4, marginLeft: 'auto', alignSelf: 'flex-end' },
   },
 });
@@ -110,7 +110,7 @@ function ensureStyles(): void {
   if (root.getElementById(STYLE_ID)) return;
   const style = document.createElement('style');
   style.id = STYLE_ID;
-  style.textContent = styles + themePreviewStyles;
+  style.textContent = styles;
   root.appendChild(style);
 }
 

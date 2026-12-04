@@ -1,9 +1,16 @@
 import { css } from '../../utils/cssBuilder';
 
 export const postCardStyles = css({
+  // The card's width for the sizes of its buttons. Not a size container: 50 containers restyled their contents on
+  // every frame the grid changed width (a window or sidebar being dragged, the sidebar sliding open) and froze the
+  // page. The column width (--card-size) is close enough on screens with a mouse; touch screens, which never drag
+  // a window, keep the container (below) for the row of buttons placed by the thumbnail's height.
   '.user-card, .post-card': {
     position: 'relative !important',
-    containerType: 'inline-size',
+    '--kdl-card-w': 'var(--card-size, 180px)',
+  },
+  '.user-card': {
+    '--kdl-card-w': '320px',
   },
   // Kit icon buttons in a .kdl-scope column, shown on hover
   '.post-card .kdl-scope.post-card-download-controls': {
@@ -25,8 +32,8 @@ export const postCardStyles = css({
     display: 'flex',
   },
   '.post-card-download-controls .kdl-ui-btn--size-icon': {
-    width: 'clamp(26px, 16cqw, 32px)',
-    height: 'clamp(26px, 16cqw, 32px)',
+    width: 'clamp(26px, calc(var(--kdl-card-w) * 0.16), 32px)',
+    height: 'clamp(26px, calc(var(--kdl-card-w) * 0.16), 32px)',
   },
   // A labelled (non-icon) button the queue writes "Queued..." / "Processing..." into grows for it; icon buttons keep
   // their size and show a status icon (services/queueService.ts)
@@ -48,8 +55,8 @@ export const postCardStyles = css({
     lineHeight: 0,
   },
   '.kdl-post-checkbox-scope .kdl-ui-checkbox.kdl-post-checkbox': {
-    width: 'clamp(16px, 10cqw, 22px)',
-    height: 'clamp(16px, 10cqw, 22px)',
+    width: 'clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px)',
+    height: 'clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px)',
     backgroundSize: '75%',
   },
   // Self-scoped kit icon button (.kdl-scope.kdl-ui-btn)
@@ -58,8 +65,8 @@ export const postCardStyles = css({
     top: '6px',
     right: '6px',
     zIndex: 12,
-    width: 'clamp(24px, 14cqw, 32px)',
-    height: 'clamp(24px, 14cqw, 32px)',
+    width: 'clamp(24px, calc(var(--kdl-card-w) * 0.14), 32px)',
+    height: 'clamp(24px, calc(var(--kdl-card-w) * 0.14), 32px)',
     opacity: 0,
     pointerEvents: 'none',
     transition: 'opacity 0.15s, background-color 0.15s',
@@ -86,10 +93,14 @@ export const postCardStyles = css({
   },
   // A creator's page also puts the selection checkbox in that corner: the star goes right after it
   '.post-card:has(> .kdl-post-checkbox-scope) > .kdl-scope.kdl-quick-fav-btn': {
-    left: 'calc(6px + clamp(16px, 10cqw, 22px) + 8px + 4px)',
+    left: 'calc(6px + clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px) + 8px + 4px)',
   },
   // Touch screens have no hover: keep the star and the download buttons visible, as a row
   '@media (hover: none)': {
+    '.user-card, .post-card': {
+      containerType: 'inline-size',
+      '--kdl-card-w': '100cqw',
+    },
     '.user-card .kdl-scope.kdl-quick-fav-btn, .post-card .kdl-scope.kdl-quick-fav-btn': {
       opacity: 0.92,
       pointerEvents: 'auto',

@@ -35,6 +35,7 @@ export default {
   'kui.lightbox.nextHint': 'Next (→)',
   'kui.lightbox.close': 'Close (Esc)',
   'kui.lightbox.loadFailed': 'Could not load this image',
+  'kui.lightbox.retry': 'Try again',
 
   // Translation display panel (lightbox)
   'kui.lensPanel.title': 'Translation display',
@@ -108,6 +109,9 @@ export default {
   'kui.player.remaining': 'Show remaining time',
   'kui.player.error': 'This video cannot be played here.',
   'kui.player.openFile': 'Open the file',
+  'kui.player.cast': 'Play on another device',
+  'kui.player.quality': 'Quality',
+  'kui.player.auto': 'Auto',
   'kui.player.defaultSpeed': 'Default speed',
   'kui.player.defaultVolume': 'Default volume',
   'kui.player.autoplay': 'Play automatically',

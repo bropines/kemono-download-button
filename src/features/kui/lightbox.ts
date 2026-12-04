@@ -64,10 +64,12 @@ export const lightboxModule = {
     this.translateMode = translated && state.settings.showImageTranslateButton;
     addKitStyles('kui-lightbox', lensPanelStyles);
     this.box = lightbox<HTMLAnchorElement>({
-      items: links.map((link) => ({ src: link.dataset.originalPath || link.href, fallback: link.href, data: link })),
+      // thumb: the post's own preview, already loaded, shows at once while the original comes in
+      items: links.map((link) => ({ src: link.dataset.originalPath || link.href, fallback: link.href, thumb: link.querySelector('img')?.currentSrc || undefined, data: link })),
       index,
       label: t('kui.lightbox.label'),
       hints: { previous: t('kui.lightbox.previousHint'), next: t('kui.lightbox.nextHint') },
+      labels: { retry: () => t('kui.lightbox.retry') },
       actions: () => this.buildActions(),
       layer: () => this.buildPanel(),
       onChange: (_i, item) => this.onPicture(item.src),
@@ -76,7 +78,6 @@ export const lightboxModule = {
         // After the original, so the translation is made from the address that actually loaded
         this.requestRender('final');
       },
-      onError: () => notify(t('kui.lightbox.loadFailed'), 'error'),
       onOpen: () => {
         if (this.panel) this.setPanelOpen(readStored(KUI_STORAGE_KEYS.LENS_PANEL_OPEN, false));
         this.addListeners();
