@@ -157,6 +157,56 @@ function applyFilter(section: Element): void {
     const okText = !q || (ORIGINAL.get(li) || '').toLowerCase().includes(q);
     li.toggleAttribute(`${MARK}-hidden`, !(okKind && okText));
   });
+  renderEmpty(section);
+}
+
+/** The first error line of the log, shortened: the reason an import brought nothing */
+function firstError(section: Element): string {
+  const li = section.querySelector<HTMLElement>(`.log-list > [${MARK}="error"]`);
+  const text = (li && ORIGINAL.get(li)) || '';
+  return text.length > 160 ? `${text.slice(0, 157)}…` : text;
+}
+
+/** Why the current filter shows nothing */
+function emptyMessage(section: Element): string {
+  if (query.trim()) return t('importer.empty.search', { query: query.trim() });
+  const state = section.querySelector(`.import__status[${MARK}-state]`)?.getAttribute(`${MARK}-state`);
+  const running = state === 'running' || state === 'waiting';
+  const s = stats(section);
+  if (filterKind === 'problems') return t('importer.empty.problems');
+  if (filterKind === 'creators') return running ? t('importer.empty.running') : t('importer.empty.creators');
+  if (filterKind === 'all') return running ? t('importer.empty.running') : t('importer.empty.log');
+  if (running) return t('importer.empty.postsRunning');
+  if (s.errors) return t('importer.empty.postsError', { reason: firstError(section) });
+  if (s.skipped || s.flagged) {
+    const parts = [s.skipped ? t('importer.empty.skipped', { count: s.skipped }) : '', s.flagged ? t('importer.empty.flagged', { count: s.flagged }) : ''];
+    return t('importer.empty.postsNothingNew', { reason: parts.filter(Boolean).join(', ') });
+  }
+  if (!s.creators) return t('importer.empty.postsNoCreators');
+  return t('importer.empty.posts');
+}
+
+function renderEmpty(section: Element): void {
+  const list = section.querySelector<HTMLElement>('.log-list');
+  if (!list) return;
+  const shown = list.querySelector(`:scope > [${MARK}]:not([${MARK}-hidden])`);
+  // Before the first line arrives the site's own list stays as it is
+  const lines = list.querySelector(`:scope > [${MARK}]`);
+  let box = section.querySelector<HTMLElement>(`[${MARK}="empty"]`);
+  const empty = !!lines && !shown;
+  list.toggleAttribute(`${MARK}-empty`, empty);
+  if (!empty) {
+    box?.remove();
+    return;
+  }
+  const message = emptyMessage(section);
+  if (!box) {
+    box = el('div', { className: 'kdl-imp__empty' });
+    box.setAttribute(MARK, 'empty');
+    box.setAttribute('role', 'status');
+    list.after(box);
+  }
+  if (box.textContent !== message) box.replaceChildren(icon('info', 'kdl-imp__icon'), el('span', { textContent: message }));
 }
 
 function buildTools(section: Element): HTMLElement {
@@ -494,7 +544,8 @@ function undo(): void {
     reverse.classList.remove('kdl-imp__reverse');
     document.querySelector('.import__logs-head')?.appendChild(reverse);
   });
-  document.querySelectorAll(`[${MARK}="tools"]`).forEach((n) => n.remove());
+  document.querySelectorAll(`[${MARK}="tools"], [${MARK}="empty"]`).forEach((n) => n.remove());
+  document.querySelectorAll(`[${MARK}-empty]`).forEach((n) => n.removeAttribute(`${MARK}-empty`));
   document.querySelectorAll<HTMLLIElement>(`.log-list > [${MARK}]`).forEach((li) => {
     const text = ORIGINAL.get(li);
     if (text !== undefined) li.textContent = text;
@@ -609,6 +660,13 @@ ${SECTION} .kdl-imp__reverse {
 ${SECTION} .kdl-imp__reverse:hover { background: var(--kdl-accent); }
 ${SECTION} .log-list > [${MARK}-nested] { padding-left: 30px; }
 ${SECTION} .log-list > [${MARK}-hidden] { display: none; }
+${SECTION} .log-list[${MARK}-empty] { display: none; }
+${SECTION} .kdl-imp__empty {
+  display: flex; align-items: flex-start; gap: 8px; padding: 14px 16px;
+  border: 1px dashed var(--kdl-border); border-radius: var(--kdl-radius); background: var(--kdl-card);
+  color: var(--kdl-muted-foreground); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+}
+${SECTION} .kdl-imp__empty .kdl-imp__icon { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 3px; }
 ${SECTION} .log-list > [${MARK}] .kdl-imp__icon { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 3px; color: var(--kdl-muted-foreground); }
 ${SECTION} .log-list > [${MARK}] .kdl-imp__text { min-width: 0; overflow-wrap: anywhere; }
 ${SECTION} .log-list > [${MARK}] a { color: var(--kdl-foreground); text-decoration: underline; text-decoration-color: var(--kdl-border); text-underline-offset: 3px; }

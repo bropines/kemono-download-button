@@ -4,6 +4,14 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.16] - 2026-12-04
+
+### Changed
+- Import log: a tab that shows nothing now says why instead of an empty frame. For posts: nothing new (so many already in the archive unchanged, so many sent for review), the error the import stopped on, no creators found, or the import still running. Problems: none in the log. Search: nothing matches.
+
+### Fixed
+- The home page art is back with a page backdrop on (Appearance → Backdrop): the page colour sat on the body and covered both the art and the backdrop.
+
 ## [2.2.15] - 2026-12-04
 
 ### Added

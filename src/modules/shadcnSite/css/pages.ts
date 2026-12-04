@@ -537,7 +537,10 @@ html.kdl-art-view body { cursor: zoom-out; }
 }
 .site-section--home .jumbo-welcome-description ul${NK} { padding-left: 1.25rem; }
 .site-section--home .jumbo-welcome-credits { float: none; margin-top: 12px; color: var(--kdl-muted-foreground); font-size: 12px; }
-body:has(.site-section--home) { background-color: var(--kdl-background); }
+/* The page colour on <html>, never on <body>: once <html> has a background of its own (the backdrop sets one), an
+   opaque body paints over everything at z-index -1, the art and the backdrop with it */
+html:has(.site-section--home) { background-color: var(--kdl-background); }
+body:has(.site-section--home) { background-color: transparent; }
 /* Home footer: no rule line over the art */
 body:has(.site-section--home) .global-footer { border: 0; background: transparent; box-shadow: none; }
 body:has(.site-section--home) .global-sidebar {
