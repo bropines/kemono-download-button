@@ -15,7 +15,7 @@ const HIT = 'data-kdl-hit';
 const FLASH = 'data-kdl-flash';
 const FLASH_MS = 1800;
 const CARD = '.kdl-settings__section';
-const FIELD = '.kdl-ui-field';
+const FIELD = '.kdl-ui-field, .kdl-ui-set';
 const GROUP = '.kdl-settings__module-group';
 const TAB_HEADING = 'kdl-settings__search-tab';
 // Not results: the module copies listed next to the settings they affect (the Modules tab lists them all), the
@@ -60,7 +60,8 @@ function textOf(nodes: Iterable<Element>): string {
 }
 
 const fieldText = (field: Element): string => {
-  const parts = field.querySelectorAll(':scope > .kdl-ui-label, :scope > .kdl-ui-field__description, :scope > .kdl-ui-field__text > .kdl-ui-label, :scope > .kdl-ui-field__text > .kdl-ui-field__description');
+  // A setting row: its label, hint and the names of its tiles ("Nord" finds the theme row)
+  const parts = field.querySelectorAll(':scope > .kdl-ui-label, :scope > .kdl-ui-field__description, :scope > .kdl-ui-field__text > .kdl-ui-label, :scope > .kdl-ui-field__text > .kdl-ui-field__description, :scope > .kdl-ui-set__label, :scope > .kdl-ui-set__hint, :scope > .kdl-ui-set__control .kdl-ui-tile__label');
   return parts.length ? textOf(parts) : visibleText(field);
 };
 

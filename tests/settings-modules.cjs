@@ -42,7 +42,8 @@ const setModuleEnabled = (_id, value) => {
   for (const listener of listeners) listener({ type: value ? 'enabled' : 'disabled', id: sample.id });
 };
 const kit = {
-  badge: () => node('badge'), emptyState: () => node('empty'), field: () => node('field'), input: () => node('input'),
+  badge: () => node('badge'), button: () => node('button'), emptyState: () => node('empty'), input: () => node('input'),
+  settingRow: () => node('row'), optionSetting: () => node('row'), setSettingExample() {}, setTilesValue() {},
   kitIcon: () => node('icon'), select: () => node('select'), slider: () => node('slider'), textarea: () => node('textarea'),
   isSwitchOn: control => control.checked, setSwitch: (control, value) => { control.checked = value; }, setSliderValue() {},
   switchControl: options => ({ tag: 'switch', ...options, classList: { add() {} }, checked: options.checked,
@@ -57,7 +58,7 @@ const moduleUi = load('src/ui/settings/sections/modules.ts', {
   '../../../core': { getModule: id => id === sample.id ? sample : undefined, getModules, getModuleSetting() {}, isModuleEnabled: () => enabled, setModuleEnabled, setModuleSetting() {} },
   '../../../utils/dom': { el: node }, '../../kit': kit, '../controls': controls,
   '../registry': { getSettingsSections: () => [], registerSettingsSection: def => { registered = def; } },
-  '../../../i18n': { t: key => key, tx: (_key, fallback) => fallback }, './moduleTopics': { moduleTopic },
+  '../../../i18n': { t: key => key, tx: (_key, fallback) => fallback }, './moduleTopics': { moduleTopic }, '../dialog': { openSettings() {} },
 });
 const topicContainer = node('root');
 moduleUi.renderTopicModules(topicContainer, 'interface');

@@ -4,6 +4,19 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.14] - 2026-12-04
+
+### Added
+- Settings → Appearance: a new tab for the site's look, with a live preview of the site in the chosen look at the top. Pick from 16 themes (the old monochrome tones plus Nord, Dusk, Forest, Rose, Coffee, Sepia, Soft light and others) or set your own page, card, text and accent colours with a colour picker. Also an accent colour, surface contrast, corner rounding, and a backdrop behind every page (aurora, sunset, ocean, nebula, dots, grid or your own picture) that cards can let show through. Every choice is a tile with a small sample, and the preview follows as you click.
+- Page width, card thumbnail shape, card size and the top bar and sidebar options moved to the same tab, each with a small picture of what it does.
+
+### Changed
+- All settings rows got the new library's look: the name and hint on the left, the control on the right, and choices as tiles with samples where it helps. Search in settings finds tiles by their names too.
+- The skin's on/off switch is on the Appearance tab now (it was under Interface).
+
+### Fixed
+- The service icon next to a creator's name (Patreon, Fanbox…) was white and invisible on light themes.
+
 ## [2.2.13] - 2026-12-04
 
 ### Changed

@@ -4,9 +4,9 @@ import { kuiState, setVerboseDebugMode } from '../../../state/kuiState';
 import { setDebug, setSession, state } from '../../../state/store';
 import { el } from '../../../utils/dom';
 import { debugModule } from '../../../utils/logger';
-import { button, field, input, setButtonLoading, setSwitch } from '../../kit';
+import { button, input, setButtonLoading, setSwitch } from '../../kit';
 import { showMessage } from '../../toast';
-import { notifySaved, section, settingNumber, settingSelect, settingSwitch, showWhen, switchRow, syncedSwitch, whileConnected } from '../controls';
+import { notifySaved, section, settingNumber, settingSelect, settingSwitch, showWhen, switchRow, syncedSwitch, whileConnected, row } from '../controls';
 import { registerSettingsSection } from '../registry';
 import { languageSection } from './language';
 import { aboutSection } from './about';
@@ -27,7 +27,7 @@ function sessionField(): HTMLElement {
       notifySaved();
     },
   });
-  return field({
+  return row({
     label: t('settings.general.session.label'),
     description: t('settings.general.session.description'),
     control,

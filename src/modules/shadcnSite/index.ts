@@ -33,26 +33,21 @@ import { decorateSidebarSections, installSidebarSections, sidebarSectionsCss, sy
 import { ensureSidebarHandle, installSidebarResize, sidebarResizeCss, syncSidebarWidth } from './sidebarResize';
 import { installSidebarOverlap, sidebarOverlapCss, syncSidebarOverlap } from './sidebarOverlap';
 import { centerTailCss, clearCenterTail, installCenterTail, syncCenterTail } from './centerTail';
-import { ACCENT_OPTIONS, BASE_OPTIONS, SURFACE_OPTIONS, paletteCss } from './palette';
+import { PALETTE_KEYS, paletteCss, readPaletteOptions } from './palette';
+import { SHADCN_ID, SHADCN_SETTINGS } from './settings';
 
-export const SHADCN_ID = 'ui.shadcn';
+export { SHADCN_ID };
 const ATTR = 'data-kdl-ui';
 const FLAG = 'shadcn';
 const SCOPE = `html[${ATTR}~="${FLAG}"]`;
 const ACTIVE = 'data-kdl-active';
 const PALETTE_ID = 'kdl-mod-ui-shadcn-palette';
-const PALETTE_KEYS = ['accent', 'accentCustom', 'base', 'surfaces'];
 
 // Content column width: a CSS variable on <html>, read by the post page rules
 const WIDTHS: Record<string, string> = { normal: '1100px', wide: '1600px', full: 'none' };
 // The post text follows: a reading column on Normal, wider lines on Wide, no limit on Full
 const TEXT_WIDTHS: Record<string, string> = { normal: '80ch', wide: '120ch', full: 'none' };
 const TEXT_VAR = '--kdl-sk-text-width';
-const WIDTH_OPTIONS = [
-  { value: 'normal', label: 'Normal (1100px)' },
-  { value: 'wide', label: 'Wide (1600px)' },
-  { value: 'full', label: 'Full width' },
-];
 const WIDTH_VAR = '--kdl-sk-page-width';
 
 // Thumbnail shape of post cards: an aspect ratio read by the cards part
@@ -61,13 +56,6 @@ const THUMBS: Record<string, string> = { square: '1 / 1', portrait: '3 / 4', tal
 // The same as height per width, for calc() (the touch download row sits on the thumbnail's bottom edge)
 const THUMB_H_VAR = '--kdl-sk-thumb-h';
 const THUMB_HEIGHTS: Record<string, string> = { square: '1', portrait: '1.3333', tall: '1.5', landscape: '0.75', wide: '0.5625' };
-const THUMB_OPTIONS = [
-  { value: 'square', label: 'Square (1:1)' },
-  { value: 'portrait', label: 'Portrait (3:4)' },
-  { value: 'tall', label: 'Tall (2:3)' },
-  { value: 'landscape', label: 'Landscape (4:3)' },
-  { value: 'wide', label: 'Wide (16:9)' },
-];
 
 // Header and sidebar layout: attributes on <html> the layout sheet selects on
 const LAYOUT_ATTRS: Record<string, string> = {
@@ -268,12 +256,7 @@ function syncPalette(get: SettingGetter): void {
     node = keepInHead(document.createElement('style'));
     node.id = PALETTE_ID;
   }
-  const options = {
-    accent: get<string>('accent'),
-    accentCustom: get<string>('accentCustom'),
-    base: get<string>('base'),
-    surfaces: get<string>('surfaces'),
-  };
+  const options = readPaletteOptions(get);
   const key = JSON.stringify(options);
   if (node.dataset.key !== key) {
     node.dataset.key = key;
@@ -289,33 +272,12 @@ export const shadcnSiteModule: KdlModule = {
   id: SHADCN_ID,
   name: 'shadcn site skin',
   description:
-    'Restyles the site itself like a shadcn/ui app: dark palette with a choice of accent and base tone, sidebar, header, inputs, buttons, pagination and tabs. The parts below can be switched off one by one. User themes still apply on top.',
+    'Restyles the site itself like a shadcn/ui app: a theme and accent of your choice (Appearance tab), sidebar, header, inputs, buttons, pagination and tabs. The parts below can be switched off one by one. User themes still apply on top.',
   group: 'Interface',
   pages: 'any',
   defaultEnabled: true,
   after: ['core'],
-  settings: [
-    { key: 'accent', label: 'Accent colour', type: 'select', default: 'zinc', options: ACCENT_OPTIONS, hint: 'Primary buttons, focus rings, selection and hover tints. The settings dialog and download panels follow too.' },
-    { key: 'accentCustom', label: 'Custom accent (hex)', type: 'text', default: '#6366f1', hint: 'Used when the accent is Custom, e.g. #6366f1.' },
-    { key: 'base', label: 'Base tone', type: 'select', default: 'zinc', options: BASE_OPTIONS },
-    { key: 'surfaces', label: 'Surface contrast', type: 'select', default: 'subtle', options: SURFACE_OPTIONS, hint: 'How far the sidebar, cards and page sections stand out from the background.' },
-    { key: 'width', label: 'Page width', type: 'select', default: 'wide', options: WIDTH_OPTIONS, hint: 'How wide the post page and its text get on big screens.' },
-    { key: 'thumb', label: 'Card thumbnail shape', type: 'select', default: 'square', options: THUMB_OPTIONS, hint: 'Aspect ratio of post card thumbnails; the image is cropped to fill it.' },
-    { key: 'headerPinned', label: 'Pin the top bar', type: 'boolean', default: true, hint: 'The top bar with the menu button stays visible while you scroll.' },
-    {
-      key: 'headerLabels', label: 'Top bar links', type: 'select', default: 'auto',
-      options: [{ value: 'auto', label: 'Automatic' }, { value: 'both', label: 'Icon and text' }, { value: 'icons', label: 'Icons only' }, { value: 'text', label: 'Text only' }],
-    },
-    {
-      key: 'headerAlign', label: 'Top bar alignment', type: 'select', default: 'left',
-      options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }],
-    },
-    {
-      key: 'sidebar', label: 'Sidebar on wide screens', type: 'select', default: 'push',
-      options: [{ value: 'push', label: 'Pushes the page aside' }, { value: 'overlay', label: 'Opens over the page' }],
-      hint: 'Over the page: the sidebar starts closed, opens from the menu button and closes on a click outside it.',
-    },
-  ],
+  settings: SHADCN_SETTINGS,
   styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarOverlapCss() + sidebarSectionsCss() + centerTailCss),
   mount(ctx) {
     setFlag(true);

@@ -21,14 +21,13 @@ import { THEME_VARS } from '../../../modules/restyle/vars';
 import { el } from '../../../utils/dom';
 import { saveBlob } from '../../../utils/saveFile';
 import { css } from '../../../utils/cssBuilder';
-import { badge, button, checkbox, emptyState, field, getKitRoot, input, select, setSwitch, switchControl, textarea, toast } from '../../kit';
-import { notifySaved, section, switchRow, whileConnected } from '../controls';
+import { badge, button, checkbox, emptyState, getKitRoot, input, select, setSwitch, switchControl, textarea, toast } from '../../kit';
+import { notifySaved, section, switchRow, whileConnected, row } from '../controls';
 import { registerSettingsSection } from '../registry';
 import { aiPackActions } from '../transfer';
 import { themesPack } from '../../../state/aiPacks';
 import { peekButton, themeDescription, themeName, themePreviewStyles, themeThumbnail } from '../themePreview';
 import { t, tx, type UiKey } from '../../../i18n';
-import './shadcnSwatches';
 
 const STYLE_ID = 'kdl-themes-styles';
 const PREVIEW_DEBOUNCE_MS = 400;
@@ -348,7 +347,7 @@ function varsEditor(draft: Theme, changed: () => void): HTMLElement {
           setVar(def.name, picker!.value);
         });
       }
-      return field({ label: t(def.label), description: def.name, control: el('div', { className: 'kdl-themes__var' }, [picker, text]) });
+      return row({ label: t(def.label), description: def.name, control: el('div', { className: 'kdl-themes__var' }, [picker, text]) });
     })
   );
 }
@@ -486,14 +485,14 @@ function editorView(theme: Theme, open: (id: string | null) => void): HTMLElemen
 
   const general = section(t('themes.editor.title'), [
     head,
-    field({
+    row({
       label: t('themes.editor.name'),
       control: input({ id: 'kdl-theme-name', value: draft.name, onInput: (v) => ((draft.name = v), changed()) }),
     }),
     preview,
     switchRow({ label: t('themes.editor.enabled'), checked: draft.enabled, onChange: (on) => ((draft.enabled = on), changed()) }),
-    field({ label: t('themes.editor.sites'), description: t('themes.editor.sites.hint'), control: checkGroup<SiteId>(SITE_IDS, draft.sites, (v) => ((draft.sites = v), changed())) }),
-    field({ label: t('themes.editor.pages'), description: t('themes.editor.pages.hint'), control: checkGroup<PageType>(PAGE_TYPES, draft.pages, (v) => ((draft.pages = v), changed()), pageLabel) }),
+    row({ label: t('themes.editor.sites'), description: t('themes.editor.sites.hint'), control: checkGroup<SiteId>(SITE_IDS, draft.sites, (v) => ((draft.sites = v), changed())) }),
+    row({ label: t('themes.editor.pages'), description: t('themes.editor.pages.hint'), control: checkGroup<PageType>(PAGE_TYPES, draft.pages, (v) => ((draft.pages = v), changed()), pageLabel) }),
     status,
   ], { icon: 'settings' });
 

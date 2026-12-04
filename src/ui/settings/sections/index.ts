@@ -3,5 +3,6 @@ import './general';
 import './downloads';
 import './translation';
 import './images';
+import './appearance';
 import './interface';
 import './modules';

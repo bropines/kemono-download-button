@@ -9,8 +9,8 @@ import {
 } from '../../../services/translators';
 import { saveSetting, state } from '../../../state/store';
 import { el } from '../../../utils/dom';
-import { button, checkbox, field, select } from '../../kit';
-import { notifySaved, section, settingSelect, settingSwitch, settingText, showWhen } from '../controls';
+import { button, checkbox, select } from '../../kit';
+import { notifySaved, section, settingSelect, settingSwitch, settingText, showWhen, row } from '../controls';
 import { languageSelect } from '../languageSelect';
 import { registerSettingsSection } from '../registry';
 import { t } from '../../../i18n';
@@ -32,7 +32,7 @@ function openAiGroup(): HTMLElement {
     },
   });
   return el('div', { id: 'kdl-openai-settings', className: 'kdl-settings__nested' }, [
-    field({ label: t('settings.translation.preset'), description: t('settings.translation.presetDescription'), control: preset }),
+    row({ label: t('settings.translation.preset'), description: t('settings.translation.presetDescription'), control: preset }),
     baseUrl,
     settingText('openaiApiKey', t('settings.translation.apiKey'), t('settings.translation.apiKeyDescription'), { type: 'password' }),
     model,

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.13
+// @version      2.2.14
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -417,13 +417,13 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
   };
   const enc = (svg2) => svg2.replace(/%/g, "%25").replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E").replace(/"/g, "'");
   const MUTED_LIGHT = "rgba(128,128,128,0.3)";
-  function luminance(color) {
+  function luminance$1(color) {
     const srgb = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(color);
     const rgb = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(color);
     const [r, g, b] = srgb ? srgb.slice(1).map(Number) : rgb ? rgb.slice(1).map((v) => Number(v) / 255) : [0, 0, 0];
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
-  const muted = (color) => color && luminance(color) > 0.35 ? MUTED_LIGHT : color;
+  const muted = (color) => color && luminance$1(color) > 0.35 ? MUTED_LIGHT : color;
   function shape(s) {
     const inset = s.s ? 0.5 : 0;
     const geometry = `x:${len(s.x, inset)};y:${px(s.y + inset)};width:${len(s.w, -2 * inset)};height:${px(Math.max(1, s.h - 2 * inset))}`;
@@ -1173,7 +1173,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     });
     for (const name of ["htmx:responseError", "htmx:sendError", "htmx:swapError"]) document.addEventListener(name, () => pending$4 = null);
   }
-  let current$5;
+  let current$6;
   let root;
   let lastPath$1 = null;
   let started = false;
@@ -1186,7 +1186,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     if (!root || !root.isConnected || root === document.body) root = resolveRoot();
   }
   function setPage(page) {
-    current$5 = page;
+    current$6 = page;
     writePageAttributes(page);
   }
   let restoreScroll = null;
@@ -1223,7 +1223,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       setPage(detectPage());
       pageChangeListeners.forEach((fn) => {
         try {
-          fn(current$5);
+          fn(current$6);
         } catch (error) {
           console.error("[KDL] page change listener failed:", error);
         }
@@ -1235,7 +1235,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       return;
     }
     const page = detectPage();
-    if (page.type !== current$5.type) setPage(page);
+    if (page.type !== current$6.type) setPage(page);
     syncModules();
     updateMounted();
     applyRestoreScroll();
@@ -1410,10 +1410,10 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         reconcile();
         return;
       }
-      if (current$5.type === "other") {
+      if (current$6.type === "other") {
         const fromDom = pageFromDom();
         if (fromDom !== "other") {
-          setPage({ ...current$5, type: fromDom });
+          setPage({ ...current$6, type: fromDom });
           syncModules();
         }
       }
@@ -1437,9 +1437,9 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     root = resolveRoot();
     lastPath$1 = window.location.pathname;
     setPage(detectPage());
-    attachRuntime({ page: () => current$5, root: () => root });
+    attachRuntime({ page: () => current$6, root: () => root });
     installNavigationHooks();
-    pageChangeListeners.forEach((fn) => fn(current$5));
+    pageChangeListeners.forEach((fn) => fn(current$6));
     syncModules();
     new MutationObserver(onMutations).observe(document.body, { childList: true, subtree: true });
   }
@@ -1819,14 +1819,14 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     hostZIndex: 2147483e3
   };
   const PREFIX_RE = /^[a-z][a-z0-9]*$/;
-  function configureKit(options2) {
-    if (options2.prefix !== void 0) {
-      if (!PREFIX_RE.test(options2.prefix)) throw new Error(`pinus-ui-kit: bad prefix "${options2.prefix}"`);
-      P = options2.prefix;
+  function configureKit(options) {
+    if (options.prefix !== void 0) {
+      if (!PREFIX_RE.test(options.prefix)) throw new Error(`pinus-ui-kit: bad prefix "${options.prefix}"`);
+      P = options.prefix;
     }
-    Object.assign(config, options2, {
+    Object.assign(config, options, {
       prefix: P,
-      strings: { ...config.strings, ...options2.strings ?? {} }
+      strings: { ...config.strings, ...options.strings ?? {} }
     });
   }
   function getKitConfig() {
@@ -2114,10 +2114,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     return out2;
   };
   function kitThemeTokens(theme, prefix = P) {
-    return withPrefix(dark, prefix);
-  }
-  function kitDarkTokens(prefix = P) {
-    return kitThemeTokens("dark", prefix);
+    return withPrefix(theme === "light" ? light : dark, prefix);
   }
   const KIT_FONT = FONT;
   function kitIconTokens(onPrimary, muted2, prefix = P) {
@@ -2470,7 +2467,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     borderRadius: "9999px",
     background: "linear-gradient(to right, var(--__P__-primary) var(--__P__-ui-fill, 0%), var(--__P__-secondary) var(--__P__-ui-fill, 0%))"
   };
-  const thumb = {
+  const thumb$1 = {
     width: "16px",
     height: "16px",
     border: "1px solid var(--__P__-primary)",
@@ -2493,9 +2490,9 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     },
     ".__P__-ui-slider__input:disabled": { opacity: 0.5, cursor: "not-allowed" },
     ".__P__-ui-slider__input::-webkit-slider-runnable-track": track,
-    ".__P__-ui-slider__input::-webkit-slider-thumb": { ...thumb, WebkitAppearance: "none", marginTop: "-5px" },
+    ".__P__-ui-slider__input::-webkit-slider-thumb": { ...thumb$1, WebkitAppearance: "none", marginTop: "-5px" },
     ".__P__-ui-slider__input::-moz-range-track": track,
-    ".__P__-ui-slider__input::-moz-range-thumb": thumb,
+    ".__P__-ui-slider__input::-moz-range-thumb": thumb$1,
     ".__P__-ui-slider__value": {
       minWidth: "36px",
       textAlign: "right",
@@ -2547,7 +2544,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ".__P__-ui-card__footer": { display: "flex", alignItems: "center", gap: "8px", padding: "0 24px 24px" },
     ".__P__-ui-card > .__P__-ui-card__content:first-child": { paddingTop: "24px" }
   }));
-  const tint = (color) => ({
+  const tint$1 = (color) => ({
     background: `color-mix(in srgb, var(${color}) 15%, transparent)`,
     color: `var(${color})`,
     borderColor: `color-mix(in srgb, var(${color}) 30%, transparent)`
@@ -2573,8 +2570,8 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       background: "var(--__P__-destructive)",
       color: "var(--__P__-destructive-foreground)"
     },
-    ".__P__-ui-badge--success": tint("--__P__-success"),
-    ".__P__-ui-badge--warning": tint("--__P__-warning")
+    ".__P__-ui-badge--success": tint$1("--__P__-success"),
+    ".__P__-ui-badge--warning": tint$1("--__P__-warning")
   }));
   const separatorStyles = defineStyles("separator", 200, css({
     ".__P__-ui-separator": { flexShrink: 0, background: "var(--__P__-border)" },
@@ -3011,6 +3008,107 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       }
     };
   }
+  const clamp$3 = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
+  function parseHex(hex3) {
+    const m = /^#?([0-9a-f]{3,8})$/i.exec(hex3.trim());
+    if (!m || !m[1]) return null;
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
+    if (h.length !== 6 && h.length !== 8) return null;
+    const n = (i2) => parseInt(h.slice(i2, i2 + 2), 16);
+    return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 };
+  }
+  function parseColor(token) {
+    const lower = token.trim().toLowerCase();
+    if (lower === "white") return { r: 255, g: 255, b: 255, a: 1 };
+    if (lower === "black") return { r: 0, g: 0, b: 0, a: 1 };
+    if (lower.startsWith("#")) return parseHex(lower);
+    const m = /^rgba?\(\s*([\d.]+)(%?)\s*[,\s]\s*([\d.]+)(%?)\s*[,\s]\s*([\d.]+)(%?)\s*(?:[,/]\s*([\d.]+%?))?\s*\)$/.exec(lower);
+    if (!m) return null;
+    const ch = (v, pct) => Math.round(pct ? parseFloat(v ?? "0") * 255 / 100 : parseFloat(v ?? "0"));
+    const alpha = m[7];
+    let a = alpha ? alpha.endsWith("%") ? parseFloat(alpha) / 100 : parseFloat(alpha) : 1;
+    if (!Number.isFinite(a)) a = 1;
+    return { r: ch(m[1], m[2]), g: ch(m[3], m[4]), b: ch(m[5], m[6]), a };
+  }
+  function luminance({ r, g, b }) {
+    const lin2 = (c) => {
+      const v = c / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * lin2(r) + 0.7152 * lin2(g) + 0.0722 * lin2(b);
+  }
+  const hex2 = (n) => Math.round(clamp$3(n, 0, 255)).toString(16).padStart(2, "0");
+  function normalizeHex(text2) {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text2.trim());
+    if (!m || !m[1]) return null;
+    const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+    return `#${h.toLowerCase()}`;
+  }
+  function mixHex(a, b, t2) {
+    const x = parseColor(a) ?? { r: 0, g: 0, b: 0 };
+    const y = parseColor(b) ?? { r: 0, g: 0, b: 0 };
+    return `#${hex2(x.r + (y.r - x.r) * t2)}${hex2(x.g + (y.g - x.g) * t2)}${hex2(x.b + (y.b - x.b) * t2)}`;
+  }
+  function readableOn(color) {
+    const c = parseColor(color);
+    if (!c) return "#ffffff";
+    return luminance(c) > 0.4 ? "#111111" : "#ffffff";
+  }
+  function hexToHsv(hex3) {
+    const n = normalizeHex(hex3) ?? "#000000";
+    const r = parseInt(n.slice(1, 3), 16) / 255;
+    const g = parseInt(n.slice(3, 5), 16) / 255;
+    const b = parseInt(n.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b);
+    const d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = max === r ? (g - b) / d % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max };
+  }
+  function hsvToHex({ h, s, v }) {
+    const f = (n) => {
+      const k = (n + h / 60) % 6;
+      return Math.round((v - v * s * clamp$3(Math.min(k, 4 - k))) * 255);
+    };
+    return `#${[f(5), f(3), f(1)].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+  }
+  const PRESETS = [
+    { id: "dark", label: "Dark", bg: "#111113", surface: "#1b1b1f", text: "#e6e6ea", accent: "#3ea6ff" },
+    { id: "midnight", label: "Midnight (OLED black)", bg: "#000000", surface: "#0d0d0f", text: "#e4e4e7", accent: "#4cc2ff" },
+    { id: "dim", label: "Dim blue", bg: "#15202b", surface: "#1c2a38", text: "#e1e8ed", accent: "#1d9bf0" },
+    { id: "nord", label: "Nord", bg: "#2e3440", surface: "#3b4252", text: "#eceff4", accent: "#88c0d0" },
+    { id: "dusk", label: "Dusk (violet)", bg: "#17141f", surface: "#221d2d", text: "#ece6f5", accent: "#c084fc" },
+    { id: "forest", label: "Forest", bg: "#0f1712", surface: "#17221b", text: "#e3efe6", accent: "#4ade80" },
+    { id: "rose", label: "Rose", bg: "#1a1215", surface: "#251a1e", text: "#f3e6ea", accent: "#fb7185" },
+    { id: "coffee", label: "Coffee", bg: "#1c1714", surface: "#27201b", text: "#efe5da", accent: "#f0a35e" },
+    { id: "sepia", label: "Sepia (light)", bg: "#efe6d6", surface: "#faf5eb", text: "#3d3326", accent: "#b5651d" },
+    { id: "paper", label: "Soft light", bg: "#e9ecf0", surface: "#f6f7f9", text: "#1f2328", accent: "#0a7fd0" }
+  ];
+  const ACCENTS = {
+    blue: "#3b82f6",
+    cyan: "#06b6d4",
+    green: "#22c55e",
+    yellow: "#eab308",
+    orange: "#f97316",
+    red: "#ef4444",
+    pink: "#ec4899",
+    violet: "#8b5cf6"
+  };
+  function isDarkPalette(base) {
+    const bg = parseHex(base.bg);
+    return bg ? luminance(bg) < 0.3 : true;
+  }
+  const channels = /* @__PURE__ */ new WeakMap();
+  function applyTokens(node2, tokens, channel = "default") {
+    const map = channels.get(node2) ?? /* @__PURE__ */ new Map();
+    channels.set(node2, map);
+    for (const old of map.values()) for (const name of Object.keys(old)) node2.style.removeProperty(name);
+    if (tokens) map.set(channel, tokens);
+    else map.delete(channel);
+    const order = [...map.keys()].sort((a, b) => a === "palette" ? -1 : b === "palette" ? 1 : 0);
+    for (const key of order) for (const [name, value] of Object.entries(map.get(key) ?? {})) node2.style.setProperty(name, value);
+  }
   function kitRootId() {
     return `${P}-root`;
   }
@@ -3140,18 +3238,18 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     return element;
   }
   let lightMounted = false;
-  function ensureKit$1(options2 = {}) {
+  function ensureKit$1(options = {}) {
     if (!lightMounted) {
       lightMounted = true;
       useStyles(...CORE_STYLES);
-      const writer2 = sheetWriter(document, `${P}-kit-styles`, options2.mode ?? "style-first", options2.onStyleElement);
+      const writer2 = sheetWriter(document, `${P}-kit-styles`, options.mode ?? "style-first", options.onStyleElement);
       addStyleTarget({ update: () => writer2.write(lightDomCss(usedCss())) });
     }
     return getKitRoot();
   }
-  function kitScope(children = [], options2 = {}) {
-    const node2 = el$1(options2.tag ?? "div", { className: cx(`${P}-scope`, options2.className) }, children);
-    if (options2.theme) node2.dataset["theme"] = options2.theme;
+  function kitScope(children = [], options = {}) {
+    const node2 = el$1(options.tag ?? "div", { className: cx(`${P}-scope`, options.className) }, children);
+    if (options.theme) node2.dataset["theme"] = options.theme;
     return node2;
   }
   const FOCUSABLE = [
@@ -3167,7 +3265,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       (node2) => node2.getClientRects().length > 0 && !node2.closest("[inert]")
     );
   }
-  function trapFocus(container2, options2 = {}) {
+  function trapFocus(container2, options = {}) {
     const previous = deepActiveElement();
     const onKeyDown2 = (event) => {
       if (event.key !== "Tab") return;
@@ -3192,11 +3290,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     container2.addEventListener("keydown", onKeyDown2);
     if (!container2.hasAttribute("tabindex")) container2.tabIndex = -1;
     requestAnimationFrame(() => {
-      (options2.initialFocus ?? getFocusable(container2)[0] ?? container2).focus({ preventScroll: true });
+      (options.initialFocus ?? getFocusable(container2)[0] ?? container2).focus({ preventScroll: true });
     });
     return () => {
       container2.removeEventListener("keydown", onKeyDown2);
-      if (options2.restoreFocus !== false && (previous == null ? void 0 : previous.isConnected)) previous.focus({ preventScroll: true });
+      if (options.restoreFocus !== false && (previous == null ? void 0 : previous.isConnected)) previous.focus({ preventScroll: true });
     };
   }
   const stack = [];
@@ -3220,8 +3318,8 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const exempt = path.some((node2) => isElement(node2) && node2.hasAttribute(`data-${P}-dismiss-ignore`));
     if (!inside && !exempt) layer.onDismiss("outside");
   }
-  function dismissable(element, options2) {
-    const layer = { element, ...options2 };
+  function dismissable(element, options) {
+    const layer = { element, ...options };
     stack.push(layer);
     if (!listening) {
       document.addEventListener("keydown", onKeyDown$1, true);
@@ -3268,11 +3366,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const clamp2 = (value, size, max) => Math.max(padding, Math.min(value, max - size - padding));
     return { x: clamp2(x, w, vw), y: clamp2(y, h, vh), side: finalSide };
   }
-  function autoPosition(anchor2, floating, options2 = {}) {
+  function autoPosition(anchor2, floating, options = {}) {
     let frame2 = 0;
     const update = () => {
       frame2 = 0;
-      const { x, y, side } = computePosition(anchor2, floating, options2);
+      const { x, y, side } = computePosition(anchor2, floating, options);
       Object.assign(floating.style, { position: "fixed", left: `${x}px`, top: `${y}px` });
       floating.dataset["side"] = side;
     };
@@ -3299,11 +3397,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       html2.style.overflow = savedOverflow;
     }
   }
-  function createModal(panel, options2 = {}) {
+  function createModal(panel, options = {}) {
     const overlay2 = el$1("div", { className: `${P}-ui-overlay` });
     overlay2.setAttribute("aria-hidden", "true");
     overlay2.addEventListener("click", (event) => {
-      if (event.target === overlay2 && options2.closeOnOverlay !== false) close();
+      if (event.target === overlay2 && options.closeOnOverlay !== false) close();
     });
     let cleanup = [];
     let opened = false;
@@ -3316,7 +3414,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       overlay2.remove();
       panel.remove();
       lockPageScroll(false);
-      (_a = options2.onClose) == null ? void 0 : _a.call(options2);
+      (_a = options.onClose) == null ? void 0 : _a.call(options);
     };
     const open2 = () => {
       var _a;
@@ -3326,15 +3424,15 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       portal(panel);
       lockPageScroll(true);
       cleanup.push(
-        trapFocus(panel, options2.initialFocus ? { initialFocus: options2.initialFocus } : {}),
+        trapFocus(panel, options.initialFocus ? { initialFocus: options.initialFocus } : {}),
         dismissable(panel, {
-          escape: options2.closeOnEscape !== false,
+          escape: options.closeOnEscape !== false,
           // the overlay covers everything outside the panel and closes on its own click
           outside: false,
           onDismiss: close
         })
       );
-      (_a = options2.onOpen) == null ? void 0 : _a.call(options2);
+      (_a = options.onOpen) == null ? void 0 : _a.call(options);
     };
     return { open: open2, close, isOpen: () => opened };
   }
@@ -3365,11 +3463,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     node2.addEventListener("transitionend", onEnd);
     setTimeout(finish, EASE_MS$1 + 80);
   }
-  function swapIn(placeholder2, next, options2 = {}) {
+  function swapIn(placeholder2, next, options = {}) {
     if (!placeholder2.isConnected) return;
     const from = placeholder2.offsetHeight;
     placeholder2.replaceWith(next);
-    if (options2.animate === false || reduced()) return;
+    if (options.animate === false || reduced()) return;
     const to = next.offsetHeight;
     if (Math.abs(from - to) < 2) return;
     ease(next, from, to, () => {
@@ -3378,12 +3476,12 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       next.style.removeProperty("transition");
     });
   }
-  function collapseAway(node2, done2, options2 = {}) {
+  function collapseAway(node2, done2, options = {}) {
     const finish = () => {
       node2.remove();
       done2 == null ? void 0 : done2();
     };
-    if (!node2.isConnected || options2.animate === false || reduced()) return finish();
+    if (!node2.isConnected || options.animate === false || reduced()) return finish();
     const from = node2.offsetHeight;
     node2.style.margin = getComputedStyle(node2).margin;
     ease(node2, from, 0, finish);
@@ -3550,8 +3648,8 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     let overlay2 = null;
     exitOnRemove(panel);
     return {
-      options: (options2) => ({
-        ...options2,
+      options: (options) => ({
+        ...options,
         onOpen: () => {
           var _a;
           const before = panel.previousElementSibling;
@@ -3559,7 +3657,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
             overlay2 = before;
             exitOnRemove(overlay2);
           }
-          (_a = options2.onOpen) == null ? void 0 : _a.call(options2);
+          (_a = options.onOpen) == null ? void 0 : _a.call(options);
         }
       }),
       open: (open2) => () => {
@@ -3569,30 +3667,30 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       }
     };
   }
-  function button(options2 = {}) {
+  function button(options = {}) {
     useStyles(buttonStyles, motionTokenStyles, buttonMotionStyles);
-    const { variant = "default", size = "default" } = options2;
-    const className = cx(`${P}-ui-btn`, `${P}-ui-btn--${variant}`, `${P}-ui-btn--size-${size}`, options2.className);
+    const { variant = "default", size = "default" } = options;
+    const className = cx(`${P}-ui-btn`, `${P}-ui-btn--${variant}`, `${P}-ui-btn--size-${size}`, options.className);
     let btn;
-    if ("href" in options2 && options2.href !== void 0) {
-      const link = el$1("a", { href: options2.href, className });
-      if (options2.target) link.target = options2.target;
-      if (options2.target === "_blank") link.rel = "noopener noreferrer";
-      if (options2.download) link.setAttribute("download", options2.download === true ? "" : options2.download);
-      if (options2.disabled) link.setAttribute("aria-disabled", "true");
+    if ("href" in options && options.href !== void 0) {
+      const link = el$1("a", { href: options.href, className });
+      if (options.target) link.target = options.target;
+      if (options.target === "_blank") link.rel = "noopener noreferrer";
+      if (options.download) link.setAttribute("download", options.download === true ? "" : options.download);
+      if (options.disabled) link.setAttribute("aria-disabled", "true");
       btn = link;
     } else {
-      const o = options2;
+      const o = options;
       btn = el$1("button", { type: o.type ?? "button", className, disabled: !!o.disabled });
     }
-    if (options2.id) btn.id = options2.id;
-    if (options2.title) btn.title = options2.title;
-    if (options2.ariaLabel) btn.setAttribute("aria-label", options2.ariaLabel);
-    if (options2.onClick) btn.addEventListener("click", options2.onClick);
-    if (options2.icon) btn.append(typeof options2.icon === "string" ? kitIcon(options2.icon) : options2.icon);
-    if (options2.label) btn.append(el$1("span", { textContent: options2.label }));
-    if (options2.iconRight) btn.append(kitIcon(options2.iconRight));
-    if (btn instanceof HTMLButtonElement && options2.loading) setButtonLoading(btn, true);
+    if (options.id) btn.id = options.id;
+    if (options.title) btn.title = options.title;
+    if (options.ariaLabel) btn.setAttribute("aria-label", options.ariaLabel);
+    if (options.onClick) btn.addEventListener("click", options.onClick);
+    if (options.icon) btn.append(typeof options.icon === "string" ? kitIcon(options.icon) : options.icon);
+    if (options.label) btn.append(el$1("span", { textContent: options.label }));
+    if (options.iconRight) btn.append(kitIcon(options.iconRight));
+    if (btn instanceof HTMLButtonElement && options.loading) setButtonLoading(btn, true);
     return btn;
   }
   function setButtonLoading(btn, loading2) {
@@ -3623,34 +3721,34 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     if (o.onInput) node2.addEventListener("input", (e) => o.onInput(node2.value, e));
     if (o.onChange) node2.addEventListener("change", (e) => o.onChange(node2.value, e));
   }
-  function input(options2 = {}) {
+  function input(options = {}) {
     useStyles(inputStyles);
-    const node2 = el$1("input", { type: options2.type ?? "text", className: cx(`${P}-ui-input`, options2.className) });
-    if (options2.min !== void 0) node2.min = String(options2.min);
-    if (options2.max !== void 0) node2.max = String(options2.max);
-    if (options2.step !== void 0) node2.step = String(options2.step);
-    if (options2.autocomplete) node2.autocomplete = options2.autocomplete;
-    applyControlOptions(node2, options2);
+    const node2 = el$1("input", { type: options.type ?? "text", className: cx(`${P}-ui-input`, options.className) });
+    if (options.min !== void 0) node2.min = String(options.min);
+    if (options.max !== void 0) node2.max = String(options.max);
+    if (options.step !== void 0) node2.step = String(options.step);
+    if (options.autocomplete) node2.autocomplete = options.autocomplete;
+    applyControlOptions(node2, options);
     return node2;
   }
-  function textarea(options2 = {}) {
+  function textarea(options = {}) {
     useStyles(inputStyles, textareaStyles);
-    const node2 = el$1("textarea", { className: cx(`${P}-ui-textarea`, options2.className), rows: options2.rows ?? 3 });
-    if (options2.resize) node2.style.resize = options2.resize;
-    applyControlOptions(node2, options2);
+    const node2 = el$1("textarea", { className: cx(`${P}-ui-textarea`, options.className), rows: options.rows ?? 3 });
+    if (options.resize) node2.style.resize = options.resize;
+    applyControlOptions(node2, options);
     return node2;
   }
-  function select(options2) {
+  function select(options) {
     useStyles(inputStyles, selectStyles);
     const node2 = el$1(
       "select",
-      { className: cx(`${P}-ui-select`, options2.className) },
-      options2.options.map((opt) => {
+      { className: cx(`${P}-ui-select`, options.className) },
+      options.options.map((opt) => {
         const o = typeof opt === "string" ? { value: opt } : opt;
         return el$1("option", { value: o.value, textContent: o.label ?? o.value, disabled: !!o.disabled });
       })
     );
-    applyControlOptions(node2, options2);
+    applyControlOptions(node2, options);
     return node2;
   }
   const comboboxStyles = defineStyles(
@@ -3715,13 +3813,13 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ".__P__-ui-popover": { animation: `__P__-ui-m-pop-in ${M.dur} ${M.spring}` },
     '.__P__-ui-popover[data-state="closed"]': { animation: `__P__-ui-m-pop-out ${M.fast} ${M.in} forwards` }
   }));
-  function popover(options2) {
+  function popover(options) {
     useStyles(popoverStyles, motionTokenStyles, popoverMotionStyles);
-    const { trigger } = options2;
-    const element = el$1("div", { id: uid(`${P}-ui-popover`), className: cx(`${P}-ui-popover`, options2.className) });
+    const { trigger } = options;
+    const element = el$1("div", { id: uid(`${P}-ui-popover`), className: cx(`${P}-ui-popover`, options.className) });
     element.setAttribute("role", "dialog");
     element.tabIndex = -1;
-    if (options2.ariaLabel) element.setAttribute("aria-label", options2.ariaLabel);
+    if (options.ariaLabel) element.setAttribute("aria-label", options.ariaLabel);
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-controls", element.id);
@@ -3735,27 +3833,27 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       leave$2(element, () => element.remove());
       trigger.setAttribute("aria-expanded", "false");
       if (restoreFocus) trigger.focus({ preventScroll: true });
-      (_a = options2.onOpenChange) == null ? void 0 : _a.call(options2, false);
+      (_a = options.onOpenChange) == null ? void 0 : _a.call(options, false);
     };
     const open2 = () => {
       var _a;
       if (cleanup.length) return;
       cancelLeave(element);
       if (!rendered) {
-        element.append(...resolveContent(options2.content).filter((c) => !!c));
+        element.append(...resolveContent(options.content).filter((c) => !!c));
         rendered = true;
       }
       portal(element);
       trigger.setAttribute("aria-expanded", "true");
       cleanup.push(
-        autoPosition(trigger, element, { side: "bottom", align: "center", ...options2 }),
+        autoPosition(trigger, element, { side: "bottom", align: "center", ...options }),
         dismissable(element, {
           ignore: [trigger],
           onDismiss: (reason) => close(reason === "escape")
         })
       );
       requestAnimationFrame(() => (getFocusable(element)[0] ?? element).focus({ preventScroll: true }));
-      (_a = options2.onOpenChange) == null ? void 0 : _a.call(options2, true);
+      (_a = options.onOpenChange) == null ? void 0 : _a.call(options, true);
     };
     const toggle2 = () => cleanup.length ? close() : open2();
     trigger.addEventListener("click", toggle2);
@@ -3764,11 +3862,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   function foldText$1(value) {
     return value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   }
-  function filterOptions(options2, query2) {
+  function filterOptions(options, query2) {
     const words = foldText$1(query2).split(/\s+/).filter(Boolean);
-    if (!words.length) return [...options2];
+    if (!words.length) return [...options];
     const scored = [];
-    options2.forEach((option, index) => {
+    options.forEach((option, index) => {
       const label2 = foldText$1(text$1(option.label));
       const hay = `${label2} ${foldText$1(option.value)} ${foldText$1(text$1(option.hint))} ${foldText$1(option.keywords ?? "")}`;
       if (!words.every((w) => hay.includes(w))) return;
@@ -3777,40 +3875,40 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     });
     return scored.sort((a, b) => a.rank - b.rank || a.index - b.index).map((s) => s.option);
   }
-  const setters = /* @__PURE__ */ new WeakMap();
-  function combobox(options2) {
+  const setters$1 = /* @__PURE__ */ new WeakMap();
+  function combobox(options) {
     useStyles(inputStyles, popoverStyles, comboboxStyles);
     const listId = uid(`${P}-ui-combobox`);
     const valueText = el$1("span", { className: `${P}-ui-combobox__value` });
-    const trigger = el$1("button", { type: "button", className: cx(`${P}-ui-combobox`, options2.className), disabled: !!options2.disabled }, [
+    const trigger = el$1("button", { type: "button", className: cx(`${P}-ui-combobox`, options.className), disabled: !!options.disabled }, [
       valueText,
       kitIcon("chevrons-up-down", `${P}-ui-combobox__chevron`)
     ]);
-    trigger.setAttribute("aria-label", text$1(options2.ariaLabel));
-    if (options2.id) trigger.id = options2.id;
-    if (options2.key) trigger.dataset["key"] = options2.key;
+    trigger.setAttribute("aria-label", text$1(options.ariaLabel));
+    if (options.id) trigger.id = options.id;
+    if (options.key) trigger.dataset["key"] = options.key;
     const search2 = el$1("input", { type: "text", className: `${P}-ui-input ${P}-ui-combobox__search`, autocomplete: "off", spellcheck: false });
     search2.setAttribute("role", "combobox");
     search2.setAttribute("aria-autocomplete", "list");
     search2.setAttribute("aria-expanded", "true");
     search2.setAttribute("aria-controls", listId);
-    search2.placeholder = text$1(options2.searchPlaceholder ?? kitString("search"));
+    search2.placeholder = text$1(options.searchPlaceholder ?? kitString("search"));
     search2.setAttribute("aria-label", search2.placeholder);
     const list = el$1("ul", { id: listId, className: `${P}-ui-combobox__list` });
     list.setAttribute("role", "listbox");
-    list.setAttribute("aria-label", text$1(options2.ariaLabel));
-    const empty = el$1("div", { className: `${P}-ui-combobox__empty`, textContent: text$1(options2.emptyText ?? kitString("noResults")) });
+    list.setAttribute("aria-label", text$1(options.ariaLabel));
+    const empty = el$1("div", { className: `${P}-ui-combobox__empty`, textContent: text$1(options.emptyText ?? kitString("noResults")) });
     let current2 = null;
     let shown2 = [];
     let active2 = -1;
     const show = (value) => {
-      const option = value === null ? void 0 : options2.options.find((o) => o.value === value);
+      const option = value === null ? void 0 : options.options.find((o) => o.value === value);
       current2 = option ? option.value : null;
       trigger.dataset["value"] = current2 ?? "";
-      valueText.textContent = option ? text$1(option.label) : text$1(options2.placeholder);
+      valueText.textContent = option ? text$1(option.label) : text$1(options.placeholder);
       valueText.classList.toggle(`${P}-ui-combobox__value--placeholder`, !option);
     };
-    setters.set(trigger, show);
+    setters$1.set(trigger, show);
     setValueHook(trigger, { get: () => current2 ?? "", set: (v) => show(v || null) });
     const setActive = (index, scroll = true) => {
       var _a;
@@ -3832,10 +3930,10 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       const changed = option.value !== current2;
       show(option.value);
       pop.close();
-      if (changed) (_a = options2.onChange) == null ? void 0 : _a.call(options2, option.value);
+      if (changed) (_a = options.onChange) == null ? void 0 : _a.call(options, option.value);
     };
     const render2 = () => {
-      shown2 = filterOptions(options2.options, search2.value);
+      shown2 = filterOptions(options.options, search2.value);
       list.replaceChildren(
         ...shown2.map((option, i2) => {
           const item2 = el$1("li", { id: `${listId}-${i2}`, className: `${P}-ui-combobox__option` }, [
@@ -3885,7 +3983,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     });
     const pop = popover({
       trigger,
-      ariaLabel: text$1(options2.ariaLabel),
+      ariaLabel: text$1(options.ariaLabel),
       className: `${P}-ui-combobox__popover`,
       side: "bottom",
       align: "start",
@@ -3910,7 +4008,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         render2();
       }
     });
-    show(options2.value ?? null);
+    show(options.value ?? null);
     return trigger;
   }
   const layers = "linear-gradient(var(--__P__-primary), var(--__P__-primary)), var(--__P__-check)";
@@ -3937,19 +4035,19 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       to: { backgroundImage: layers, backgroundSize: "16px 16px, 12px", backgroundPosition: "16px 0, center" }
     }
   }));
-  function checkbox(options2 = {}) {
+  function checkbox(options = {}) {
     useStyles(checkboxStyles, motionTokenStyles, checkboxMotionStyles);
     const node2 = el$1("input", {
       type: "checkbox",
-      className: cx(`${P}-ui-checkbox`, options2.className),
-      checked: !!options2.checked,
-      disabled: !!options2.disabled
+      className: cx(`${P}-ui-checkbox`, options.className),
+      checked: !!options.checked,
+      disabled: !!options.disabled
     });
-    node2.indeterminate = !!options2.indeterminate;
-    if (options2.id) node2.id = options2.id;
-    if (options2.name) node2.name = options2.name;
-    if (options2.ariaLabel) node2.setAttribute("aria-label", options2.ariaLabel);
-    if (options2.onChange) node2.addEventListener("change", (e) => options2.onChange(node2.checked, e));
+    node2.indeterminate = !!options.indeterminate;
+    if (options.id) node2.id = options.id;
+    if (options.name) node2.name = options.name;
+    if (options.ariaLabel) node2.setAttribute("aria-label", options.ariaLabel);
+    if (options.onChange) node2.addEventListener("change", (e) => options.onChange(node2.checked, e));
     return node2;
   }
   const stretch = `scaleX(calc(1 + 0.25 * ${M.k}))`;
@@ -3965,23 +4063,23 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       transform: `translateX(16px) ${stretch}`
     }
   }));
-  function switchControl(options2 = {}) {
+  function switchControl(options = {}) {
     useStyles(switchStyles, motionTokenStyles, switchMotionStyles);
     const node2 = el$1(
       "button",
-      { type: "button", className: cx(`${P}-ui-switch`, options2.className), disabled: !!options2.disabled },
+      { type: "button", className: cx(`${P}-ui-switch`, options.className), disabled: !!options.disabled },
       [el$1("span", { className: `${P}-ui-switch__thumb` })]
     );
     node2.setAttribute("role", "switch");
-    if (options2.id) node2.id = options2.id;
-    if (options2.ariaLabel) node2.setAttribute("aria-label", options2.ariaLabel);
-    setSwitch(node2, !!options2.checked);
-    if (options2.key) node2.dataset["key"] = options2.key;
+    if (options.id) node2.id = options.id;
+    if (options.ariaLabel) node2.setAttribute("aria-label", options.ariaLabel);
+    setSwitch(node2, !!options.checked);
+    if (options.key) node2.dataset["key"] = options.key;
     setValueHook(node2, { get: () => String(isSwitchOn(node2)), set: (v) => setSwitch(node2, v === "true") });
     node2.addEventListener("click", () => {
       var _a;
       setSwitch(node2, !isSwitchOn(node2));
-      (_a = options2.onChange) == null ? void 0 : _a.call(options2, isSwitchOn(node2));
+      (_a = options.onChange) == null ? void 0 : _a.call(options, isSwitchOn(node2));
     });
     return node2;
   }
@@ -4009,18 +4107,18 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     // localName, not instanceof: the node may come from another realm (a userscript sandbox)
     isTag(node2, "input") ? node2 : node2.querySelector(`.${P}-ui-slider__input`)
   );
-  function slider(options2 = {}) {
+  function slider(options = {}) {
     useStyles(sliderStyles, motionTokenStyles, sliderMotionStyles);
-    const { min = 0, max = 100, step: step2 = 1 } = options2;
-    const range2 = el$1("input", { type: "range", className: `${P}-ui-slider__input`, disabled: !!options2.disabled });
+    const { min = 0, max = 100, step: step2 = 1 } = options;
+    const range2 = el$1("input", { type: "range", className: `${P}-ui-slider__input`, disabled: !!options.disabled });
     range2.min = String(min);
     range2.max = String(max);
     range2.step = String(step2);
-    range2.value = String(options2.value ?? min);
-    if (options2.id) range2.id = options2.id;
-    if (options2.ariaLabel) range2.setAttribute("aria-label", options2.ariaLabel);
-    const format = typeof options2.showValue === "function" ? options2.showValue : (v) => String(v);
-    const output = options2.showValue ? el$1("output", { className: `${P}-ui-slider__value` }) : null;
+    range2.value = String(options.value ?? min);
+    if (options.id) range2.id = options.id;
+    if (options.ariaLabel) range2.setAttribute("aria-label", options.ariaLabel);
+    const format = typeof options.showValue === "function" ? options.showValue : (v) => String(v);
+    const output = options.showValue ? el$1("output", { className: `${P}-ui-slider__value` }) : null;
     const sync2 = () => {
       const value = Number(range2.value);
       range2.style.setProperty(`--${P}-ui-fill`, `${(value - min) / (max - min || 1) * 100}%`);
@@ -4030,11 +4128,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     range2.addEventListener("input", () => {
       var _a;
       sync2();
-      (_a = options2.onInput) == null ? void 0 : _a.call(options2, Number(range2.value));
+      (_a = options.onInput) == null ? void 0 : _a.call(options, Number(range2.value));
     });
-    if (options2.onChange) range2.addEventListener("change", () => options2.onChange(Number(range2.value)));
+    if (options.onChange) range2.addEventListener("change", () => options.onChange(Number(range2.value)));
     sync2();
-    return el$1("div", { className: cx(`${P}-ui-slider`, options2.className) }, [range2, output]);
+    return el$1("div", { className: cx(`${P}-ui-slider`, options.className) }, [range2, output]);
   }
   function setSliderValue(node2, value) {
     var _a;
@@ -4043,24 +4141,24 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     range2.value = String(value);
     (_a = syncers.get(range2)) == null ? void 0 : _a();
   }
-  function label(options2) {
+  function label(options) {
     useStyles(fieldStyles);
-    const node2 = el$1("label", { className: cx(`${P}-ui-label`, options2.className) }, [options2.text]);
-    if (options2.htmlFor) node2.htmlFor = options2.htmlFor;
-    if (options2.required) node2.append(el$1("span", { className: `${P}-ui-label__required`, textContent: " *" }));
+    const node2 = el$1("label", { className: cx(`${P}-ui-label`, options.className) }, [options.text]);
+    if (options.htmlFor) node2.htmlFor = options.htmlFor;
+    if (options.required) node2.append(el$1("span", { className: `${P}-ui-label__required`, textContent: " *" }));
     return node2;
   }
   function focusTarget(control) {
     return control.matches("input, select, textarea, button") ? control : control.querySelector("input, select, textarea, button") ?? control;
   }
-  function field(options2) {
+  function field(options) {
     useStyles(fieldStyles);
-    const target2 = options2.group ? options2.control : focusTarget(options2.control);
+    const target2 = options.group ? options.control : focusTarget(options.control);
     if (!target2.id) target2.id = uid(`${P}-ui-field`);
     const descId = `${target2.id}-desc`;
     const errId = `${target2.id}-err`;
-    const lbl = options2.label ? label({ text: options2.label, htmlFor: options2.group ? void 0 : target2.id, required: options2.required }) : null;
-    if (options2.group) {
+    const lbl = options.label ? label({ text: options.label, htmlFor: options.group ? void 0 : target2.id, required: options.required }) : null;
+    if (options.group) {
       target2.setAttribute("role", target2.getAttribute("role") || "group");
       if (lbl) {
         lbl.id = `${target2.id}-label`;
@@ -4070,18 +4168,18 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       lbl.id = `${target2.id}-label`;
       target2.setAttribute("aria-labelledby", lbl.id);
     }
-    const description = options2.description ? el$1("p", { id: descId, className: `${P}-ui-field__description`, textContent: options2.description }) : null;
+    const description = options.description ? el$1("p", { id: descId, className: `${P}-ui-field__description`, textContent: options.description }) : null;
     const error = el$1("p", { id: errId, className: `${P}-ui-field__error` });
     error.setAttribute("role", "alert");
-    const horizontal = options2.orientation === "horizontal";
+    const horizontal = options.orientation === "horizontal";
     const text2 = horizontal ? el$1("div", { className: `${P}-ui-field__text` }, [lbl, description, error]) : null;
     const node2 = el$1(
       "div",
-      { className: cx(`${P}-ui-field`, horizontal && `${P}-ui-field--horizontal`, options2.className) },
-      horizontal ? [options2.control, text2] : [lbl, options2.control, description, error]
+      { className: cx(`${P}-ui-field`, horizontal && `${P}-ui-field--horizontal`, options.className) },
+      horizontal ? [options.control, text2] : [lbl, options.control, description, error]
     );
     node2.dataset["control"] = target2.id;
-    setFieldError(node2, options2.error ?? null);
+    setFieldError(node2, options.error ?? null);
     return node2;
   }
   function setFieldError(fieldNode, message) {
@@ -4097,44 +4195,44 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     if (message) target2.setAttribute("aria-invalid", "true");
     else target2.removeAttribute("aria-invalid");
   }
-  const part$1 = (tag, name) => (children = [], options2 = {}) => {
+  const part$1 = (tag, name) => (children = [], options = {}) => {
     useStyles(cardStyles);
-    return el$1(tag, { className: cx(`${P}-ui-card__${name}`, options2.className) }, typeof children === "string" ? [children] : children);
+    return el$1(tag, { className: cx(`${P}-ui-card__${name}`, options.className) }, typeof children === "string" ? [children] : children);
   };
   const cardHeader = /* @__PURE__ */ part$1("div", "header");
   const cardTitle = /* @__PURE__ */ part$1("h3", "title");
   const cardDescription = /* @__PURE__ */ part$1("p", "description");
   const cardContent = /* @__PURE__ */ part$1("div", "content");
   const cardFooter = /* @__PURE__ */ part$1("div", "footer");
-  function card(options2 = {}) {
+  function card(options = {}) {
     useStyles(cardStyles);
-    const hasHeader = options2.title || options2.description || options2.headerAction;
+    const hasHeader = options.title || options.description || options.headerAction;
     const header = hasHeader ? cardHeader([
       el$1("div", { className: `${P}-ui-card__heading` }, [
-        options2.title ? cardTitle(options2.title) : null,
-        options2.description ? cardDescription(options2.description) : null
+        options.title ? cardTitle(options.title) : null,
+        options.description ? cardDescription(options.description) : null
       ]),
-      options2.headerAction
+      options.headerAction
     ]) : null;
-    return el$1("div", { className: cx(`${P}-ui-card`, options2.className) }, [
+    return el$1("div", { className: cx(`${P}-ui-card`, options.className) }, [
       header,
-      options2.content ? cardContent(options2.content) : null,
-      options2.footer ? cardFooter(options2.footer) : null
+      options.content ? cardContent(options.content) : null,
+      options.footer ? cardFooter(options.footer) : null
     ]);
   }
-  function badge(options2) {
+  function badge(options) {
     useStyles(badgeStyles);
     const node2 = el$1("span", {
-      className: cx(`${P}-ui-badge`, `${P}-ui-badge--${options2.variant ?? "default"}`, options2.className)
-    }, [options2.icon ? kitIcon(options2.icon, options2.iconClassName) : null, options2.text]);
-    if (options2.title) node2.title = options2.title;
+      className: cx(`${P}-ui-badge`, `${P}-ui-badge--${options.variant ?? "default"}`, options.className)
+    }, [options.icon ? kitIcon(options.icon, options.iconClassName) : null, options.text]);
+    if (options.title) node2.title = options.title;
     return node2;
   }
-  function separator(options2 = {}) {
+  function separator(options = {}) {
     useStyles(separatorStyles);
-    const orientation = options2.orientation ?? "horizontal";
-    const node2 = el$1("div", { className: cx(`${P}-ui-separator`, `${P}-ui-separator--${orientation}`, options2.className) });
-    if (options2.decorative === false) {
+    const orientation = options.orientation ?? "horizontal";
+    const node2 = el$1("div", { className: cx(`${P}-ui-separator`, `${P}-ui-separator--${orientation}`, options.className) });
+    if (options.decorative === false) {
       node2.setAttribute("role", "separator");
       node2.setAttribute("aria-orientation", orientation);
     } else {
@@ -4174,15 +4272,15 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     }
     return update;
   }
-  function tabs(options2) {
+  function tabs(options) {
     var _a;
     useStyles(tabsStyles, motionTokenStyles, tabsMotionStyles);
     const base = uid(`${P}-ui-tabs`);
     const list = el$1("div", { className: `${P}-ui-tabs__list` });
     list.setAttribute("role", "tablist");
-    if (options2.ariaLabel) list.setAttribute("aria-label", options2.ariaLabel);
-    const root2 = el$1("div", { className: cx(`${P}-ui-tabs`, options2.className) }, [list]);
-    const entries2 = options2.items.map((item2, i2) => {
+    if (options.ariaLabel) list.setAttribute("aria-label", options.ariaLabel);
+    const root2 = el$1("div", { className: cx(`${P}-ui-tabs`, options.className) }, [list]);
+    const entries2 = options.items.map((item2, i2) => {
       const tab = el$1("button", {
         type: "button",
         id: `${base}-tab-${i2}`,
@@ -4215,7 +4313,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       }
       root2.dataset["value"] = value;
       movePill();
-      if (notify2) (_a2 = options2.onChange) == null ? void 0 : _a2.call(options2, value);
+      if (notify2) (_a2 = options.onChange) == null ? void 0 : _a2.call(options, value);
     };
     const movePill = pillTracker(
       list,
@@ -4241,7 +4339,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       const target2 = enabled2[next[event.key] ?? 0];
       if (target2) select2(target2.item.value, true);
     });
-    const initial = options2.value ?? ((_a = options2.items.find((i2) => !i2.disabled)) == null ? void 0 : _a.value);
+    const initial = options.value ?? ((_a = options.items.find((i2) => !i2.disabled)) == null ? void 0 : _a.value);
     if (initial !== void 0) select2(initial, false, false);
     return root2;
   }
@@ -4254,21 +4352,21 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       pointerEvents: "none"
     }
   }));
-  function buildPanel(panel, options2, close) {
+  function buildPanel(panel, options, close) {
     const id = uid(`${P}-ui-dialog`);
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-labelledby", `${id}-title`);
-    const desc = options2.description ? el$1("p", { id: `${id}-desc`, className: `${P}-ui-dialog__description`, textContent: options2.description }) : null;
+    const desc = options.description ? el$1("p", { id: `${id}-desc`, className: `${P}-ui-dialog__description`, textContent: options.description }) : null;
     if (desc) panel.setAttribute("aria-describedby", desc.id);
-    const body2 = el$1("div", { className: `${P}-ui-dialog__body` }, options2.content ? resolveContent(options2.content) : []);
-    const footer = el$1("div", { className: `${P}-ui-dialog__footer` }, options2.footer ?? []);
-    if (!options2.footer) footer.hidden = true;
-    const closeBtn = options2.showClose === false ? null : el$1("button", { type: "button", className: `${P}-ui-dialog__close`, onClick: close }, [kitIcon("x")]);
+    const body2 = el$1("div", { className: `${P}-ui-dialog__body` }, options.content ? resolveContent(options.content) : []);
+    const footer = el$1("div", { className: `${P}-ui-dialog__footer` }, options.footer ?? []);
+    if (!options.footer) footer.hidden = true;
+    const closeBtn = options.showClose === false ? null : el$1("button", { type: "button", className: `${P}-ui-dialog__close`, onClick: close }, [kitIcon("x")]);
     closeBtn == null ? void 0 : closeBtn.setAttribute("aria-label", kitString("close"));
     panel.append(
       el$1("div", { className: `${P}-ui-dialog__header` }, [
-        el$1("h2", { id: `${id}-title`, className: `${P}-ui-dialog__title`, textContent: options2.title }),
+        el$1("h2", { id: `${id}-title`, className: `${P}-ui-dialog__title`, textContent: options.title }),
         desc
       ]),
       body2,
@@ -4277,14 +4375,14 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     );
     return { body: body2, footer };
   }
-  function dialog(options2) {
+  function dialog(options) {
     useStyles(dialogStyles, motionTokenStyles, dialogMotionStyles);
     const element = el$1("div", {
-      className: cx(`${P}-ui-dialog`, `${P}-ui-dialog--${options2.size ?? "md"}`, options2.className)
+      className: cx(`${P}-ui-dialog`, `${P}-ui-dialog--${options.size ?? "md"}`, options.className)
     });
     const exit = modalExit(element);
-    const modal = createModal(element, exit.options(options2));
-    const { body: body2, footer } = buildPanel(element, options2, modal.close);
+    const modal = createModal(element, exit.options(options));
+    const { body: body2, footer } = buildPanel(element, options, modal.close);
     return { ...modal, open: exit.open(modal.open), element, body: body2, footer };
   }
   const out = (side, to) => ({
@@ -4304,14 +4402,14 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ...out("top", "translateY(-100%)"),
     ...out("bottom", "translateY(100%)")
   }));
-  function sheet(options2) {
+  function sheet(options) {
     useStyles(dialogStyles, sheetStyles, sheetMobileStyles, motionTokenStyles, dialogMotionStyles, sheetMotionStyles);
     const element = el$1("div", {
-      className: cx(`${P}-ui-sheet`, `${P}-ui-sheet--${options2.side ?? "right"}`, options2.className)
+      className: cx(`${P}-ui-sheet`, `${P}-ui-sheet--${options.side ?? "right"}`, options.className)
     });
     const exit = modalExit(element);
-    const modal = createModal(element, exit.options(options2));
-    const { body: body2, footer } = buildPanel(element, options2, modal.close);
+    const modal = createModal(element, exit.options(options));
+    const { body: body2, footer } = buildPanel(element, options, modal.close);
     return { ...modal, open: exit.open(modal.open), element, body: body2, footer };
   }
   const tooltipMotionStyles = defineStyles("tooltip-motion", 255, css({
@@ -4344,24 +4442,24 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     void tip.offsetWidth;
     tip.setAttribute("data-morph", "");
   }
-  function tooltip(target2, options2) {
+  function tooltip(target2, options) {
     useStyles(tooltipStyles, motionTokenStyles, tooltipMotionStyles);
     const existing = tips.get(target2);
     if (existing) {
-      retext(existing, options2.text);
+      retext(existing, options.text);
       return target2;
     }
     const tip = el$1("div", {
       id: uid(`${P}-ui-tooltip`),
-      className: cx(`${P}-ui-tooltip`, options2.className),
-      textContent: options2.text
+      className: cx(`${P}-ui-tooltip`, options.className),
+      textContent: options.text
     });
     tip.setAttribute("role", "tooltip");
     tips.set(target2, tip);
     let timer2 = 0;
     let anchorObserver;
     const place2 = () => {
-      const { x, y, side } = computePosition(target2, tip, { side: "top", offset: 6, ...options2 });
+      const { x, y, side } = computePosition(target2, tip, { side: "top", offset: 6, ...options });
       Object.assign(tip.style, { left: `${x}px`, top: `${y}px` });
       tip.dataset["side"] = side;
     };
@@ -4398,7 +4496,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     };
     const showLater = () => {
       clearTimeout(timer2);
-      timer2 = window.setTimeout(show, options2.delay ?? 400);
+      timer2 = window.setTimeout(show, options.delay ?? 400);
     };
     target2.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && showLater());
     target2.addEventListener("pointerleave", hide);
@@ -4407,10 +4505,10 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     target2.addEventListener("pointerdown", hide);
     return target2;
   }
-  function setTooltip(target2, text2, options2 = {}) {
+  function setTooltip(target2, text2, options = {}) {
     const tip = tips.get(target2);
     if (tip) retext(tip, text2);
-    else tooltip(target2, { ...options2, text: text2 });
+    else tooltip(target2, { ...options, text: text2 });
     return target2;
   }
   const i = "var(--__P__-toast-i, 0)";
@@ -4525,11 +4623,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     element.addEventListener("pointerup", end);
     element.addEventListener("pointercancel", end);
   }
-  function toast(options2) {
+  function toast(options) {
     useStyles(buttonStyles, toastStyles, motionTokenStyles, toastMotionStyles);
     const list = getRegion();
     const element = el$1("li", { className: `${P}-ui-toast` });
-    let current2 = { ...options2 };
+    let current2 = { ...options };
     let timer2 = 0;
     let remaining = 0;
     let startedAt2 = 0;
@@ -4603,16 +4701,16 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const progressMotionStyles = defineStyles("progress-motion", 275, css({
     ".__P__-ui-progress__indicator": { transition: `transform ${M.slow} ${M.out}` }
   }));
-  function progress(options2 = {}) {
+  function progress(options = {}) {
     useStyles(progressStyles, motionTokenStyles, progressMotionStyles);
-    const node2 = el$1("div", { className: cx(`${P}-ui-progress`, options2.className) }, [
+    const node2 = el$1("div", { className: cx(`${P}-ui-progress`, options.className) }, [
       el$1("div", { className: `${P}-ui-progress__indicator` })
     ]);
     node2.setAttribute("role", "progressbar");
     node2.setAttribute("aria-valuemin", "0");
-    node2.setAttribute("aria-valuemax", String(options2.max ?? 100));
-    if (options2.ariaLabel) node2.setAttribute("aria-label", options2.ariaLabel);
-    setProgress(node2, options2.value ?? null);
+    node2.setAttribute("aria-valuemax", String(options.max ?? 100));
+    if (options.ariaLabel) node2.setAttribute("aria-label", options.ariaLabel);
+    setProgress(node2, options.value ?? null);
     return node2;
   }
   function setProgress(node2, value) {
@@ -4629,47 +4727,116 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     node2.dataset["state"] = clamped >= max ? "complete" : "loading";
     if (indicator) indicator.style.transform = `translateX(-${100 - clamped / max * 100}%)`;
   }
-  function scrollArea(options2 = {}) {
+  function scrollArea(options = {}) {
     useStyles(scrollAreaStyles);
     const node2 = el$1(
       "div",
-      { className: cx(`${P}-ui-scroll`, `${P}-ui-scroll--${options2.orientation ?? "vertical"}`, options2.className) },
-      options2.children ?? []
+      { className: cx(`${P}-ui-scroll`, `${P}-ui-scroll--${options.orientation ?? "vertical"}`, options.className) },
+      options.children ?? []
     );
-    if (options2.maxHeight) node2.style.maxHeight = options2.maxHeight;
-    if (options2.ariaLabel) {
+    if (options.maxHeight) node2.style.maxHeight = options.maxHeight;
+    if (options.ariaLabel) {
       node2.setAttribute("role", "region");
-      node2.setAttribute("aria-label", options2.ariaLabel);
+      node2.setAttribute("aria-label", options.ariaLabel);
       node2.tabIndex = 0;
     }
     return node2;
   }
-  function kbd(keys, options2 = {}) {
+  function kbd(keys, options = {}) {
     useStyles(kbdStyles);
     const list = Array.isArray(keys) ? keys : [keys];
-    if (list.length === 1) return el$1("kbd", { className: cx(`${P}-ui-kbd`, options2.className), textContent: list[0] });
+    if (list.length === 1) return el$1("kbd", { className: cx(`${P}-ui-kbd`, options.className), textContent: list[0] });
     return el$1(
       "kbd",
-      { className: cx(`${P}-ui-kbd-group`, options2.className) },
+      { className: cx(`${P}-ui-kbd-group`, options.className) },
       list.map((key) => el$1("kbd", { className: `${P}-ui-kbd`, textContent: key }))
     );
   }
-  function emptyState(options2) {
+  function emptyState(options) {
     useStyles(emptyStateStyles);
-    return el$1("div", { className: cx(`${P}-ui-empty`, options2.className) }, [
-      options2.icon ? el$1("div", { className: `${P}-ui-empty__icon` }, [kitIcon(options2.icon)]) : null,
-      el$1("p", { className: `${P}-ui-empty__title`, textContent: options2.title }),
-      options2.description ? el$1("p", { className: `${P}-ui-empty__description`, textContent: options2.description }) : null,
-      options2.action ? el$1("div", { className: `${P}-ui-empty__action` }, [options2.action]) : null
+    return el$1("div", { className: cx(`${P}-ui-empty`, options.className) }, [
+      options.icon ? el$1("div", { className: `${P}-ui-empty__icon` }, [kitIcon(options.icon)]) : null,
+      el$1("p", { className: `${P}-ui-empty__title`, textContent: options.title }),
+      options.description ? el$1("p", { className: `${P}-ui-empty__description`, textContent: options.description }) : null,
+      options.action ? el$1("div", { className: `${P}-ui-empty__action` }, [options.action]) : null
     ]);
   }
-  function skeleton(options2 = {}) {
+  function skeleton(options = {}) {
     useStyles(skeletonStyles);
-    const node2 = el$1(options2.tag ?? "span", { className: cx(`${P}-ui-skeleton`, options2.pill && `${P}-ui-skeleton--pill`, options2.className) });
+    const node2 = el$1(options.tag ?? "span", { className: cx(`${P}-ui-skeleton`, options.pill && `${P}-ui-skeleton--pill`, options.className) });
     node2.setAttribute("aria-hidden", "true");
-    if (options2.width) node2.style.width = options2.width;
-    if (options2.height) node2.style.height = options2.height;
+    if (options.width) node2.style.width = options.width;
+    if (options.height) node2.style.height = options.height;
     return node2;
+  }
+  function paletteVars(base, opts = {}, prefix = P) {
+    const dark2 = isDarkPalette(base);
+    const t2 = (name) => `--${prefix}-t-${name}`;
+    const mix2 = (a, pa, b) => `color-mix(in srgb, ${a} ${pa}%, ${b})`;
+    const text2 = `var(${t2("text")})`;
+    const s = `var(${t2("surface-solid")})`;
+    const op = Math.min(100, Math.max(30, opts.surfaceOpacity ?? 100));
+    const glass = (v) => opts.backdrop && op < 100 ? mix2(v, op, "transparent") : v;
+    const accent = parseHex(base.accent) ?? { r: 0, g: 150, b: 250 };
+    return {
+      [t2("bg")]: base.bg,
+      [t2("surface-solid")]: base.surface,
+      [t2("text")]: base.text,
+      [t2("accent")]: base.accent,
+      [t2("accent-text")]: luminance(accent) > 0.45 ? "#111" : "#fff",
+      [t2("page")]: opts.backdrop ? "transparent" : `var(${t2("bg")})`,
+      [t2("surface")]: glass(s),
+      [t2("surface2")]: glass(mix2(s, dark2 ? 90 : 94, text2)),
+      [t2("surface3")]: glass(mix2(s, dark2 ? 82 : 88, text2)),
+      [t2("border")]: mix2(s, dark2 ? 84 : 86, text2),
+      [t2("border-strong")]: mix2(s, dark2 ? 70 : 72, text2),
+      [t2("muted")]: mix2(text2, dark2 ? 68 : 72, s),
+      [t2("subtle")]: mix2(text2, dark2 ? 48 : 52, s),
+      [t2("hover")]: mix2(text2, dark2 ? 7 : 5, "transparent")
+    };
+  }
+  const tint = (color, pct) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+  function safeImageUrl(url) {
+    const u = url.trim();
+    if (!/^(https?:\/\/|data:image\/(png|jpe?g|gif|webp|avif);base64,)/i.test(u)) return null;
+    return `url("${u.replace(/["\\\n\r]/g, (ch) => encodeURIComponent(ch))}")`;
+  }
+  function backdropLayers(b, prefix = P) {
+    const t2 = (name) => `var(--${prefix}-t-${name})`;
+    switch (b.kind) {
+      case "aurora":
+        return [
+          `radial-gradient(60% 50% at 12% 8%, ${tint(t2("accent"), 32)}, transparent 70%)`,
+          `radial-gradient(45% 40% at 88% 18%, ${tint("#a855f7", 26)}, transparent 70%)`,
+          `radial-gradient(60% 55% at 50% 105%, ${tint("#14b8a6", 22)}, transparent 70%)`
+        ].join(",");
+      case "sunset":
+        return `linear-gradient(165deg, ${tint("#f97316", 22)}, ${tint("#db2777", 16)} 45%, ${tint("#7c3aed", 18)})`;
+      case "ocean":
+        return `linear-gradient(180deg, ${tint("#0ea5e9", 18)}, ${tint("#1e3a8a", 24)})`;
+      case "nebula":
+        return [
+          `radial-gradient(40% 35% at 75% 25%, ${tint("#ec4899", 24)}, transparent 70%)`,
+          `radial-gradient(45% 40% at 20% 70%, ${tint("#6366f1", 26)}, transparent 70%)`,
+          `radial-gradient(30% 30% at 55% 55%, ${tint(t2("accent"), 14)}, transparent 70%)`
+        ].join(",");
+      case "dots":
+        return `radial-gradient(${tint(t2("text"), 16)} 1px, transparent 1.6px) 0 0/22px 22px`;
+      case "grid":
+        return [
+          `linear-gradient(${tint(t2("text"), 7)} 1px, transparent 1px) 0 0/32px 32px`,
+          `linear-gradient(90deg, ${tint(t2("text"), 7)} 1px, transparent 1px) 0 0/32px 32px`
+        ].join(",");
+      case "image": {
+        const url = b.image ? safeImageUrl(b.image) : null;
+        if (!url) return null;
+        const dim = Math.min(90, Math.max(0, b.dim ?? 40));
+        const veil = tint(t2("bg"), dim);
+        return `linear-gradient(${veil}, ${veil}), ${url} center/cover no-repeat`;
+      }
+      default:
+        return null;
+    }
   }
   const tilesStyles = defineStyles(
     "tiles",
@@ -4711,6 +4878,70 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
 .__P__-ui-set__example[hidden] { display: none; }
 `
   );
+  const swatchStyles = defineStyles(
+    "swatches",
+    420,
+    String.raw`
+.__P__-ui-sw { display: block; width: 100%; height: 100%; }
+.__P__-ui-sw-dot { display: block; width: 18px; height: 18px; border-radius: 999px; box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 1px 3px rgba(0,0,0,.3); }
+.__P__-ui-sw-dot--none { background: transparent; border: 1.5px dashed var(--__P__-muted-foreground); box-shadow: none; }
+.__P__-ui-sw-text { font-size: 18px; line-height: 1; color: var(--__P__-muted-foreground); }
+.__P__-ui-sw-corner { display: block; width: 26px; height: 26px; background: var(--__P__-primary); opacity: .85; }
+.__P__-ui-sw-backdrop { display: grid; place-items: center; color: var(--__P__-t-text); }
+.__P__-ui-sw-backdrop .__P__-ui-icon { width: 18px; height: 18px; opacity: .7; }
+.__P__-ui-sw-font { font-size: 17px; line-height: 1; color: var(--__P__-foreground); }
+`
+  );
+  const previewStyles = defineStyles(
+    "preview",
+    430,
+    String.raw`
+.__P__-ui-mock { position: relative; border: 1px solid var(--__P__-border); border-radius: calc(var(--__P__-radius) + 4px); overflow: hidden; }
+.__P__-ui-mock--stage { min-height: 140px; padding: 12px; background: repeating-linear-gradient(45deg, var(--__P__-muted) 0 10px, transparent 10px 20px); }
+.__P__-ui-mock__caption { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--__P__-muted-foreground); margin-bottom: 6px; }
+.__P__-ui-preview { display: flex; flex-direction: column; }
+`
+  );
+  const colorPickerStyles = defineStyles(
+    "color-picker",
+    440,
+    String.raw`
+.__P__-ui-cp-trigger { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px 0 4px; border: 1px solid var(--__P__-border); border-radius: var(--__P__-radius);
+  background: var(--__P__-card); color: var(--__P__-foreground); font: 500 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace; cursor: pointer; transition: border-color .15s; }
+.__P__-ui-cp-trigger:hover, .__P__-ui-cp-trigger[aria-expanded="true"] { border-color: var(--__P__-ring); }
+.__P__-ui-cp-trigger:focus-visible { outline: 2px solid var(--__P__-ring); outline-offset: 2px; }
+.__P__-ui-cp-chip { width: 24px; height: 24px; border-radius: calc(var(--__P__-radius) - 2px); box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.__P__-ui-popover.__P__-ui-cp { width: 248px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.__P__-ui-cp-sv { position: relative; height: 150px; border-radius: calc(var(--__P__-radius) - 2px); cursor: crosshair; touch-action: none;
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--__P__-cp-hue, red)); }
+.__P__-ui-cp-hue { position: relative; height: 12px; border-radius: 999px; cursor: pointer; touch-action: none; margin: 0 6px;
+  background: linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
+.__P__-ui-cp-thumb { position: absolute; width: 16px; height: 16px; border-radius: 999px; transform: translate(-50%, -50%); top: 50%;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.35); outline: none; }
+.__P__-ui-cp-thumb:focus-visible { box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 0 4px var(--__P__-ring); }
+.__P__-ui-cp-row { display: flex; align-items: center; gap: 8px; }
+.__P__-ui-cp-preview { flex: none; width: 32px; height: 32px; border-radius: var(--__P__-radius); box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+.__P__-ui-input.__P__-ui-cp-hex { flex: 1 1 auto; min-width: 0; height: 32px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; text-transform: lowercase; }
+.__P__-ui-cp-swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; border-top: 1px solid var(--__P__-border); padding-top: 10px; }
+.__P__-ui-cp-swatch { aspect-ratio: 1; border: 0; border-radius: 999px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); transition: transform .12s; }
+.__P__-ui-cp-swatch:hover { transform: scale(1.15); }
+.__P__-ui-cp-swatch:focus-visible { outline: 2px solid var(--__P__-ring); outline-offset: 2px; }
+`
+  );
+  const schematicStyles = defineStyles(
+    "schematic",
+    450,
+    String.raw`
+.__P__-ui-schem { display: block; width: 100%; height: 100%; overflow: visible; }
+.__P__-ui-schem__dim { fill: none; stroke: var(--__P__-muted-foreground); stroke-width: 1.2; }
+.__P__-ui-schem__ink { fill: none; stroke: var(--__P__-foreground); stroke-width: 1.6; stroke-linecap: round; }
+.__P__-ui-schem__solid { fill: var(--__P__-foreground); stroke: none; }
+.__P__-ui-schem__soft { fill: color-mix(in srgb, var(--__P__-primary) 28%, transparent); stroke: none; }
+.__P__-ui-schem__accent { fill: var(--__P__-primary); stroke: none; }
+text.__P__-ui-schem__dim, text.__P__-ui-schem__ink, text.__P__-ui-schem__solid { stroke: none; fill: var(--__P__-foreground); font: 600 9px/1 var(--__P__-font); }
+text.__P__-ui-schem__dim { fill: var(--__P__-muted-foreground); }
+`
+  );
   const tileValue = (tile) => tile.getAttribute("data-value") ?? "";
   function tilesOf(group2) {
     return Array.from(group2.querySelectorAll(`:scope > .${P}-ui-tile`));
@@ -4726,24 +4957,24 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   function getTilesValue(group2) {
     return group2.dataset["value"] ?? "";
   }
-  function optionTiles(options2) {
+  function optionTiles(options) {
     var _a;
     useStyles(tilesStyles);
-    const group2 = el$1("div", { className: cx(`${P}-ui-tiles`, options2.className) });
+    const group2 = el$1("div", { className: cx(`${P}-ui-tiles`, options.className) });
     group2.setAttribute("role", "radiogroup");
-    group2.setAttribute("aria-label", text$1(options2.ariaLabel));
-    if (options2.key) group2.dataset["key"] = options2.key;
-    if (options2.minWidth) group2.style.setProperty(`--${P}-tile-min`, `${options2.minWidth}px`);
-    if (options2.sampleHeight) group2.style.setProperty(`--${P}-tile-sample`, `${options2.sampleHeight}px`);
+    group2.setAttribute("aria-label", text$1(options.ariaLabel));
+    if (options.key) group2.dataset["key"] = options.key;
+    if (options.minWidth) group2.style.setProperty(`--${P}-tile-min`, `${options.minWidth}px`);
+    if (options.sampleHeight) group2.style.setProperty(`--${P}-tile-sample`, `${options.sampleHeight}px`);
     const choose = (tile, focus) => {
       var _a2;
       const value = tileValue(tile);
       if (value === getTilesValue(group2)) return;
       setTilesValue(group2, value);
       if (focus) tile.focus();
-      (_a2 = options2.onChange) == null ? void 0 : _a2.call(options2, value);
+      (_a2 = options.onChange) == null ? void 0 : _a2.call(options, value);
     };
-    for (const o of options2.options) {
+    for (const o of options.options) {
       const label2 = text$1(o.label);
       const sample = (_a = o.preview) == null ? void 0 : _a.call(o, o.value);
       const tile = el$1("button", { type: "button", className: `${P}-ui-tile`, title: label2, disabled: !!o.disabled }, [
@@ -4770,29 +5001,29 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       event.preventDefault();
       choose(target2, true);
     });
-    setTilesValue(group2, options2.value);
+    setTilesValue(group2, options.value);
     setValueHook(group2, { get: () => getTilesValue(group2), set: (v) => setTilesValue(group2, v) });
     const tiles = tilesOf(group2);
     if (!tiles.some((t2) => t2.tabIndex === 0) && tiles[0]) tiles[0].tabIndex = 0;
     return group2;
   }
-  function settingRow(options2) {
+  function settingRow(options) {
     useStyles(rowStyles);
     const example = el$1("div", { className: `${P}-ui-set__example` });
     example.setAttribute("aria-live", "polite");
-    const row2 = el$1("div", { className: cx(`${P}-ui-set`, options2.stacked && `${P}-ui-set--stack`, options2.className) }, [
+    const row2 = el$1("div", { className: cx(`${P}-ui-set`, options.stacked && `${P}-ui-set--stack`, options.className) }, [
       el$1("div", { className: `${P}-ui-set__label` }, [
-        text$1(options2.label),
-        options2.badge ? el$1("span", { className: `${P}-ui-set__badge`, textContent: text$1(options2.badge) }) : null
+        text$1(options.label),
+        options.badge ? el$1("span", { className: `${P}-ui-set__badge`, textContent: text$1(options.badge) }) : null
       ]),
       el$1("div", { className: `${P}-ui-set__control` }, [
-        options2.control,
-        options2.unit ? el$1("span", { className: `${P}-ui-set__unit`, textContent: text$1(options2.unit) }) : null
+        options.control,
+        options.unit ? el$1("span", { className: `${P}-ui-set__unit`, textContent: text$1(options.unit) }) : null
       ]),
-      options2.hint ? el$1("div", { className: `${P}-ui-set__hint`, textContent: text$1(options2.hint) }) : null,
+      options.hint ? el$1("div", { className: `${P}-ui-set__hint`, textContent: text$1(options.hint) }) : null,
       example
     ]);
-    setSettingExample(row2, options2.example ?? null);
+    setSettingExample(row2, options.example ?? null);
     return row2;
   }
   function setSettingExample(row2, example) {
@@ -4802,49 +5033,295 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     node2.textContent = value;
     node2.hidden = !value;
   }
-  function optionSetting(options2) {
-    const mode = options2.mode ?? (options2.options.some((o) => o.preview) ? "tiles" : "select");
+  function optionSetting(options) {
+    const mode = options.mode ?? (options.options.some((o) => o.preview) ? "tiles" : "select");
     const exampleOf = (value) => {
       var _a;
-      return ((_a = options2.options.find((o) => o.value === value)) == null ? void 0 : _a.example) ?? null;
+      return ((_a = options.options.find((o) => o.value === value)) == null ? void 0 : _a.example) ?? null;
     };
     let row2 = null;
     const changed = (value) => {
       var _a;
       if (row2) setSettingExample(row2, exampleOf(value));
-      (_a = options2.onChange) == null ? void 0 : _a.call(options2, value);
+      (_a = options.onChange) == null ? void 0 : _a.call(options, value);
     };
     let control;
     if (mode === "tiles") {
-      control = optionTiles({ options: options2.options, value: options2.value, ariaLabel: options2.label, onChange: changed, key: options2.key });
+      control = optionTiles({ options: options.options, value: options.value, ariaLabel: options.label, onChange: changed, key: options.key });
     } else if (mode === "combobox") {
       control = combobox({
-        options: options2.options.map((o) => ({ value: o.value, label: o.label, hint: o.hint, keywords: o.keywords, disabled: o.disabled })),
-        value: options2.value,
-        ariaLabel: options2.label,
+        options: options.options.map((o) => ({ value: o.value, label: o.label, hint: o.hint, keywords: o.keywords, disabled: o.disabled })),
+        value: options.value,
+        ariaLabel: options.label,
         onChange: (v) => changed(v),
-        key: options2.key
+        key: options.key
       });
     } else {
       const node2 = select({
-        value: options2.value,
-        ariaLabel: text$1(options2.label),
-        options: options2.options.map((o) => ({ value: o.value, label: text$1(o.label), disabled: !!o.disabled })),
+        value: options.value,
+        ariaLabel: text$1(options.label),
+        options: options.options.map((o) => ({ value: o.value, label: text$1(o.label), disabled: !!o.disabled })),
         onChange: (v) => changed(v)
       });
-      if (options2.key) node2.dataset["key"] = options2.key;
+      if (options.key) node2.dataset["key"] = options.key;
       control = node2;
     }
     row2 = settingRow({
-      label: options2.label,
-      hint: options2.hint,
+      label: options.label,
+      hint: options.hint,
       control,
       stacked: mode === "tiles",
-      badge: options2.badge,
-      example: exampleOf(options2.value),
-      className: options2.className
+      badge: options.badge,
+      example: exampleOf(options.value),
+      className: options.className
     });
     return row2;
+  }
+  function paletteSwatch(p2) {
+    useStyles(swatchStyles);
+    const node2 = el$1("span", { className: `${P}-ui-sw` });
+    node2.style.background = `linear-gradient(90deg, ${p2.bg} 0 42%, ${p2.surface} 42% 76%, ${p2.accent} 76%)`;
+    return node2;
+  }
+  function colorDot(color) {
+    useStyles(swatchStyles);
+    const node2 = el$1("span", { className: `${P}-ui-sw-dot` });
+    if (color) node2.style.background = color;
+    else node2.classList.add(`${P}-ui-sw-dot--none`);
+    return node2;
+  }
+  function cornerSample(radius) {
+    useStyles(swatchStyles);
+    const node2 = el$1("span", { className: `${P}-ui-sw-corner` });
+    node2.style.borderRadius = radius;
+    return node2;
+  }
+  function backdropSample(base, b) {
+    useStyles(swatchStyles);
+    const node2 = el$1("span", { className: `${P}-ui-sw ${P}-ui-sw-backdrop` });
+    applyTokens(node2, paletteVars(base));
+    const layers2 = backdropLayers(b);
+    node2.style.background = layers2 ? b.kind === "image" ? `${layers2}, ${base.bg}` : `${layers2}, ${layers2}, ${base.bg}` : base.bg;
+    if (!layers2 && b.kind === "image") node2.append(kitIcon("image"));
+    return node2;
+  }
+  function previewSlot(options) {
+    useStyles(previewStyles);
+    const frame2 = el$1("div", { className: cx(`${P}-ui-mock`, options.stage && `${P}-ui-mock--stage`) });
+    frame2.setAttribute("aria-hidden", "true");
+    const caption = options.caption === false ? null : el$1("div", { className: `${P}-ui-mock__caption`, textContent: options.caption ? text$1(options.caption) : kitString("preview") });
+    const element = el$1("div", { className: cx(`${P}-ui-preview`, options.className) }, [caption, frame2]);
+    let timer2 = null;
+    let frameId = 0;
+    const flush = () => {
+      if (timer2) clearTimeout(timer2);
+      if (frameId) cancelAnimationFrame(frameId);
+      timer2 = null;
+      frameId = 0;
+      const out2 = options.render(frame2);
+      if (out2 === void 0) return;
+      const list = (Array.isArray(out2) ? out2 : [out2]).filter((c) => !!c);
+      frame2.replaceChildren(...list);
+    };
+    const refresh2 = () => {
+      if (options.debounce) {
+        if (timer2) clearTimeout(timer2);
+        timer2 = setTimeout(flush, options.debounce);
+      } else if (!frameId) {
+        frameId = requestAnimationFrame(flush);
+      }
+    };
+    flush();
+    return { element, frame: frame2, refresh: refresh2, flush };
+  }
+  const clamp$2 = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
+  function dragArea(area, fn) {
+    area.addEventListener("pointerdown", (event) => {
+      var _a;
+      if (event.button !== 0) return;
+      event.preventDefault();
+      try {
+        area.setPointerCapture(event.pointerId);
+      } catch {
+      }
+      const at2 = (e) => {
+        const r = area.getBoundingClientRect();
+        fn(clamp$2((e.clientX - r.left) / (r.width || 1)), clamp$2((e.clientY - r.top) / (r.height || 1)));
+      };
+      at2(event);
+      (_a = area.querySelector("[role=slider]")) == null ? void 0 : _a.focus({ preventScroll: true });
+      const up = () => {
+        area.removeEventListener("pointermove", at2);
+        area.removeEventListener("pointerup", up);
+        area.removeEventListener("pointercancel", up);
+      };
+      area.addEventListener("pointermove", at2);
+      area.addEventListener("pointerup", up);
+      area.addEventListener("pointercancel", up);
+    });
+  }
+  const setters = /* @__PURE__ */ new WeakMap();
+  function setColorPickerValue(trigger, hex3) {
+    var _a;
+    const n = normalizeHex(hex3);
+    if (n) (_a = setters.get(trigger)) == null ? void 0 : _a(n);
+  }
+  function colorPicker(options) {
+    useStyles(colorPickerStyles);
+    let hex3 = normalizeHex(options.value) ?? "#000000";
+    let hsv = hexToHsv(hex3);
+    let opened = hex3;
+    const chip2 = el$1("span", { className: `${P}-ui-cp-chip` });
+    const code = el$1("span", { className: `${P}-ui-cp-code` });
+    const trigger = el$1("button", { type: "button", className: cx(`${P}-ui-cp-trigger`, options.className) }, [chip2, code]);
+    trigger.setAttribute("aria-label", text$1(options.ariaLabel));
+    if (options.key) trigger.dataset["key"] = options.key;
+    const thumb2 = (label2) => {
+      const node2 = el$1("span", { className: `${P}-ui-cp-thumb`, tabIndex: 0 });
+      node2.setAttribute("role", "slider");
+      node2.setAttribute("aria-label", label2);
+      return node2;
+    };
+    const svThumb = thumb2(kitString("colorShade"));
+    const sv = el$1("div", { className: `${P}-ui-cp-sv` }, [svThumb]);
+    const hueThumb = thumb2(kitString("colorHue"));
+    hueThumb.setAttribute("aria-valuemin", "0");
+    hueThumb.setAttribute("aria-valuemax", "360");
+    const hue = el$1("div", { className: `${P}-ui-cp-hue` }, [hueThumb]);
+    const preview2 = el$1("span", { className: `${P}-ui-cp-preview` });
+    const field2 = input({ ariaLabel: "HEX", className: `${P}-ui-cp-hex` });
+    field2.spellcheck = false;
+    field2.maxLength = 7;
+    const Dropper = window.EyeDropper;
+    const dropper = Dropper ? button({ icon: "pipette", variant: "ghost", size: "icon", ariaLabel: kitString("colorPick"), title: kitString("colorPick") }) : null;
+    const swatches = el$1("div", { className: `${P}-ui-cp-swatches` });
+    for (const c of [...new Set((options.swatches ?? []).map((s) => normalizeHex(s)).filter((s) => !!s))]) {
+      const b = el$1("button", { type: "button", className: `${P}-ui-cp-swatch`, title: c });
+      b.style.background = c;
+      b.setAttribute("aria-label", c);
+      b.addEventListener("click", () => setHex(c));
+      swatches.append(b);
+    }
+    function paint2(fromField = false) {
+      chip2.style.background = hex3;
+      preview2.style.background = hex3;
+      code.textContent = hex3;
+      trigger.dataset["value"] = hex3;
+      sv.style.setProperty(`--${P}-cp-hue`, `hsl(${hsv.h} 100% 50%)`);
+      svThumb.style.left = `${hsv.s * 100}%`;
+      svThumb.style.top = `${(1 - hsv.v) * 100}%`;
+      svThumb.style.background = hex3;
+      svThumb.setAttribute("aria-valuetext", hex3);
+      hueThumb.style.left = `${hsv.h / 360 * 100}%`;
+      hueThumb.style.background = `hsl(${hsv.h} 100% 50%)`;
+      hueThumb.setAttribute("aria-valuenow", String(Math.round(hsv.h)));
+      if (!fromField) field2.value = hex3;
+    }
+    function commitHsv(next) {
+      var _a;
+      hsv = next;
+      hex3 = hsvToHex(hsv);
+      paint2();
+      (_a = options.onInput) == null ? void 0 : _a.call(options, hex3);
+    }
+    function setHex(next, fromField = false) {
+      var _a;
+      hex3 = next;
+      hsv = hexToHsv(next);
+      paint2(fromField);
+      (_a = options.onInput) == null ? void 0 : _a.call(options, hex3);
+    }
+    setters.set(trigger, (next) => {
+      hex3 = next;
+      hsv = hexToHsv(next);
+      opened = next;
+      paint2();
+    });
+    setValueHook(trigger, { get: () => hex3, set: (v) => setColorPickerValue(trigger, v) });
+    dragArea(sv, (x, y) => commitHsv({ ...hsv, s: x, v: 1 - y }));
+    dragArea(hue, (x) => commitHsv({ ...hsv, h: x * 360 }));
+    svThumb.addEventListener("keydown", (e) => {
+      const step2 = e.shiftKey ? 0.1 : 0.02;
+      const d = { ArrowLeft: [-step2, 0], ArrowRight: [step2, 0], ArrowUp: [0, step2], ArrowDown: [0, -step2] };
+      const delta = d[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      commitHsv({ ...hsv, s: clamp$2(hsv.s + delta[0]), v: clamp$2(hsv.v + delta[1]) });
+    });
+    hueThumb.addEventListener("keydown", (e) => {
+      const step2 = e.shiftKey ? 15 : 3;
+      const d = { ArrowLeft: -step2, ArrowDown: -step2, ArrowRight: step2, ArrowUp: step2 };
+      const delta = d[e.key];
+      if (delta === void 0) return;
+      e.preventDefault();
+      commitHsv({ ...hsv, h: (hsv.h + delta + 360) % 360 });
+    });
+    field2.addEventListener("input", () => {
+      const n = normalizeHex(field2.value);
+      if (n) setHex(n, true);
+    });
+    field2.addEventListener("blur", () => field2.value = hex3);
+    field2.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        pop.close();
+      }
+    });
+    dropper == null ? void 0 : dropper.addEventListener("click", () => {
+      if (!Dropper) return;
+      new Dropper().open().then((r) => {
+        const n = normalizeHex(r.sRGBHex);
+        if (n) setHex(n);
+      }).catch(() => {
+      });
+    });
+    const pop = popover({
+      trigger,
+      ariaLabel: text$1(options.ariaLabel),
+      className: `${P}-ui-cp`,
+      side: "bottom",
+      align: "start",
+      content: () => [sv, hue, el$1("div", { className: `${P}-ui-cp-row` }, [preview2, field2, dropper]), swatches.childElementCount ? swatches : null],
+      onOpenChange: (open2) => {
+        var _a;
+        if (open2) {
+          opened = hex3;
+          return;
+        }
+        if (hex3 !== opened) (_a = options.onChange) == null ? void 0 : _a.call(options, hex3);
+      }
+    });
+    paint2();
+    return trigger;
+  }
+  function shapeNode(shape2, cls) {
+    switch (shape2.kind) {
+      case "rect":
+        return svgEl("rect", { x: shape2.x, y: shape2.y, width: shape2.w, height: shape2.h, rx: shape2.r ?? 1.5, class: cls });
+      case "line":
+        return svgEl("line", { x1: shape2.x1, y1: shape2.y1, x2: shape2.x2, y2: shape2.y2, class: cls });
+      case "ellipse":
+        return svgEl("ellipse", { cx: shape2.cx, cy: shape2.cy, rx: shape2.rx, ry: shape2.ry, class: cls });
+      case "polygon":
+        return svgEl("polygon", { points: shape2.points.map(([x, y]) => `${x},${y}`).join(" "), class: cls });
+      case "text":
+        return svgEl("text", { x: shape2.x, y: shape2.y, class: cls, "text-anchor": "middle", "dominant-baseline": "central" }, [shape2.text]);
+    }
+  }
+  function schematic(shapes, options = {}) {
+    useStyles(schematicStyles);
+    const w = options.width ?? 60;
+    const h = options.height ?? 40;
+    const node2 = svgEl("svg", { class: `${P}-ui-schem`, viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: "xMidYMid meet" });
+    if (options.label) {
+      node2.setAttribute("role", "img");
+      node2.setAttribute("aria-label", options.label);
+    } else {
+      node2.setAttribute("aria-hidden", "true");
+    }
+    const toneClass = options.toneClass ?? ((tone) => `${P}-ui-schem__${tone}`);
+    for (const shape2 of shapes) node2.appendChild(shapeNode(shape2, toneClass(shape2.tone)));
+    return node2;
   }
   const DEFAULT_ZOOM_LIMITS = { min: 0.05, max: 20 };
   function fitZoom(content2, view2, upscale = false) {
@@ -5142,12 +5619,12 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     height: lerp(a.height, b.height, t2)
   });
   const clamp01$1 = (t2) => Math.min(1, Math.max(0, t2));
-  function zoomCanvas(options2 = {}) {
+  function zoomCanvas(options = {}) {
     useStyles(zoomCanvasStyles);
-    const limits = options2.limits ?? DEFAULT_ZOOM_LIMITS;
-    const ignore = options2.ignore ?? `button, a, input, select, textarea, [contenteditable], [data-${P}-viewer-ignore]`;
+    const limits = options.limits ?? DEFAULT_ZOOM_LIMITS;
+    const ignore = options.ignore ?? `button, a, input, select, textarea, [contenteditable], [data-${P}-viewer-ignore]`;
     const canvas = el$1("canvas", { className: `${P}-ui-zoom__canvas` });
-    const element = el$1("div", { className: cx(`${P}-ui-zoom`, options2.className) }, [canvas]);
+    const element = el$1("div", { className: cx(`${P}-ui-zoom`, options.className) }, [canvas]);
     const ctx = canvas.getContext("2d");
     let source = null;
     let display = null;
@@ -5165,8 +5642,8 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     let alpha = 1;
     let clip2 = null;
     let leaving = false;
-    const animated = () => options2.animate !== false && !prefersReducedMotion();
-    const currentFit = () => size ? fitZoom(size, viewSize, options2.upscale) : 1;
+    const animated = () => options.animate !== false && !prefersReducedMotion();
+    const currentFit = () => size ? fitZoom(size, viewSize, options.upscale) : 1;
     const fullRect = () => ({ x: 0, y: 0, width: viewSize.width, height: viewSize.height });
     const shownSource = () => display && drawable(display) ? display : source;
     function paint2(shown2, at2, v, opacity, withAfterDraw, area) {
@@ -5184,7 +5661,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       ctx.scale(v.zoom, v.zoom);
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(shown2, 0, 0, at2.width, at2.height);
-      if (withAfterDraw) (_a = options2.afterDraw) == null ? void 0 : _a.call(options2, ctx, v);
+      if (withAfterDraw) (_a = options.afterDraw) == null ? void 0 : _a.call(options, ctx, v);
       ctx.restore();
     }
     function redraw() {
@@ -5199,7 +5676,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       var _a;
       view2 = next;
       redraw();
-      (_a = options2.onViewChange) == null ? void 0 : _a.call(options2, view2);
+      (_a = options.onViewChange) == null ? void 0 : _a.call(options, view2);
     }
     function stop() {
       if (!motion && !outgoing && alpha === 1 && !clip2) return;
@@ -5367,7 +5844,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       const dx2 = point.x - g.startX;
       const atFit = !g.pinched && isAtFit(g.startView.zoom, fitNow) && isAtFit(view2.zoom, fitNow);
       if (atFit && g.moved) {
-        const paged = Math.abs(dx2) > 60 && Date.now() - g.startTime < 600 && ((_a = options2.onSwipe) == null ? void 0 : _a.call(options2, dx2 < 0 ? 1 : -1));
+        const paged = Math.abs(dx2) > 60 && Date.now() - g.startTime < 600 && ((_a = options.onSwipe) == null ? void 0 : _a.call(options, dx2 < 0 ? 1 : -1));
         if (!paged) fit();
         return;
       }
@@ -5383,7 +5860,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     function toggleZoom(x, y) {
       const fitNow = currentFit();
       if (view2.zoom > fitNow * 1.05) fit();
-      else animateView(zoomAround(view2, fitNow * (options2.doubleTapZoom ?? 2.5), x, y, limits), ZOOM_MS);
+      else animateView(zoomAround(view2, fitNow * (options.doubleTapZoom ?? 2.5), x, y, limits), ZOOM_MS);
     }
     const onDoubleClick = (event) => {
       if (!size || leaving || lastPointer !== "mouse") return;
@@ -5396,7 +5873,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       if (transition.type === "slide" && prev) {
         const d = transition.direction;
         const width = viewSize.width + SLIDE_GAP;
-        const prevFit = fitZoom(prev.size, viewSize, options2.upscale);
+        const prevFit = fitZoom(prev.size, viewSize, options.upscale);
         const already = isAtFit(prev.view.zoom, prevFit) ? prev.view.x - centered(prev.size, viewSize, prev.view.zoom).x : 0;
         const total2 = -d * width - already;
         const startShift = already + d * width;
@@ -5582,8 +6059,8 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     event.stopPropagation();
     event.stopImmediatePropagation();
   };
-  function lightbox(options2) {
-    let items2 = options2.items;
+  function lightbox(options) {
+    let items2 = options.items;
     let index = 0;
     let root2 = null;
     let toolbar2 = null;
@@ -5606,16 +6083,16 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     let tick = false;
     const animated = () => {
       var _a;
-      return options2.animate !== false && ((_a = options2.view) == null ? void 0 : _a.animate) !== false && !prefersReducedMotion();
+      return options.animate !== false && ((_a = options.view) == null ? void 0 : _a.animate) !== false && !prefersReducedMotion();
     };
     const autoHide = () => {
       var _a;
-      return options2.autoHide ?? (options2.animate !== false && ((_a = options2.view) == null ? void 0 : _a.animate) !== false);
+      return options.autoHide ?? (options.animate !== false && ((_a = options.view) == null ? void 0 : _a.animate) !== false);
     };
     const wrap = (i2) => {
       const n = items2.length;
       if (!n) return 0;
-      return options2.loop === false ? Math.min(n - 1, Math.max(0, i2)) : (i2 % n + n) % n;
+      return options.loop === false ? Math.min(n - 1, Math.max(0, i2)) : (i2 % n + n) % n;
     };
     function originRect() {
       const item2 = items2[index];
@@ -5648,7 +6125,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       setCounter();
       for (const nav of navs) nav.hidden = items2.length < 2;
       if (counter2) counter2.hidden = items2.length < 2;
-      (_a = options2.onChange) == null ? void 0 : _a.call(options2, index, item2, handle2);
+      (_a = options.onChange) == null ? void 0 : _a.call(options, index, item2, handle2);
       const img = new Image();
       image2 = img;
       loaded = false;
@@ -5676,7 +6153,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         } else if (direction === 1 || direction === -1) transition = { type: "slide", direction };
         else if (direction === 0) transition = { type: "fade" };
         zoom == null ? void 0 : zoom.setSource(img, transition ? { transition } : {});
-        (_a2 = options2.onLoad) == null ? void 0 : _a2.call(options2, img, item2, handle2);
+        (_a2 = options.onLoad) == null ? void 0 : _a2.call(options, img, item2, handle2);
       };
       img.onerror = () => {
         if (img !== image2 || !opened) return;
@@ -5687,7 +6164,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         }
         clearTimeout(loadingTimer);
         root2 == null ? void 0 : root2.classList.remove(`${P}-ui-lightbox--loading`);
-        if (options2.onError) options2.onError(item2, handle2);
+        if (options.onError) options.onError(item2, handle2);
         else toast({ title: kitString("imageFailed"), variant: "destructive" });
       };
       img.src = item2.src;
@@ -5702,7 +6179,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     }
     const step2 = (direction) => {
       if (items2.length < 2) return false;
-      if (options2.loop === false && (index + direction < 0 || index + direction >= items2.length)) return false;
+      if (options.loop === false && (index + direction < 0 || index + direction >= items2.length)) return false;
       go(index + direction, direction);
       return true;
     };
@@ -5725,7 +6202,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       var _a;
       if (!opened || event.key === "Escape") return;
       wake(event);
-      if (layer && event.composedPath().includes(layer) || editingKey(event) || ((_a = options2.ownsKey) == null ? void 0 : _a.call(options2, event))) {
+      if (layer && event.composedPath().includes(layer) || editingKey(event) || ((_a = options.ownsKey) == null ? void 0 : _a.call(options, event))) {
         swallow(event);
         return;
       }
@@ -5738,8 +6215,8 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       var _a, _b, _c, _d;
       useStyles(lightboxStyles);
       zoom = zoomCanvas({
-        ...options2.view,
-        animate: options2.animate !== false && ((_a = options2.view) == null ? void 0 : _a.animate) !== false,
+        ...options.view,
+        animate: options.animate !== false && ((_a = options.view) == null ? void 0 : _a.animate) !== false,
         onSwipe: (direction) => {
           const paged = step2(direction);
           if (paged) swiped = true;
@@ -5748,14 +6225,14 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         onViewChange: (view2) => {
           var _a2, _b2;
           if ((root2 == null ? void 0 : root2.classList.contains(`${P}-ui-lightbox--idle`)) && (zoom == null ? void 0 : zoom.atFit())) root2.classList.remove(`${P}-ui-lightbox--idle`);
-          (_b2 = (_a2 = options2.view) == null ? void 0 : _a2.onViewChange) == null ? void 0 : _b2.call(_a2, view2);
+          (_b2 = (_a2 = options.view) == null ? void 0 : _a2.onViewChange) == null ? void 0 : _b2.call(_a2, view2);
         }
       });
       zoom.element.classList.add(`${P}-ui-lightbox__stage`);
       const navButton = (direction) => {
         var _a2, _b2;
         const name = kitString(direction < 0 ? "previous" : "next");
-        const hint2 = direction < 0 ? (_a2 = options2.hints) == null ? void 0 : _a2.previous : (_b2 = options2.hints) == null ? void 0 : _b2.next;
+        const hint2 = direction < 0 ? (_a2 = options.hints) == null ? void 0 : _a2.previous : (_b2 = options.hints) == null ? void 0 : _b2.next;
         return tooltip(
           button({
             icon: direction < 0 ? "chevron-left" : "chevron-right",
@@ -5770,14 +6247,14 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       };
       const close = tooltip(
         button({ icon: "x", variant: "secondary", size: "icon", ariaLabel: kitString("close"), className: `${P}-ui-lightbox__close`, onClick: () => handle2.close() }),
-        { text: ((_b = options2.hints) == null ? void 0 : _b.close) ? text$1(options2.hints.close) : `${kitString("close")} (Esc)`, side: "bottom" }
+        { text: ((_b = options.hints) == null ? void 0 : _b.close) ? text$1(options.hints.close) : `${kitString("close")} (Esc)`, side: "bottom" }
       );
       toolbar2 = el$1("div", { className: `${P}-ui-lightbox__actions` });
       layer = el$1("div", { className: `${P}-ui-lightbox__layer` });
-      counter2 = options2.counter ? el$1("div", { className: `${P}-ui-lightbox__counter` }) : null;
+      counter2 = options.counter ? el$1("div", { className: `${P}-ui-lightbox__counter` }) : null;
       counter2 == null ? void 0 : counter2.setAttribute("aria-live", "polite");
       navs = [navButton(-1), navButton(1)];
-      root2 = el$1("div", { className: cx(`${P}-ui-lightbox`, !animated() && `${P}-ui-lightbox--static`, options2.className), tabIndex: -1 }, [
+      root2 = el$1("div", { className: cx(`${P}-ui-lightbox`, !animated() && `${P}-ui-lightbox--static`, options.className), tabIndex: -1 }, [
         zoom.element,
         counter2,
         ...navs,
@@ -5786,9 +6263,9 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       ]);
       root2.setAttribute("role", "dialog");
       root2.setAttribute("aria-modal", "true");
-      root2.setAttribute("aria-label", options2.label ? text$1(options2.label) : kitString("viewer"));
-      toolbar2.append(...(((_c = options2.actions) == null ? void 0 : _c.call(options2, handle2)) ?? []).filter((c) => c != null && c !== false), close);
-      const own = (_d = options2.layer) == null ? void 0 : _d.call(options2, handle2);
+      root2.setAttribute("aria-label", options.label ? text$1(options.label) : kitString("viewer"));
+      toolbar2.append(...(((_c = options.actions) == null ? void 0 : _c.call(options, handle2)) ?? []).filter((c) => c != null && c !== false), close);
+      const own = (_d = options.layer) == null ? void 0 : _d.call(options, handle2);
       if (own != null && own !== false) layer.append(own);
     }
     const handle2 = {
@@ -5796,7 +6273,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         var _a;
         if (opened || !items2.length) return;
         opened = true;
-        index = wrap(at2 ?? options2.index ?? 0);
+        index = wrap(at2 ?? options.index ?? 0);
         image2 = null;
         origin = openOptions.from ?? null;
         openedAt = index;
@@ -5830,7 +6307,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
           node2.classList.remove(`${P}-ui-lightbox--hero`);
         });
         show();
-        (_a = options2.onOpen) == null ? void 0 : _a.call(options2, handle2);
+        (_a = options.onOpen) == null ? void 0 : _a.call(options, handle2);
       },
       close() {
         var _a;
@@ -5865,7 +6342,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         if (image2) image2.onload = image2.onerror = null;
         image2 = null;
         loaded = false;
-        (_a = options2.onClose) == null ? void 0 : _a.call(options2, handle2);
+        (_a = options.onClose) == null ? void 0 : _a.call(options, handle2);
       },
       isOpen: () => opened,
       index: () => index,
@@ -6445,13 +6922,13 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     clearTimeout(timers.get(node2));
     timers.set(node2, setTimeout(fn, ms));
   }
-  function playerGestures(host2, adapter, options2 = {}) {
+  function playerGestures(host2, adapter, options = {}) {
     useStyles(gestureStyles);
-    const step2 = options2.seekStep ?? 10;
-    const doubleMs = options2.doubleMs ?? 230;
-    const feedback = options2.feedback ?? host2;
-    const ignore = options2.ignore ?? `button, a, input, select, textarea, [role="button"], [role="slider"], [role="menu"], [data-${P}-gesture-ignore]`;
-    const formatSeek = options2.formatSeek ?? ((n) => `${n} s`);
+    const step2 = options.seekStep ?? 10;
+    const doubleMs = options.doubleMs ?? 230;
+    const feedback = options.feedback ?? host2;
+    const ignore = options.ignore ?? `button, a, input, select, textarea, [role="button"], [role="slider"], [role="menu"], [data-${P}-gesture-ignore]`;
+    const formatSeek = options.formatSeek ?? ((n) => `${n} s`);
     const onSurface = (target2) => {
       const element = target2;
       return !!(element == null ? void 0 : element.closest) && !element.closest(ignore) && host2.contains(element);
@@ -6614,7 +7091,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       p2.valid = false;
       const fs = fullscreenElement();
       const inFullscreen = adapter.isFullscreen ? adapter.isFullscreen() : !!fs && (fs === host2 || fs.contains(host2));
-      const swipes = options2.swipes === true || options2.swipes !== false && inFullscreen;
+      const swipes = options.swipes === true || options.swipes !== false && inFullscreen;
       if (swipes && event.pointerType !== "mouse" && p2.side !== 0 && onSurface(event.target) && Math.abs(dy) > Math.abs(dx2) * 1.5) {
         const media = adapter.media();
         p2.swipe = p2.side > 0 ? { kind: "volume", start: media ? media.muted ? 0 : media.volume : 1, startY: event.clientY } : { kind: "brightness", start: getBrightness(), startY: event.clientY };
@@ -6676,17 +7153,17 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     if (!first || first.nodeType !== 1) return false;
     return !!first.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="slider"]:not([data-player-seek])');
   }
-  function videoPlayer(options2 = {}) {
+  function videoPlayer(options = {}) {
     var _a, _b;
     useStyles(playerStyles);
-    const L = labelReader(options2.labels);
-    const store2 = options2.store;
-    const prefix = options2.storePrefix ?? "";
-    const prefs2 = readPlayerPrefs(store2, options2.defaults, prefix);
-    const rates = options2.rates ?? DEFAULT_RATES;
-    const wanted = new Set(options2.controls ?? ALL_CONTROLS);
-    let playlist = (options2.playlist ?? (options2.source ? [options2.source] : [])).map(asSource);
-    let index = Math.min(Math.max(0, options2.index ?? 0), Math.max(0, playlist.length - 1));
+    const L = labelReader(options.labels);
+    const store2 = options.store;
+    const prefix = options.storePrefix ?? "";
+    const prefs2 = readPlayerPrefs(store2, options.defaults, prefix);
+    const rates = options.rates ?? DEFAULT_RATES;
+    const wanted = new Set(options.controls ?? ALL_CONTROLS);
+    let playlist = (options.playlist ?? (options.source ? [options.source] : [])).map(asSource);
+    let index = Math.min(Math.max(0, options.index ?? 0), Math.max(0, playlist.length - 1));
     let started2 = false;
     let destroyed = false;
     const cleanup = [];
@@ -6704,7 +7181,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     volume.setAttribute("aria-label", L("volume"));
     const volumeGroup = el$1("div", { className: `${P}-ui-player__volume-group` }, [muteBtn, volume]);
     const time = el$1("button", { type: "button", className: `${P}-ui-player__time`, textContent: "0:00 / 0:00" });
-    let showRemaining = !!options2.remainingTime;
+    let showRemaining = !!options.remainingTime;
     time.title = L("remaining");
     time.setAttribute("aria-pressed", String(showRemaining));
     time.addEventListener("click", () => {
@@ -6766,7 +7243,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const listPanel = el$1("div", { className: `${P}-ui-player__list` });
     listPanel.setAttribute("role", "listbox");
     const layout2 = el$1("div", { className: `${P}-ui-player-layout` }, [listPanel, box]);
-    const element = el$1("div", { className: cx(`${P}-ui-player-wrap`, options2.className) }, [layout2]);
+    const element = el$1("div", { className: cx(`${P}-ui-player-wrap`, options.className) }, [layout2]);
     const iconShown = /* @__PURE__ */ new WeakMap();
     const setIcon2 = (btn, name, label2) => {
       const key = `${name}
@@ -6864,7 +7341,7 @@ ${label2}`;
       listBtn.hidden = playlist.length < 2;
     };
     let idleTimer;
-    const idleMs = options2.idleMs ?? 2500;
+    const idleMs = options.idleMs ?? 2500;
     const controlsHidden = () => box.classList.contains(`${P}-ui-player--idle`);
     function showControls(show) {
       clearTimeout(idleTimer);
@@ -7071,7 +7548,7 @@ ${label2}`;
       nativeCaptions = false;
       applyCaptions();
     });
-    let listOpen = options2.playlistOpen ?? playlist.length > 1;
+    let listOpen = options.playlistOpen ?? playlist.length > 1;
     function setListOpen(open2) {
       listOpen = open2;
       listPanel.hidden = !open2 || playlist.length < 2;
@@ -7159,7 +7636,7 @@ ${label2}`;
     on("play", () => {
       started2 = true;
       lastUsed = video;
-      if (options2.autopause !== false) {
+      if (options.autopause !== false) {
         for (const other of livePlayers) if (other !== video && !other.paused) other.pause();
       }
       claimMediaSession();
@@ -7168,7 +7645,7 @@ ${label2}`;
     });
     on("ratechange", () => updatePositionState());
     on("seeked", () => updatePositionState());
-    const mediaSession = options2.mediaSession !== false && typeof navigator !== "undefined" ? navigator.mediaSession : void 0;
+    const mediaSession = options.mediaSession !== false && typeof navigator !== "undefined" ? navigator.mediaSession : void 0;
     const sessionActions = [
       ["play", () => void handle2.play()],
       ["pause", () => video.pause()],
@@ -7308,8 +7785,8 @@ ${label2}`;
         } catch {
         }
       }
-      (_a2 = options2.onEnded) == null ? void 0 : _a2.call(options2, handle2);
-      if (!video.loop && options2.advance !== false && index < playlist.length - 1) handle2.select(index + 1);
+      (_a2 = options.onEnded) == null ? void 0 : _a2.call(options, handle2);
+      if (!video.loop && options.advance !== false && index < playlist.length - 1) handle2.select(index + 1);
     });
     function savePosition(force) {
       if (!prefs2.rememberPosition || !store2 || !started2) return;
@@ -7373,10 +7850,10 @@ ${label2}`;
     const onKey2 = (event) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || typing(event)) return;
       const inside = event.composedPath().includes(box);
-      if (options2.keyboard !== "global" && !inside) return;
+      if (options.keyboard !== "global" && !inside) return;
       const key = event.key;
       if (!inside) {
-        if (options2.globalKeys !== "all" && PAGE_KEYS.has(key)) return;
+        if (options.globalKeys !== "all" && PAGE_KEYS.has(key)) return;
         const owner = lastUsed && livePlayers.has(lastUsed) && lastUsed.isConnected ? lastUsed : [...livePlayers].find((v) => v.isConnected);
         if (owner !== video) return;
       }
@@ -7411,10 +7888,10 @@ ${label2}`;
       event.stopPropagation();
       bumpIdle();
     };
-    if (options2.keyboard !== false) {
+    if (options.keyboard !== false) {
       box.addEventListener("keydown", onKey2);
       cleanup.push(() => box.removeEventListener("keydown", onKey2));
-      if (options2.keyboard === "global") {
+      if (options.keyboard === "global") {
         const onPageKey = (event) => {
           if (!event.composedPath().includes(box)) onKey2(event);
         };
@@ -7436,7 +7913,7 @@ ${label2}`;
             seekBy: (s) => handle2.seekBy(s),
             setVolume: (v) => handle2.setVolume(v)
           },
-          { ...options2.gestures, seekStep: prefs2.seekStep, ignore: ((_a = options2.gestures) == null ? void 0 : _a.ignore) ?? `.${P}-ui-player__controls, .${P}-ui-player__big, [data-${P}-gesture-ignore]` }
+          { ...options.gestures, seekStep: prefs2.seekStep, ignore: ((_a = options.gestures) == null ? void 0 : _a.ignore) ?? `.${P}-ui-player__controls, .${P}-ui-player__big, [data-${P}-gesture-ignore]` }
         )
       );
     } else {
@@ -7474,7 +7951,7 @@ ${label2}`;
         const wasPlaying = started2 && !video.paused;
         load2(wasPlaying || prefs2.autoplay || started2);
         const source = playlist[index];
-        if (source) (_a2 = options2.onSelect) == null ? void 0 : _a2.call(options2, index, source, handle2);
+        if (source) (_a2 = options.onSelect) == null ? void 0 : _a2.call(options, index, source, handle2);
       },
       setSource(source) {
         playlist = [asSource(source)];
@@ -7521,7 +7998,7 @@ ${label2}`;
         applyCaptions();
       },
       toggleFullscreen() {
-        if (windowFull || !hasFullscreenApi() && !options2.nativeFullscreen) setWindowFull(!windowFull);
+        if (windowFull || !hasFullscreenApi() && !options.nativeFullscreen) setWindowFull(!windowFull);
         else toggleFullscreen(box, video);
       },
       togglePip() {
@@ -7568,7 +8045,7 @@ ${label2}`;
       }
     };
     right.append(
-      ...(((_b = options2.actions) == null ? void 0 : _b.call(options2, handle2)) ?? []).filter((c) => c != null && c !== false),
+      ...(((_b = options.actions) == null ? void 0 : _b.call(options, handle2)) ?? []).filter((c) => c != null && c !== false),
       ...[
         wanted.has("captions") ? ccBtn : null,
         wanted.has("speed") ? speedBtn : null,
@@ -7589,23 +8066,23 @@ ${label2}`;
     load2(prefs2.autoplay);
     return handle2;
   }
-  function playerSettings(options2) {
-    const L = labelReader(options2.labels);
-    const prefix = options2.storePrefix ?? "";
-    const prefs2 = readPlayerPrefs(options2.store, options2.defaults, prefix);
+  function playerSettings(options) {
+    const L = labelReader(options.labels);
+    const prefix = options.storePrefix ?? "";
+    const prefs2 = readPlayerPrefs(options.store, options.defaults, prefix);
     const set = (name, value) => {
       var _a;
       prefs2[name] = value;
-      writePlayerPref(options2.store, name, value, prefix);
-      (_a = options2.onChange) == null ? void 0 : _a.call(options2, { ...prefs2 });
+      writePlayerPref(options.store, name, value, prefix);
+      (_a = options.onChange) == null ? void 0 : _a.call(options, { ...prefs2 });
     };
     const toggle2 = (name, label2, hint2) => settingRow({
       label: label2,
       hint: hint2,
       control: switchControl({ checked: prefs2[name], ariaLabel: label2, key: `player.${name}`, onChange: (on) => set(name, on) })
     });
-    const rates = options2.rates ?? [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-    const steps = options2.steps ?? [5, 10, 15, 30];
+    const rates = options.rates ?? [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+    const steps = options.steps ?? [5, 10, 15, 30];
     const builders = {
       rate: () => optionSetting({
         label: L("defaultSpeed"),
@@ -7633,7 +8110,7 @@ ${label2}`;
       rememberPosition: () => toggle2("rememberPosition", L("rememberPosition")),
       captions: () => toggle2("captions", L("captions").replace(/\s*\(.\)$/, ""))
     };
-    const rows = options2.rows ?? ["rate", "volume", "seekStep", "autoplay", "loop", "captions", "gestures", "rememberPosition"];
+    const rows = options.rows ?? ["rate", "volume", "seekStep", "autoplay", "loop", "captions", "gestures", "rememberPosition"];
     return rows.map((name) => builders[name]());
   }
   const LUCIDE = {
@@ -7673,6 +8150,8 @@ ${label2}`;
     "lock": '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     "message-square": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     "package": '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
+    "palette": '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 11.994 2z"/>',
+    "paintbrush": '<path d="m14.622 17.897-10.68-2.913"/><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z"/><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15"/>',
     "panel-left-close": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
     "panel-left-open": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
     "paperclip": '<path d="M13.234 20.252 21 12.3"/><path d="m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486"/>',
@@ -7725,7 +8204,7 @@ ${label2}`;
     CLOSE: iconSvg("x"),
     SUCCESS: iconSvg("check")
   });
-  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":43,"ui":{"common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Редизайн","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тёмная палитра с выбором акцента и базового тона, боковая панель, шапка, поля ввода, кнопки, пагинация и вкладки. Части ниже можно отключать по отдельности. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой (hex ниже)","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Розовый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Цинк (монохром)","mod.ui.shadcn.setting.accentCustom":"Свой акцент (hex)","mod.ui.shadcn.setting.accentCustom.hint":"Используется, когда выбран свой акцент, например #6366f1.","mod.ui.shadcn.setting.base":"Базовый тон","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Следующая страница начинает загружаться в момент нажатия на ссылку, а не когда кнопку отпускают, и готовый ответ отдаётся сайту, когда он её запросит. Число запросов к сайту не меняется.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы"},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
+  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":44,"ui":{"common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Следующая страница начинает загружаться в момент нажатия на ссылку, а не когда кнопку отпускают, и готовый ответ отдаётся сайту, когда он её запросит. Число запросов к сайту не меняется.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
   const common = {
     // Kit
     "common.close": "Close",
@@ -8012,7 +8491,7 @@ ${label2}`;
     "settings.images.cleared": "Image translation cache cleared",
     "settings.images.forgot": "{count, plural, one{Forgot # image translation} other{Forgot # image translations}}",
     // Interface
-    "settings.interface.redesignSection": "Redesign",
+    "settings.interface.redesignSection": "Loading and welcome",
     "settings.interface.redesign": "New site design",
     "settings.interface.redesignDescription": "Restyles the site and adds similar creators, the creator overview, info badges, the creator links menu, block ordering and the import status page. Switching it off turns all of them off and brings back the site as it is.",
     "settings.interface.listsSection": "Post lists",
@@ -8068,6 +8547,24 @@ ${label2}`;
     "settings.modules.search": "Search modules",
     "settings.modules.searchPlaceholder": "Search modules…",
     "settings.modules.related": "Related modules and their settings",
+    "settings.modules.openAppearance": "Colours, theme and layout: Appearance tab",
+    // Appearance tab (sections/appearance.ts)
+    "settings.appearance.skin": "Site skin",
+    "settings.appearance.skinDescription": "Restyles the site like a shadcn/ui app in the look chosen below. Off: the site keeps its own look; the script's panels still follow the theme.",
+    "settings.appearance.preview": "Preview",
+    "settings.appearance.colours": "Theme and colours",
+    "settings.appearance.surface": "Surfaces and corners",
+    "settings.appearance.backdrop": "Backdrop",
+    "settings.appearance.layout": "Layout",
+    "settings.appearance.own": "Your own themes",
+    "settings.appearance.ownDescription": "CSS themes and presets you write or import go on top of all this, per site and page type.",
+    "settings.appearance.openThemes": "Open Themes",
+    "settings.appearance.mock.search": "Search",
+    "settings.appearance.mock.posts": "Posts",
+    "settings.appearance.mock.about": "About",
+    "settings.appearance.mock.download": "Download",
+    "settings.appearance.mock.files": "Files",
+    "settings.appearance.mock.link": "a link",
     // shadcn skin colour swatches (Modules tab)
     "settings.swatches.accent": "Accent",
     "settings.swatches.base": "Base tone",
@@ -8744,7 +9241,7 @@ ${label2}`;
     return -1;
   }
   function pluralOptions(spec) {
-    const options2 = /* @__PURE__ */ new Map();
+    const options = /* @__PURE__ */ new Map();
     let i2 = 0;
     while (i2 < spec.length) {
       const match = /^\s*(=\d+|[a-z]+)\s*\{/.exec(spec.slice(i2));
@@ -8752,10 +9249,10 @@ ${label2}`;
       const open2 = i2 + match[0].length - 1;
       const close = matchingBrace(spec, open2);
       if (close < 0) break;
-      options2.set(match[1], spec.slice(open2 + 1, close));
+      options.set(match[1], spec.slice(open2 + 1, close));
       i2 = close + 1;
     }
-    return options2;
+    return options;
   }
   function formatMessage(message, params, locale) {
     if (!params || message.indexOf("{") < 0) return message;
@@ -8777,8 +9274,8 @@ ${label2}`;
       const plural = /^\s*(\w+)\s*,\s*plural\s*,([\s\S]*)$/.exec(inner);
       if (plural && plural[1] in params) {
         const n = Number(params[plural[1]]);
-        const options2 = pluralOptions(plural[2]);
-        const body2 = options2.get(`=${n}`) ?? options2.get(pluralCategory(locale, n)) ?? options2.get("other") ?? "";
+        const options = pluralOptions(plural[2]);
+        const body2 = options.get(`=${n}`) ?? options.get(pluralCategory(locale, n)) ?? options.get("other") ?? "";
         out2 += formatMessage(body2.replace(/#/g, String(params[plural[1]])), params, locale);
       } else {
         const name = inner.trim();
@@ -8956,8 +9453,8 @@ ${label2}`;
     },
     container: () => document.body
   });
-  function ensureKit(options2 = {}) {
-    return ensureKit$1({ onStyleElement: keepInHead, ...options2 });
+  function ensureKit(options = {}) {
+    return ensureKit$1({ onStyleElement: keepInHead, ...options });
   }
   const fixedControlsStyles = css$1({
     "#kdl-settings-btn-sidebar, #kdl-settings-btn-header": {
@@ -10865,7 +11362,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.13";
+    return "2.2.14";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -10964,9 +11461,9 @@ ${presets}`,
     }
     if (isAiPackData(data)) return plan("ai");
     if (data.format === "kdl-theme") return plan("theme");
-    const legacy = plan("legacy", data);
-    if (!legacy.known) throw new Error(t("settings.import.notSettings"));
-    return legacy;
+    const legacy2 = plan("legacy", data);
+    if (!legacy2.known) throw new Error(t("settings.import.notSettings"));
+    return legacy2;
   }
   async function applyBackup(plan) {
     if (plan.kind === "ai" || plan.kind === "theme") throw new Error(t("settings.import.notSettings"));
@@ -11209,32 +11706,42 @@ ${presets}`,
       else savedToast = toast({ title: t("settings.saved"), variant: "success", duration: 1500 });
     }, SAVED_DEBOUNCE_MS);
   }
-  function section$1(title, children, options2 = {}) {
+  function section$1(title, children, options = {}) {
     const node2 = card({ content: children, className: "kdl-settings__section" });
     node2.prepend(
       el("div", { className: "kdl-settings__section-head" }, [
-        options2.icon ? kitIcon(options2.icon) : null,
+        options.icon ? kitIcon(options.icon) : null,
         el("h3", { className: "kdl-settings__section-title", textContent: title })
       ])
     );
-    if (options2.description) {
-      node2.children[0].after(el("p", { className: "kdl-settings__section-description", textContent: options2.description }));
+    if (options.description) {
+      node2.children[0].after(el("p", { className: "kdl-settings__section-description", textContent: options.description }));
     }
     return node2;
+  }
+  const INLINE = 'select, .kdl-ui-select, [role="switch"], input[type="number"], .kdl-ui-color, .kdl-ui-tiles';
+  function row$1(options) {
+    const inline = options.orientation === "horizontal" || options.control.matches(INLINE);
+    return settingRow({
+      label: options.label,
+      hint: options.description,
+      control: options.control,
+      stacked: options.stacked ?? !inline,
+      className: options.className
+    });
   }
   function showWhen(node2, visible2) {
     node2.hidden = !visible2;
   }
-  function switchRow(options2) {
-    return field({
-      label: options2.label,
-      description: options2.description,
-      orientation: "horizontal",
-      control: switchControl({ id: options2.id, checked: options2.checked, onChange: options2.onChange })
+  function switchRow(options) {
+    return row$1({
+      label: options.label,
+      description: options.description,
+      control: switchControl({ id: options.id, checked: options.checked, ariaLabel: options.label, onChange: options.onChange })
     });
   }
-  function syncedSwitch(options2, moduleId, key) {
-    const row2 = switchRow(options2);
+  function syncedSwitch(options, moduleId, key) {
+    const row2 = switchRow(options);
     const control = row2.querySelector('[role="switch"]');
     whileConnected(row2, (event) => {
       if (key && event.type === "setting" && event.id === moduleId && event.key === key) setSwitch(control, Boolean(event.value));
@@ -11255,21 +11762,21 @@ ${presets}`,
       }
     });
   }
-  function settingText(key, label2, description, options2 = {}) {
+  function settingText(key, label2, description, options = {}) {
     const control = input({
       id: `kdl-setting-${key}`,
-      type: options2.type ?? "text",
-      placeholder: options2.placeholder,
+      type: options.type ?? "text",
+      placeholder: options.placeholder,
       value: String(state$1.settings[key] ?? ""),
-      autocomplete: options2.type === "password" ? "off" : void 0,
+      autocomplete: options.type === "password" ? "off" : void 0,
       onInput: async (value) => {
         var _a;
         await saveSetting(key, value);
         notifySaved();
-        (_a = options2.onSaved) == null ? void 0 : _a.call(options2, value);
+        (_a = options.onSaved) == null ? void 0 : _a.call(options, value);
       }
     });
-    return field({ label: label2, description, control });
+    return row$1({ label: label2, description, control });
   }
   function settingNumber(key, label2, description, range2 = {}) {
     const control = input({
@@ -11287,13 +11794,13 @@ ${presets}`,
         notifySaved();
       }
     });
-    return field({ label: label2, description, control });
+    return row$1({ label: label2, description, control });
   }
-  function settingSelect(key, label2, description, options2, onChange) {
+  function settingSelect(key, label2, description, options, onChange) {
     const numeric = typeof state$1.settings[key] === "number";
     const control = select({
       id: `kdl-setting-${key}`,
-      options: options2,
+      options,
       value: String(state$1.settings[key]),
       onChange: async (value) => {
         await saveSetting(key, numeric ? Number(value) : value);
@@ -11301,7 +11808,7 @@ ${presets}`,
         onChange == null ? void 0 : onChange(value);
       }
     });
-    return field({ label: label2, description, control });
+    return row$1({ label: label2, description, control });
   }
   function grid(children) {
     return el("div", { className: "kdl-settings__grid" }, children);
@@ -11788,7 +12295,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   const FLASH = "data-kdl-flash";
   const FLASH_MS = 1800;
   const CARD$3 = ".kdl-settings__section";
-  const FIELD = ".kdl-ui-field";
+  const FIELD = ".kdl-ui-field, .kdl-ui-set";
   const GROUP = ".kdl-settings__module-group";
   const TAB_HEADING = "kdl-settings__search-tab";
   const SKIP = ".kdl-settings__related-modules, .kdl-settings__module-search, .kdl-settings__module-badges, .kdl-settings__module-notice, .kdl-ui-empty, script, style";
@@ -11808,7 +12315,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     return foldText([...nodes].map((node2) => node2.textContent ?? "").join(" "));
   }
   const fieldText = (field2) => {
-    const parts = field2.querySelectorAll(":scope > .kdl-ui-label, :scope > .kdl-ui-field__description, :scope > .kdl-ui-field__text > .kdl-ui-label, :scope > .kdl-ui-field__text > .kdl-ui-field__description");
+    const parts = field2.querySelectorAll(":scope > .kdl-ui-label, :scope > .kdl-ui-field__description, :scope > .kdl-ui-field__text > .kdl-ui-label, :scope > .kdl-ui-field__text > .kdl-ui-field__description, :scope > .kdl-ui-set__label, :scope > .kdl-ui-set__hint, :scope > .kdl-ui-set__control .kdl-ui-tile__label");
     return parts.length ? textOf(parts) : visibleText(field2);
   };
   const isList = (node2) => {
@@ -11850,8 +12357,8 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     for (const child of Array.from(node2.children)) if (child !== skip) found += visit(child, terms);
     return found;
   }
-  function createSettingsSearch(options2) {
-    const { dialog: dialog2, body: body2 } = options2;
+  function createSettingsSearch(options) {
+    const { dialog: dialog2, body: body2 } = options;
     let tabs2 = null;
     let last2 = null;
     let frame2 = 0;
@@ -11900,7 +12407,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       if (!tabs2) return;
       const terms = queryTerms(box.value);
       if (!terms.length) return reset();
-      const secret = ((_a = options2.secret) == null ? void 0 : _a.call(options2, box.value.trim().toLowerCase())) ?? null;
+      const secret = ((_a = options.secret) == null ? void 0 : _a.call(options, box.value.trim().toLowerCase())) ?? null;
       secretHost.replaceChildren(...secret ? [secret] : []);
       secretHost.hidden = !secret;
       if (secret) {
@@ -11912,7 +12419,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
         body2.scrollTop = 0;
         return;
       }
-      options2.renderAll(tabs2);
+      options.renderAll(tabs2);
       const local = dialog2.querySelector("#kdl-modules-search");
       if (local == null ? void 0 : local.value) {
         local.value = "";
@@ -13222,14 +13729,14 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       }
     });
   }
-  function revalidate(options2, policy, old) {
+  function revalidate(options, policy, old) {
     const version = generation$1;
-    const valid2 = options2.validate || defaultValid;
-    void share(network, options2.key, options2.load).then((data) => {
-      const entry = store(options2.key, options2.url ?? options2.key, policy, data, valid2, version);
-      if (entry && entry.sig !== old.sig) notify$1(options2.key, data);
-      else listeners$1.delete(options2.key);
-    }, () => listeners$1.delete(options2.key));
+    const valid2 = options.validate || defaultValid;
+    void share(network, options.key, options.load).then((data) => {
+      const entry = store(options.key, options.url ?? options.key, policy, data, valid2, version);
+      if (entry && entry.sig !== old.sig) notify$1(options.key, data);
+      else listeners$1.delete(options.key);
+    }, () => listeners$1.delete(options.key));
   }
   function withSignal(promise, signal) {
     if (!signal) return promise;
@@ -13249,32 +13756,32 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       );
     });
   }
-  function cached$1(options2) {
-    const url = options2.url ?? options2.key;
-    const policy = options2.policy || policyFor(url);
+  function cached$1(options) {
+    const url = options.url ?? options.key;
+    const policy = options.policy || policyFor(url);
     const lookup = async () => {
       try {
         await getSettings();
       } catch {
       }
       const scale = multiplier();
-      if (scale <= 0 || policy.ttl <= 0) return share(network, options2.key, options2.load);
+      if (scale <= 0 || policy.ttl <= 0) return share(network, options.key, options.load);
       const version = generation$1;
-      const entry = await read(options2.key);
+      const entry = await read(options.key);
       if (entry) {
         const age = Date.now() - entry.saved;
         if (age >= 0 && age < entry.ttl * scale) return entry.data;
-        if (options2.allowStale !== false && entry.stale > 0 && age >= 0 && age < (entry.ttl + entry.stale) * scale) {
-          revalidate(options2, policy, entry);
+        if (options.allowStale !== false && entry.stale > 0 && age >= 0 && age < (entry.ttl + entry.stale) * scale) {
+          revalidate(options, policy, entry);
           return entry.data;
         }
       }
-      const data = await share(network, options2.key, options2.load);
-      store(options2.key, url, policy, data, options2.validate || defaultValid, version);
+      const data = await share(network, options.key, options.load);
+      store(options.key, url, policy, data, options.validate || defaultValid, version);
       return data;
     };
-    const lookupKey = `${options2.allowStale === false ? "strict" : "swr"} ${options2.key}`;
-    const { onUpdate, key } = options2;
+    const lookupKey = `${options.allowStale === false ? "strict" : "swr"} ${options.key}`;
+    const { onUpdate, key } = options;
     if (onUpdate) {
       if (!listeners$1.has(key)) listeners$1.set(key, /* @__PURE__ */ new Set());
       listeners$1.get(key).add(onUpdate);
@@ -13287,7 +13794,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       };
       result.then(drop2, drop2);
     }
-    return withSignal(result, options2.signal);
+    return withSignal(result, options.signal);
   }
   function normalizeJson(response) {
     let body2 = response == null ? void 0 : response.response;
@@ -13303,21 +13810,21 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     return body2;
   }
   const apiCacheKey = (method, url) => `${method.toUpperCase()} ${url}`;
-  function apiGet(url, options2 = {}) {
+  function apiGet(url, options = {}) {
     return cached$1({
       key: apiCacheKey("GET", url),
       url,
-      policy: options2.session ? SESSION_POLICY : policyFor(url),
-      validate: options2.validate,
-      allowStale: options2.allowStale,
-      onUpdate: options2.onUpdate,
-      signal: options2.signal,
+      policy: options.session ? SESSION_POLICY : policyFor(url),
+      validate: options.validate,
+      allowStale: options.allowStale,
+      onUpdate: options.onUpdate,
+      signal: options.signal,
       load: async () => normalizeJson(await gmXmlhttpRequestWithRetries({
         method: "GET",
         url,
         responseType: "json",
-        timeout: options2.timeout ?? 3e4,
-        headers: options2.headers
+        timeout: options.timeout ?? 3e4,
+        headers: options.headers
       }))
     });
   }
@@ -13884,7 +14391,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     return section$1(
       t("common.lang.section"),
       [
-        field({ label: t("common.lang.label"), description: t("common.lang.description"), control: languages }),
+        row$1({ label: t("common.lang.label"), description: t("common.lang.description"), control: languages }),
         site,
         el("div", { className: "kdl-settings__row" }, [status2, el("span", { className: "kdl-settings__footer-spacer" }), update])
       ],
@@ -14128,30 +14635,30 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
         notifySaved();
       }
     });
-    return field({
+    return row$1({
       label: t("settings.general.session.label"),
       description: t("settings.general.session.description"),
       control
     });
   }
-  function cacheRow(options2) {
-    const stats2 = el("span", { className: "kdl-settings__stat", id: options2.statsId, textContent: t(`${options2.keys}.loading`) });
+  function cacheRow(options) {
+    const stats2 = el("span", { className: "kdl-settings__stat", id: options.statsId, textContent: t(`${options.keys}.loading`) });
     const refresh2 = async () => {
-      const { count, totalSizeBytes } = await options2.stats();
-      stats2.textContent = t(`${options2.keys}.stats`, { count, size: (totalSizeBytes / (1024 * 1024)).toFixed(1) });
+      const { count, totalSizeBytes } = await options.stats();
+      stats2.textContent = t(`${options.keys}.stats`, { count, size: (totalSizeBytes / (1024 * 1024)).toFixed(1) });
     };
     const clear2 = button({
-      id: options2.buttonId,
-      label: t(`${options2.keys}.clear`),
+      id: options.buttonId,
+      label: t(`${options.keys}.clear`),
       icon: "x",
       variant: "outline",
       size: "sm",
       onClick: async () => {
         setButtonLoading(clear2, true);
         try {
-          await options2.clear();
+          await options.clear();
           await refresh2();
-          showMessage(t(`${options2.keys}.cleared`), "success");
+          showMessage(t(`${options.keys}.cleared`), "success");
         } finally {
           setButtonLoading(clear2, false);
         }
@@ -14987,7 +15494,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     return [
       templateField,
       el("div", { className: "kdl-settings__row" }, [reset]),
-      field({
+      row$1({
         label: t("settings.downloads.savedTemplates"),
         description: t("settings.downloads.savedTemplatesDescription"),
         control: el("div", { className: "kdl-settings__group" }, [
@@ -15064,7 +15571,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     });
     entry.addEventListener("blur", () => entry.value.trim() && add2());
     render2();
-    return field({
+    return row$1({
       label: t("settings.downloads.ignored"),
       description: t("settings.downloads.ignoredDescription"),
       control: el("div", { className: "kdl-settings__group" }, [entry, chips])
@@ -15516,7 +16023,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       }
     });
     return el("div", { id: "kdl-openai-settings", className: "kdl-settings__nested" }, [
-      field({ label: t("settings.translation.preset"), description: t("settings.translation.presetDescription"), control: preset2 }),
+      row$1({ label: t("settings.translation.preset"), description: t("settings.translation.presetDescription"), control: preset2 }),
       baseUrl2,
       settingText("openaiApiKey", t("settings.translation.apiKey"), t("settings.translation.apiKeyDescription"), { type: "password" }),
       model
@@ -15955,8 +16462,8 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     }
     throw new Error(failures.join("; ") || "the request was never sent");
   }
-  function postBinary(options2) {
-    return climb({ ...options2, method: "POST", encoding: "typed", withCookies: false }, true);
+  function postBinary(options) {
+    return climb({ ...options, method: "POST", encoding: "typed", withCookies: false }, true);
   }
   const MAX_REDIRECTS = 5;
   function isWebPage(response) {
@@ -15968,16 +16475,16 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     }
     return false;
   }
-  async function getBinary(url, timeoutMs, options2 = {}) {
+  async function getBinary(url, timeoutMs, options = {}) {
     let current2 = url;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-      const response = await getOnce(current2, timeoutMs, options2);
+      const response = await getOnce(current2, timeoutMs, options);
       const redirected = response.status >= 300 && response.status < 400;
       if ((redirected || isWebPage(response)) && response.location) {
         current2 = new URL(response.location, current2).href;
         continue;
       }
-      if ((redirected || isWebPage(response)) && options2.noFetchFallback === true) {
+      if ((redirected || isWebPage(response)) && options.noFetchFallback === true) {
         throw new Error(`the host answered with a web page, not the file (HTTP ${response.status})`);
       }
       if (redirected || isWebPage(response)) {
@@ -16000,23 +16507,23 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     }
     throw new Error(`the image host redirected more than ${MAX_REDIRECTS} times`);
   }
-  function getOnce(url, timeoutMs, options2) {
+  function getOnce(url, timeoutMs, options) {
     return climb(
       {
         method: "GET",
         url,
         // `Referer` is a forbidden header for a page fetch and a perfectly good
         // one for a privileged request, which is the whole reason to be here.
-        headers: options2.referer ? { Referer: options2.referer } : {},
+        headers: options.referer ? { Referer: options.referer } : {},
         body: null,
         encoding: "typed",
         timeoutMs,
         // The same request the <img> would have made, cookies included - unless
         // the caller is fetching something public and said so.
-        withCookies: options2.anonymous !== true
+        withCookies: options.anonymous !== true
       },
       false,
-      options2.noFetchFallback !== true
+      options.noFetchFallback !== true
     );
   }
   const gmTransport = {
@@ -17082,20 +17589,20 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     if (!status2) return true;
     return status2 === "408" || status2 === "429" || !status2.startsWith("4");
   }
-  async function askLens(source, options2) {
+  async function askLens(source, options) {
     const { width, height } = sourceSize(source);
-    const plan = planTiles(width, height, options2);
-    if (!plan) return callLens(await encodeForUpload(source, options2), options2);
+    const plan = planTiles(width, height, options);
+    if (!plan) return callLens(await encodeForUpload(source, options), options);
     const total2 = plan.tiles.length;
     const results = new Array(total2);
     const ask = async (index) => {
       const tile = plan.tiles[index];
       if (!tile) return;
       const once = async () => {
-        const encoded = await encodeRect(source, tile, options2);
+        const encoded = await encodeRect(source, tile, options);
         return callLens(
           { imageBytes: encoded.bytes, width: encoded.width, height: encoded.height },
-          options2
+          options
         );
       };
       try {
@@ -18047,6 +18554,656 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       );
     }
   });
+  const legacy = (label2, bg, surface, secondary, border, text2, muted2) => ({
+    label: label2,
+    bg,
+    surface,
+    text: text2,
+    accent: text2,
+    mono: true,
+    secondary,
+    border,
+    muted: muted2
+  });
+  const LEGACY = {
+    zinc: legacy("Zinc (shadcn default)", "#09090b", "#18181b", "#27272a", "#27272a", "#fafafa", "#a1a1aa"),
+    black: legacy("Black (OLED)", "#000000", "#0c0c0d", "#1c1c1e", "#222225", "#fafafa", "#a1a1aa"),
+    neutral: legacy("Neutral grey", "#0a0a0a", "#171717", "#262626", "#262626", "#fafafa", "#a3a3a3"),
+    slate: legacy("Slate", "#020617", "#0f172a", "#1e293b", "#1e293b", "#f8fafc", "#94a3b8"),
+    stone: legacy("Stone", "#0c0a09", "#1c1917", "#292524", "#292524", "#fafaf9", "#a8a29e"),
+    dim: legacy("Dim (soft)", "#1c1c22", "#25252c", "#31313a", "#36363f", "#f4f4f5", "#a1a1aa")
+  };
+  const presetId = (id) => id === "dim" ? "dimblue" : id;
+  const THEMES = {
+    ...LEGACY,
+    ...Object.fromEntries(PRESETS.map((p2) => [presetId(p2.id), { label: p2.label, bg: p2.bg, surface: p2.surface, text: p2.text, accent: p2.accent }]))
+  };
+  const CUSTOM = "custom";
+  const ACCENT_COLOURS = {
+    blue: ACCENTS.blue,
+    cyan: ACCENTS.cyan,
+    violet: ACCENTS.violet,
+    pink: ACCENTS.pink,
+    rose: "#f43f5e",
+    red: ACCENTS.red,
+    orange: ACCENTS.orange,
+    amber: "#f59e0b",
+    yellow: ACCENTS.yellow,
+    green: ACCENTS.green
+  };
+  const SURFACES = {
+    flat: { card: 0, panels: false },
+    subtle: { card: 55, panels: true },
+    strong: { card: 100, panels: true }
+  };
+  const RADII = { sharp: "2px", small: "5px", default: "8px", round: "12px", soft: "16px" };
+  const BACKDROPS = ["none", "aurora", "sunset", "ocean", "nebula", "dots", "grid", "image"];
+  const PALETTE_DEFAULTS = {
+    base: "zinc",
+    customBg: "#101014",
+    customSurface: "#1a1a20",
+    customText: "#ececf1",
+    customAccent: "#6366f1",
+    accent: "theme",
+    accentCustom: "#6366f1",
+    surfaces: "subtle",
+    radius: "default",
+    backdrop: "none",
+    backdropImage: "",
+    backdropDim: 45,
+    glass: 80
+  };
+  const PALETTE_KEYS = Object.keys(PALETTE_DEFAULTS);
+  const hex = (value, fallback) => normalizeHex(String(value || "")) ?? fallback;
+  function resolveTheme(options) {
+    if (options.base === CUSTOM) {
+      const d = PALETTE_DEFAULTS;
+      return {
+        label: "Custom",
+        bg: hex(options.customBg, d.customBg),
+        surface: hex(options.customSurface, d.customSurface),
+        text: hex(options.customText, d.customText),
+        accent: hex(options.customAccent, d.customAccent)
+      };
+    }
+    return THEMES[options.base] || THEMES.zinc;
+  }
+  function resolveAccent(theme, options) {
+    if (options.accent === "theme") return theme.mono ? null : theme.accent;
+    if (options.accent === "zinc") return null;
+    if (options.accent === CUSTOM) return normalizeHex(options.accentCustom) ?? null;
+    return ACCENT_COLOURS[options.accent] ?? (theme.mono ? null : theme.accent);
+  }
+  const mix = (a, b, aShare) => aShare >= 100 ? a : aShare <= 0 ? b : `color-mix(in srgb, ${a} ${aShare}%, ${b})`;
+  const hasBackdrop = (options) => options.backdrop !== "none" && BACKDROPS.includes(options.backdrop) && (options.backdrop !== "image" || !!options.backdropImage.trim());
+  function paletteTokens(options) {
+    const theme = resolveTheme(options);
+    const dark2 = isDarkPalette(theme);
+    const surface = SURFACES[options.surfaces] || SURFACES.subtle;
+    const secondary = theme.secondary ?? mixHex(theme.surface, theme.text, dark2 ? 0.1 : 0.07);
+    const baseBorder = theme.border ?? mixHex(theme.surface, theme.text, dark2 ? 0.16 : 0.13);
+    const muted2 = theme.muted ?? mixHex(theme.text, theme.bg, 0.38);
+    const accent = resolveAccent(theme, options);
+    const primary = accent ?? theme.text;
+    const onPrimary = accent ? readableOn(accent) : theme.surface;
+    const card2 = mix(theme.surface, theme.bg, surface.card);
+    const border = surface.card >= 100 ? mix(theme.text, baseBorder, 7) : baseBorder;
+    const backdrop = hasBackdrop(options);
+    const opacity = Math.min(100, Math.max(30, Number(options.glass) || 100));
+    const glass = (value) => backdrop && opacity < 100 ? `color-mix(in srgb, ${value} ${opacity}%, transparent)` : value;
+    const tokens = {
+      ...kitThemeTokens(dark2 ? "dark" : "light"),
+      "--kdl-background": theme.bg,
+      "--kdl-foreground": theme.text,
+      "--kdl-card": glass(card2),
+      "--kdl-card-foreground": theme.text,
+      "--kdl-popover": surface.card ? card2 : mix(theme.surface, theme.bg, 55),
+      "--kdl-popover-foreground": theme.text,
+      "--kdl-primary": primary,
+      "--kdl-primary-foreground": onPrimary,
+      "--kdl-secondary": secondary,
+      "--kdl-secondary-foreground": theme.text,
+      "--kdl-muted": secondary,
+      "--kdl-muted-foreground": muted2,
+      // Hover surfaces pick up a hint of a coloured accent
+      "--kdl-accent": accent ? mix(primary, secondary, 14) : secondary,
+      "--kdl-accent-foreground": theme.text,
+      "--kdl-border": border,
+      "--kdl-input": border,
+      "--kdl-ring": accent ? primary : mix(muted2, theme.text, 60),
+      // Links inside text: the accent, or a soft blue on monochrome (white links read as plain text)
+      "--kdl-link": accent ? mix(primary, theme.text, 75) : dark2 ? "#7cb4ff" : "#0a66c2",
+      ...kitIconTokens(onPrimary, muted2),
+      "--kdl-sidebar": glass(surface.panels ? card2 : mix(secondary, theme.bg, 30)),
+      "--kdl-panel-bg": surface.panels ? glass(card2) : "transparent",
+      "--kdl-panel-border": surface.panels ? border : "transparent",
+      "--kdl-panel-pad": surface.panels ? "16px" : "0px"
+    };
+    const radius = RADII[options.radius];
+    if (radius && options.radius !== "default") tokens["--kdl-radius"] = radius;
+    delete tokens.colorScheme;
+    return tokens;
+  }
+  const LIGHT = ':where(:not([data-theme="light"], .kdl-theme-light))';
+  function backdropSheet(options, theme, scope) {
+    if (!hasBackdrop(options)) return "";
+    const kind = options.backdrop;
+    const layers2 = backdropLayers({ kind, image: options.backdropImage, dim: Number(options.backdropDim) || 0 }, "kdl");
+    if (!layers2) return "";
+    const vars = `--kdl-t-bg: ${theme.bg}; --kdl-t-text: ${theme.text}; --kdl-t-accent: ${resolveAccent(theme, options) ?? theme.text};`;
+    return [
+      `${scope} { ${vars} background-color: ${theme.bg}; }`,
+      `${scope}::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: ${layers2}; background-color: ${theme.bg}; }`,
+      `${scope} body, ${scope} body:has(.site-section--home) { background-color: transparent; }`
+    ].join("\n");
+  }
+  function paletteCss(options, scope) {
+    const theme = resolveTheme(options);
+    const tokens = paletteTokens(options);
+    const driver = /* @__PURE__ */ new Map();
+    THEME_VARS.forEach((def) => def.kit.forEach((token) => token !== def.name && driver.set(token, def.name)));
+    const entries2 = Object.entries(tokens);
+    const site = entries2.map(([name, value]) => `${name}: ${driver.has(name) ? `var(${driver.get(name)}, ${value})` : value};`);
+    const kit = entries2.filter(([name]) => !name.startsWith("--kdl-panel") && name !== "--kdl-sidebar").map(([name, value]) => `${name}: ${value};`);
+    const scheme = isDarkPalette(theme) ? "dark" : "light";
+    return [
+      `${scope} {
+  ${site.join("\n  ")}
+  color-scheme: ${scheme};
+}`,
+      `${scope} .kdl-scope${LIGHT}, ${scope} .kdl-tokens${LIGHT}, ${scope} #kdl-root${LIGHT} {
+  ${kit.join("\n  ")}
+}`,
+      backdropSheet(options, theme, scope),
+      // The site's service icons (Patreon, Fanbox...) are white pictures: dark on a light theme
+      scheme === "light" ? `${scope} .user-header__profile-image > img { filter: invert(1) brightness(0.25); }` : ""
+    ].filter(Boolean).join("\n");
+  }
+  function readPaletteOptions(get) {
+    const out2 = { ...PALETTE_DEFAULTS };
+    for (const key of PALETTE_KEYS) {
+      const value = get(key);
+      if (value !== void 0 && value !== null && typeof value === typeof PALETTE_DEFAULTS[key]) out2[key] = value;
+    }
+    return out2;
+  }
+  const SHADCN_ID = "ui.shadcn";
+  const current$5 = () => readPaletteOptions((key) => getModuleSetting(SHADCN_ID, key));
+  const is = (key, ...values) => (get) => values.includes(get(key));
+  const colourEditor = (key, label2) => ({ value, save: save2 }) => {
+    const control = colorPicker({
+      value: String(value),
+      ariaLabel: tx(`mod.${SHADCN_ID}.setting.${key}`, label2),
+      swatches: Object.values(ACCENT_COLOURS),
+      onChange: (hex3) => save2(hex3)
+    });
+    return { control, sync: (v) => setColorPickerValue(control, String(v)) };
+  };
+  const S = (shapes, label2) => () => schematic(shapes, { label: label2 });
+  const frame$1 = { kind: "rect", x: 1, y: 1, w: 58, h: 38, r: 3, tone: "dim" };
+  const bar$2 = { kind: "rect", x: 1, y: 1, w: 58, h: 6, r: 2, tone: "soft" };
+  const cards$1 = (tone, sidebar2, outline = false) => [
+    frame$1,
+    ...sidebar2 ? [{ kind: "rect", x: 3, y: 3, w: 12, h: 34, r: 2, tone: sidebar2 }] : [],
+    ...[0, 1, 2].flatMap((i2) => {
+      const card2 = { kind: "rect", x: 18 + i2 * 13.5, y: 8, w: 11, h: 24, r: 2, tone };
+      return outline ? [card2, { ...card2, tone: "ink" }] : [card2];
+    })
+  ];
+  const column = (w) => [
+    frame$1,
+    bar$2,
+    { kind: "rect", x: 30 - w / 2, y: 10, w, h: 26, r: 2, tone: "soft" },
+    { kind: "line", x1: 32 - w / 2, y1: 16, x2: 28 + w / 2, y2: 16, tone: "ink" },
+    { kind: "line", x1: 32 - w / 2, y1: 21, x2: 28 + w / 2, y2: 21, tone: "ink" },
+    { kind: "line", x1: 32 - w / 2, y1: 26, x2: 18 + w / 2, y2: 26, tone: "ink" }
+  ];
+  const thumb = (w, h) => [{ kind: "rect", x: 30 - w / 2, y: 20 - h / 2, w, h, r: 2, tone: "soft" }, { kind: "rect", x: 30 - w / 2, y: 20 - h / 2, w, h, r: 2, tone: "ink" }];
+  const headerLinks = (kind, align = "left") => {
+    const shapes = [frame$1, { kind: "rect", x: 1, y: 1, w: 58, h: 12, r: 2, tone: "soft" }];
+    const start2 = align === "center" ? 13 : 5;
+    for (let i2 = 0; i2 < 3; i2++) {
+      const x = start2 + i2 * 12;
+      if (kind !== "text") shapes.push({ kind: "rect", x, y: 4.5, w: 5, h: 5, r: 1, tone: "accent" });
+      if (kind !== "icons") shapes.push({ kind: "line", x1: kind === "text" ? x : x + 6.5, y1: 7, x2: x + 10, y2: 7, tone: "ink" });
+    }
+    if (kind === "auto") shapes.push({ kind: "text", x: 50, y: 28, text: "A", tone: "ink" });
+    return shapes;
+  };
+  const sidebar = (overlay2) => [
+    frame$1,
+    overlay2 ? { kind: "rect", x: 4, y: 4, w: 52, h: 32, r: 2, tone: "dim" } : { kind: "rect", x: 20, y: 4, w: 36, h: 32, r: 2, tone: "dim" },
+    { kind: "rect", x: 3, y: 3, w: 15, h: 34, r: 2, tone: "soft" },
+    { kind: "rect", x: 3, y: 3, w: 15, h: 34, r: 2, tone: "ink" }
+  ];
+  const themeOptions = () => [
+    ...Object.entries(THEMES).map(([value, theme]) => ({ value, label: theme.label, preview: () => paletteSwatch(theme) })),
+    {
+      value: CUSTOM,
+      label: "Custom colours",
+      preview: () => paletteSwatch(resolveTheme({ ...current$5(), base: CUSTOM })),
+      example: "Pick the page, card, text and accent colours below; everything else is derived from them."
+    }
+  ];
+  const ACCENT_NAMES = {
+    blue: "Blue",
+    cyan: "Cyan",
+    violet: "Violet",
+    pink: "Pink",
+    rose: "Rose",
+    red: "Red",
+    orange: "Orange",
+    amber: "Amber",
+    yellow: "Yellow",
+    green: "Green"
+  };
+  const accentOptions = () => [
+    {
+      value: "theme",
+      label: "Theme's own",
+      preview: () => {
+        const o = current$5();
+        return colorDot(resolveAccent(resolveTheme(o), { accent: "theme", accentCustom: o.accentCustom }) ?? "linear-gradient(135deg, #fafafa 50%, #27272a 50%)");
+      },
+      example: "The accent that comes with the theme; the first base tones are monochrome."
+    },
+    { value: "zinc", label: "Monochrome", preview: () => colorDot("linear-gradient(135deg, #fafafa 50%, #27272a 50%)") },
+    ...Object.entries(ACCENT_COLOURS).map(([value, hex3]) => ({ value, label: ACCENT_NAMES[value] ?? value, preview: () => colorDot(hex3) })),
+    { value: CUSTOM, label: "Custom", preview: () => colorDot(String(getModuleSetting(SHADCN_ID, "accentCustom") || "conic-gradient(#f43f5e, #f59e0b, #22c55e, #3b82f6, #8b5cf6, #f43f5e)")) }
+  ];
+  const BACKDROP_NAMES = {
+    none: "None",
+    aurora: "Aurora",
+    sunset: "Sunset",
+    ocean: "Ocean",
+    nebula: "Nebula",
+    dots: "Dots",
+    grid: "Grid",
+    image: "Your picture"
+  };
+  const backdropOptions = () => BACKDROPS.map((kind) => ({
+    value: kind,
+    label: BACKDROP_NAMES[kind],
+    preview: () => {
+      const o = current$5();
+      const theme = resolveTheme(o);
+      return backdropSample({ ...theme, accent: resolveAccent(theme, o) ?? theme.text }, { kind, image: o.backdropImage, dim: o.backdropDim });
+    },
+    example: kind === "image" ? "Paste a link to a picture below (https:// or a data: image)." : void 0
+  }));
+  const RADIUS_NAMES = { sharp: "Sharp", small: "Small", default: "Default", round: "Round", soft: "Softer" };
+  const SHADCN_SETTINGS = [
+    // Colours
+    { key: "base", label: "Theme", type: "select", default: PALETTE_DEFAULTS.base, options: themeOptions(), appearance: "colours", hint: "The colours of the site and of the script's own panels." },
+    { key: "customBg", label: "Page", type: "text", default: PALETTE_DEFAULTS.customBg, editor: colourEditor("customBg", "Page"), visible: is("base", CUSTOM), appearance: "colours" },
+    { key: "customSurface", label: "Cards and panels", type: "text", default: PALETTE_DEFAULTS.customSurface, editor: colourEditor("customSurface", "Cards and panels"), visible: is("base", CUSTOM), appearance: "colours" },
+    { key: "customText", label: "Text", type: "text", default: PALETTE_DEFAULTS.customText, editor: colourEditor("customText", "Text"), visible: is("base", CUSTOM), appearance: "colours" },
+    { key: "customAccent", label: "Theme accent", type: "text", default: PALETTE_DEFAULTS.customAccent, editor: colourEditor("customAccent", "Theme accent"), visible: is("base", CUSTOM), appearance: "colours" },
+    { key: "accent", label: "Accent colour", type: "select", default: PALETTE_DEFAULTS.accent, options: accentOptions(), appearance: "colours", hint: "Primary buttons, focus rings, selection and hover tints. The settings dialog and download panels follow too." },
+    { key: "accentCustom", label: "Custom accent", type: "text", default: PALETTE_DEFAULTS.accentCustom, editor: colourEditor("accentCustom", "Custom accent"), visible: is("accent", CUSTOM), appearance: "colours" },
+    // Surfaces and corners
+    {
+      key: "surfaces",
+      label: "Surface contrast",
+      type: "select",
+      default: PALETTE_DEFAULTS.surfaces,
+      appearance: "surface",
+      hint: "How far the sidebar, cards and page sections stand out from the background.",
+      options: [
+        { value: "flat", label: "Flat (borders only)", preview: S(cards$1("dim", null)) },
+        { value: "subtle", label: "Subtle", preview: S(cards$1("soft", "dim")) },
+        { value: "strong", label: "Strong", preview: S(cards$1("soft", "soft", true)) }
+      ]
+    },
+    {
+      key: "radius",
+      label: "Corners",
+      type: "select",
+      default: PALETTE_DEFAULTS.radius,
+      appearance: "surface",
+      hint: "Rounding of cards, buttons and fields, on the site and in the script's panels.",
+      options: Object.entries(RADII).map(([value, px2]) => ({ value, label: `${RADIUS_NAMES[value]} (${px2})`, preview: () => cornerSample(px2) }))
+    },
+    // Backdrop
+    {
+      key: "backdrop",
+      label: "Backdrop",
+      type: "select",
+      default: PALETTE_DEFAULTS.backdrop,
+      options: backdropOptions(),
+      appearance: "backdrop",
+      hint: "A picture or a soft gradient behind every page; cards and panels can let it show through."
+    },
+    { key: "backdropImage", label: "Picture link", type: "text", default: "", visible: is("backdrop", "image"), appearance: "backdrop", hint: "https:// or data:image link. It is loaded by your browser from that address." },
+    { key: "backdropDim", label: "Veil over the picture", type: "number", default: PALETTE_DEFAULTS.backdropDim, min: 0, max: 90, unit: "%", visible: is("backdrop", "image"), appearance: "backdrop", hint: "Fades the picture toward the page colour so text stays readable." },
+    { key: "glass", label: "Card opacity", type: "number", default: PALETTE_DEFAULTS.glass, min: 30, max: 100, unit: "%", visible: (get) => get("backdrop") !== "none", appearance: "backdrop", hint: "Below 100% the backdrop shows through cards, panels and the sidebar." },
+    // Layout
+    {
+      key: "width",
+      label: "Page width",
+      type: "select",
+      default: "wide",
+      appearance: "layout",
+      hint: "How wide the post page and its text get on big screens.",
+      options: [
+        { value: "normal", label: "Normal (1100px)", preview: S(column(30)), example: "Post text up to about 80 characters a line: easy to read." },
+        { value: "wide", label: "Wide (1600px)", preview: S(column(44)), example: "More room for images; text lines up to about 120 characters." },
+        { value: "full", label: "Full width", preview: S(column(56)), example: "The page and its text use the whole window." }
+      ]
+    },
+    {
+      key: "thumb",
+      label: "Card thumbnail shape",
+      type: "select",
+      default: "square",
+      appearance: "layout",
+      hint: "Aspect ratio of post card thumbnails; the image is cropped to fill it.",
+      options: [
+        { value: "square", label: "Square (1:1)", preview: S(thumb(30, 30)) },
+        { value: "portrait", label: "Portrait (3:4)", preview: S(thumb(24, 32)) },
+        { value: "tall", label: "Tall (2:3)", preview: S(thumb(22, 34)) },
+        { value: "landscape", label: "Landscape (4:3)", preview: S(thumb(36, 27)) },
+        { value: "wide", label: "Wide (16:9)", preview: S(thumb(44, 25)) }
+      ]
+    },
+    { key: "headerPinned", label: "Pin the top bar", type: "boolean", default: true, appearance: "layout", hint: "The top bar with the menu button stays visible while you scroll." },
+    {
+      key: "headerLabels",
+      label: "Top bar links",
+      type: "select",
+      default: "auto",
+      appearance: "layout",
+      options: [
+        { value: "auto", label: "Automatic", preview: S(headerLinks("auto")), example: "Icon and text when there is room, icons only on narrow screens." },
+        { value: "both", label: "Icon and text", preview: S(headerLinks("both")) },
+        { value: "icons", label: "Icons only", preview: S(headerLinks("icons")) },
+        { value: "text", label: "Text only", preview: S(headerLinks("text")) }
+      ]
+    },
+    {
+      key: "headerAlign",
+      label: "Top bar alignment",
+      type: "select",
+      default: "left",
+      appearance: "layout",
+      options: [
+        { value: "left", label: "Left", preview: S(headerLinks("both", "left")) },
+        { value: "center", label: "Centre", preview: S(headerLinks("both", "center")) }
+      ]
+    },
+    {
+      key: "sidebar",
+      label: "Sidebar on wide screens",
+      type: "select",
+      default: "push",
+      appearance: "layout",
+      hint: "Over the page: the sidebar starts closed, opens from the menu button and closes on a click outside it.",
+      options: [
+        { value: "push", label: "Pushes the page aside", preview: S(sidebar(false)) },
+        { value: "overlay", label: "Opens over the page", preview: S(sidebar(true)) }
+      ]
+    }
+  ];
+  function moduleTopic(mod) {
+    if (mod.id === "core" || mod.id === "i18n.site" || mod.id === "onboarding") return null;
+    if (mod.id === "restyle" || mod.id === "ui.shadcn" || mod.id.startsWith("ui.shadcn.")) return "themes";
+    if (mod.group === "Downloader") return "downloads";
+    if (["General", "Interface", "Lists", "Post page", "Creator page"].includes(mod.group || "")) return "interface";
+    return null;
+  }
+  const PAGE_LABELS = {
+    post: () => t("settings.modules.page.post"),
+    creator: () => t("settings.modules.page.creator"),
+    list: () => t("settings.modules.page.list"),
+    artists: () => t("settings.modules.page.artists"),
+    search: () => t("settings.modules.page.search"),
+    other: () => t("settings.modules.page.other")
+  };
+  const modName = (mod) => tx(`mod.${mod.id}.name`, mod.name);
+  const modDescription = (mod) => mod.description ? tx(`mod.${mod.id}.description`, mod.description) : void 0;
+  const modGroup = (group2) => tx(`modules.group.${group2}`, group2);
+  const MAX_SLIDER_STEPS = 1e3;
+  const settingId = (mod, key, scope) => `kdl-mod-${mod.id}-${key}${scope ? `-${scope}` : ""}`.replace(/[^\w-]/g, "-");
+  function missingRequirements(mod) {
+    return (mod.requires ?? []).filter((dep) => !isModuleEnabled(dep)).map((dep) => {
+      const def = getModule(dep);
+      return def ? modName(def) : dep;
+    });
+  }
+  const settingLabel = (mod, def) => tx(`mod.${mod.id}.setting.${def.key}`, def.label);
+  const settingHint = (mod, def) => def.hint ? tx(`mod.${mod.id}.setting.${def.key}.hint`, def.hint) : void 0;
+  function settingControl(mod, def, scope) {
+    const id = settingId(mod, def.key, scope);
+    const value = getModuleSetting(mod.id, def.key);
+    const save2 = (next) => {
+      setModuleSetting(mod.id, def.key, next);
+      notifySaved();
+    };
+    const label2 = settingLabel(mod, def);
+    const hint2 = settingHint(mod, def);
+    const row2 = (control, stacked = false) => {
+      const node2 = settingRow({ label: label2, hint: hint2, control, stacked, unit: def.unit });
+      node2.dataset.setting = `${mod.id}.${def.key}`;
+      return node2;
+    };
+    const done2 = (node2, sync2) => ({ def, node: node2, sync: sync2 });
+    if (def.editor) {
+      const editor = def.editor({ id, value, save: save2 });
+      return done2(row2(editor.control), (v) => editor.sync(v));
+    }
+    switch (def.type) {
+      case "boolean": {
+        const control = switchControl({ id, checked: Boolean(value), ariaLabel: label2, onChange: save2 });
+        return done2(row2(control), (v) => setSwitch(control, Boolean(v)));
+      }
+      case "number": {
+        const { min, max } = def;
+        if (min !== void 0 && max !== void 0 && max > min && max - min <= MAX_SLIDER_STEPS) {
+          const control2 = slider({ id, min, max, value: Number(value), showValue: true, ariaLabel: label2, onInput: save2 });
+          return done2(row2(control2, true), (v) => setSliderValue(control2, Number(v)));
+        }
+        const control = input({
+          id,
+          type: "number",
+          min,
+          max,
+          value: String(value),
+          onChange: (raw) => {
+            save2(Number(raw));
+            control.value = String(getModuleSetting(mod.id, def.key));
+          }
+        });
+        return done2(row2(control), (v) => control.value = String(v));
+      }
+      case "select": {
+        const optionText = (value2, field2, fallback) => tx(`mod.${mod.id}.setting.${def.key}.option.${value2}${field2 === "example" ? ".example" : ""}`, fallback);
+        const options = (def.options ?? []).map((o) => ({
+          value: o.value,
+          label: optionText(o.value, "label", o.label),
+          preview: o.preview ? () => o.preview() ?? null : void 0,
+          example: o.example ? optionText(o.value, "example", o.example) : void 0
+        }));
+        const node2 = optionSetting({ label: label2, hint: hint2, options, value: String(value), key: id, onChange: save2 });
+        node2.dataset.setting = `${mod.id}.${def.key}`;
+        return done2(node2, (v) => {
+          var _a;
+          const next = String(v);
+          const tiles = node2.querySelector(".kdl-ui-tiles");
+          if (tiles) setTilesValue(tiles, next);
+          const native = node2.querySelector("select");
+          if (native) native.value = next;
+          setSettingExample(node2, ((_a = options.find((o) => o.value === next)) == null ? void 0 : _a.example) ?? null);
+        });
+      }
+      case "textarea": {
+        const control = textarea({ id, value: String(value), rows: 4, onInput: save2 });
+        return done2(row2(control, true), (v) => control.value = String(v));
+      }
+      default: {
+        const control = input({ id, value: String(value), onInput: save2 });
+        return done2(row2(control), (v) => control.value = String(v));
+      }
+    }
+  }
+  function moduleSettingRows(mod, defs, scope = "") {
+    const controls = defs.map((def) => settingControl(mod, def, scope));
+    const get = (key) => getModuleSetting(mod.id, key);
+    const syncVisible = () => controls.forEach((c) => c.def.visible && (c.node.hidden = !c.def.visible(get)));
+    syncVisible();
+    if (controls[0]) {
+      whileConnected(controls[0].node, (event) => {
+        if (event.type !== "setting" || event.id !== mod.id) return;
+        syncVisible();
+        const control = controls.find((c) => c.def.key === event.key);
+        if (!control) return;
+        const active2 = control.node.getRootNode().activeElement;
+        const editing = control.node.contains(active2) && control.def.type !== "boolean" && control.def.type !== "select";
+        if (!editing) control.sync(event.value);
+      });
+    }
+    return controls.map((c) => c.node);
+  }
+  function pageBadges(mod) {
+    const pages = mod.pages === "any" ? [t("settings.modules.page.any")] : mod.pages.map((page) => {
+      var _a;
+      return ((_a = PAGE_LABELS[page]) == null ? void 0 : _a.call(PAGE_LABELS)) ?? page;
+    });
+    return el("div", { className: "kdl-settings__module-badges" }, [
+      ...pages.map((text2) => badge({ text: text2, variant: "outline" })),
+      ...(mod.sites ?? []).map((site) => badge({ text: site, variant: "secondary" })),
+      mod.locked ? badge({ text: t("settings.modules.alwaysOn"), variant: "secondary", icon: "lock" }) : null
+    ]);
+  }
+  function moduleCard(mod, extra, scope = "") {
+    const toggle2 = switchControl({
+      id: settingId(mod, "enabled", scope),
+      ariaLabel: t("settings.modules.enable", { name: modName(mod) }),
+      checked: isModuleEnabled(mod.id),
+      disabled: !!mod.locked,
+      onChange: (checked) => {
+        setModuleEnabled(mod.id, checked);
+        notifySaved();
+      }
+    });
+    const notice = el("p", { className: "kdl-settings__module-notice" }, [kitIcon("info"), el("span")]);
+    const own = (mod.settings ?? []).filter((def) => !def.appearance);
+    const elsewhere = (mod.settings ?? []).some((def) => def.appearance);
+    const body2 = el("div", { className: "kdl-settings__group kdl-settings__module-settings" }, moduleSettingRows(mod, own, scope));
+    if (elsewhere) {
+      body2.prepend(
+        el("div", { className: "kdl-settings__row" }, [
+          button({ label: t("settings.modules.openAppearance"), icon: "palette", variant: "outline", size: "sm", onClick: () => void openSettings("appearance") })
+        ])
+      );
+    }
+    if (extra) extra.render(body2);
+    const node2 = section$1(modName(mod), [pageBadges(mod), notice, body2.childElementCount ? body2 : null], {
+      description: modDescription(mod) ?? (extra == null ? void 0 : extra.description)
+    });
+    node2.classList.add("kdl-settings__module");
+    node2.dataset.module = mod.id;
+    node2.dataset.search = [mod.id, mod.name, modName(mod), mod.description, modDescription(mod), mod.group, mod.group && modGroup(mod.group), extra == null ? void 0 : extra.title, extra && tx(`settings.tab.${extra.id}`, extra.title)].filter(Boolean).join(" ").toLowerCase();
+    toggle2.classList.add("kdl-settings__module-toggle");
+    node2.querySelector(".kdl-settings__section-head").append(toggle2);
+    const syncState = () => {
+      const missing = missingRequirements(mod);
+      const enabled2 = isModuleEnabled(mod.id);
+      if (isSwitchOn(toggle2) !== enabled2) setSwitch(toggle2, enabled2);
+      toggle2.disabled = !!mod.locked || missing.length > 0 && !enabled2;
+      notice.hidden = !missing.length;
+      notice.querySelector("span").textContent = missing.length ? t(enabled2 ? "settings.modules.needsInactive" : "settings.modules.needs", { names: missing.join(", ") }) : "";
+      node2.dataset.state = enabled2 && !missing.length ? "on" : "off";
+    };
+    syncState();
+    whileConnected(node2, (event) => {
+      if (event.type === "enabled" || event.type === "disabled") syncState();
+    });
+    return node2;
+  }
+  function renderTopicModules(container2, topic) {
+    const modules2 = getModules().filter((mod) => !mod.hidden && moduleTopic(mod) === topic);
+    if (!modules2.length) return;
+    const extras2 = new Map(getSettingsSections("modules").filter((s) => getModule(s.id)).map((s) => [s.id, s]));
+    const list = el("div", { className: "kdl-settings__module-group" }, modules2.map((mod) => moduleCard(mod, extras2.get(mod.id), topic)));
+    const details = el("details", { className: "kdl-settings__related-modules" }, [
+      el("summary", { textContent: t("settings.modules.related") }),
+      list
+    ]);
+    container2.append(details);
+  }
+  function groupBlock(title, cards2) {
+    return el("section", { className: "kdl-settings__module-group", dataset: { group: title } }, [
+      el("h3", { className: "kdl-settings__module-group-title", textContent: modGroup(title) }),
+      ...cards2
+    ]);
+  }
+  function renderModules(container2) {
+    const modules2 = getModules().filter((mod) => !mod.hidden);
+    const sections2 = getSettingsSections("modules");
+    const byModule = new Map(sections2.filter((s) => getModule(s.id)).map((s) => [s.id, s]));
+    const loose = sections2.filter((s) => !getModule(s.id));
+    const groups = /* @__PURE__ */ new Map();
+    modules2.forEach((mod) => {
+      const group2 = mod.group || "Other";
+      if (!groups.has(group2)) groups.set(group2, []);
+      groups.get(group2).push(moduleCard(mod, byModule.get(mod.id)));
+    });
+    const looseCards = loose.map((s) => {
+      const node2 = section$1(tx(`settings.tab.${s.id}`, s.title), [], { icon: s.icon, description: s.description });
+      node2.dataset.section = s.id;
+      node2.dataset.search = [s.id, s.title, tx(`settings.tab.${s.id}`, s.title), s.description].filter(Boolean).join(" ").toLowerCase();
+      s.render(node2.querySelector(".kdl-ui-card__content"));
+      return node2;
+    });
+    const blocks = [...groups].map(([title, cards2]) => groupBlock(title, cards2));
+    if (looseCards.length) blocks.push(groupBlock(t("settings.modules.moreSettings"), looseCards));
+    if (!blocks.length) {
+      container2.append(emptyState({ icon: "package", title: t("settings.modules.none") }));
+      return;
+    }
+    const empty = emptyState({ icon: "search", title: t("settings.modules.noMatch") });
+    empty.hidden = true;
+    const search2 = input({
+      id: "kdl-modules-search",
+      type: "search",
+      placeholder: t("settings.modules.searchPlaceholder"),
+      ariaLabel: t("settings.modules.search"),
+      onInput: (raw) => {
+        const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+        let shown2 = 0;
+        blocks.forEach((block2) => {
+          let visible2 = 0;
+          block2.querySelectorAll(":scope > [data-search]").forEach((card2) => {
+            const match = terms.every((t2) => card2.dataset.search.includes(t2));
+            card2.hidden = !match;
+            if (match) visible2++;
+          });
+          block2.hidden = !visible2;
+          shown2 += visible2;
+        });
+        empty.hidden = shown2 > 0;
+      }
+    });
+    container2.append(
+      el("div", { className: "kdl-settings__module-search" }, [kitIcon("search"), search2]),
+      ...blocks,
+      empty
+    );
+  }
+  registerSettingsSection({
+    id: "modules",
+    title: "Modules",
+    icon: "package",
+    order: 100,
+    render(container2) {
+      renderModules(container2);
+      whileConnected(container2, (event) => {
+        if (event.type !== "registered") return;
+        container2.replaceChildren();
+        renderModules(container2);
+      });
+    }
+  });
   const SELECTORS = {
     postCard: "article.post-card",
     postPageContainer: "section.site-section--post, section.site-section, div.post__body",
@@ -18365,10 +19522,10 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       const keyLength = modern[2].toLowerCase() === "folder" ? 22 : 43;
       return modern[3].length > keyLength ? modern[1] + modern[3].slice(0, keyLength) : url;
     }
-    const legacy = url.match(MEGA_LEGACY_KEY);
-    if (legacy) {
-      const keyLength = legacy[2] ? 22 : 43;
-      return legacy[3].length > keyLength ? legacy[1] + legacy[3].slice(0, keyLength) : url;
+    const legacy2 = url.match(MEGA_LEGACY_KEY);
+    if (legacy2) {
+      const keyLength = legacy2[2] ? 22 : 43;
+      return legacy2[3].length > keyLength ? legacy2[1] + legacy2[3].slice(0, keyLength) : url;
     }
     return url;
   }
@@ -18868,10 +20025,10 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     const y1 = Math.min(1, box.cy + box.h / 2);
     return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) };
   }
-  function buildSearchUrl(searchSessionId, vsrid, options2 = {}) {
+  function buildSearchUrl(searchSessionId, vsrid, options = {}) {
     var _a;
-    const mode = options2.mode ?? "visual";
-    const query2 = ((_a = options2.text) == null ? void 0 : _a.trim()) ?? "";
+    const mode = options.mode ?? "visual";
+    const query2 = ((_a = options.text) == null ? void 0 : _a.trim()) ?? "";
     const multimodal = Boolean(query2) || mode === "ai";
     const udm = mode === "ai" ? "50" : multimodal ? "24" : "26";
     const params = new URLSearchParams({
@@ -18884,8 +20041,8 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       vsrid,
       source: "chrome.cr.ctxi"
     });
-    if (options2.uiLanguage) params.set("hl", options2.uiLanguage);
-    if (options2.dark !== void 0) params.set("cs", options2.dark ? "1" : "0");
+    if (options.uiLanguage) params.set("hl", options.uiLanguage);
+    if (options.dark !== void 0) params.set("cs", options.dark ? "1" : "0");
     return `${RESULTS_URL}?${params.toString()}`;
   }
   class ImageSearch {
@@ -18974,12 +20131,12 @@ ${t("kui.embeds.passwordTitle", { password })}`;
      * resolves `vsrid` against the interaction, so this waits for the answer:
      * opening the page first would race the request it names.
      */
-    search(selection, options2 = {}) {
-      const run2 = this.queue.then(() => this.searchNow(selection, options2));
+    search(selection, options = {}) {
+      const run2 = this.queue.then(() => this.searchNow(selection, options));
       this.queue = run2.catch(() => void 0);
       return run2;
     }
-    async searchNow(selection, options2) {
+    async searchNow(selection, options) {
       var _a;
       if (!this.fresh) await this.start();
       const ids = this.ids;
@@ -18987,7 +20144,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       const analytics = randomBytes(16);
       const interactionId = this.nextId(analytics);
       const routing = ids.routingInfo;
-      const query2 = ((_a = options2.text) == null ? void 0 : _a.trim()) ?? "";
+      const query2 = ((_a = options.text) == null ? void 0 : _a.trim()) ?? "";
       const body2 = writer().sub(F.LensOverlayServerRequest.interactionRequest, (interaction) => {
         interaction.sub(F.LensOverlayInteractionRequest.requestContext, (ctx) => {
           ctx.sub(F.LensOverlayRequestContext.requestId, (w) => writeRequestId(w, interactionId, routing));
@@ -19053,7 +20210,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       if (errorType) throw new Error(`Lens returned server error type ${errorType}`);
       const urlId = this.nextId(analytics);
       const vsrid = base64Url(requestIdBytes(urlId, routing));
-      return buildSearchUrl(ids.searchSessionId, vsrid, options2);
+      return buildSearchUrl(ids.searchSessionId, vsrid, options);
     }
   }
   function requestIdBytes(id, routingInfo) {
@@ -19083,9 +20240,9 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     }
     return opening;
   }
-  async function lensSearchUrl(url, options2) {
+  async function lensSearchUrl(url, options) {
     const search2 = await session(url);
-    return search2.search({ kind: "image" }, options2);
+    return search2.search({ kind: "image" }, options);
   }
   const lensSearchStyles = css$1({
     ".kdl-ui-popover.kui-lens-ask": {
@@ -19159,9 +20316,9 @@ ${t("kui.embeds.passwordTitle", { password })}`;
   }
   function pageIsDark() {
     var _a;
-    const channels = (_a = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)) == null ? void 0 : _a.map(Number);
-    if (!channels || channels.length < 3 || channels[3] === 0) return void 0;
-    const [r, g, b] = channels;
+    const channels2 = (_a = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)) == null ? void 0 : _a.map(Number);
+    if (!channels2 || channels2.length < 3 || channels2[3] === 0) return void 0;
+    const [r, g, b] = channels2;
     return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
   }
   async function run$2(btn, url, mode, text2 = "") {
@@ -19180,15 +20337,15 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       setButtonLoading(btn, false);
     }
   }
-  function lensSearchButtons(options2) {
+  function lensSearchButtons(options) {
     var _a, _b;
     addKitStyles("kui-lens-search-styles", lensSearchStyles);
     const iconButton2 = (id, icon2, text2, onClick2) => tooltip(
       button({ id, icon: icon2, variant: "secondary", size: "icon", ariaLabel: text2, className: "kui-action-btn", onClick: onClick2 }),
-      { text: text2, side: options2.side }
+      { text: text2, side: options.side }
     );
-    const search2 = iconButton2((_a = options2.ids) == null ? void 0 : _a.search, lensIcon(), t("kui.media.searchLens"), () => void run$2(search2, options2.url(), "visual"));
-    const ask = iconButton2((_b = options2.ids) == null ? void 0 : _b.ask, "sparkles", t("kui.lensSearch.ask"));
+    const search2 = iconButton2((_a = options.ids) == null ? void 0 : _a.search, lensIcon(), t("kui.media.searchLens"), () => void run$2(search2, options.url(), "visual"));
+    const ask = iconButton2((_b = options.ids) == null ? void 0 : _b.ask, "sparkles", t("kui.lensSearch.ask"));
     const question = input({ placeholder: t("kui.lensSearch.askPlaceholder"), ariaLabel: t("kui.lensSearch.ask"), autocomplete: "off" });
     const form = el("form", { className: "kui-lens-ask__form" }, [
       question,
@@ -19199,12 +20356,12 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       content: [form],
       ariaLabel: t("kui.lensSearch.ask"),
       className: "kui-lens-ask",
-      side: options2.side,
-      align: options2.side === "bottom" ? "end" : "start"
+      side: options.side,
+      align: options.side === "bottom" ? "end" : "start"
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      void run$2(ask, options2.url(), "ai", question.value);
+      void run$2(ask, options.url(), "ai", question.value);
       asking.close();
     });
     form.addEventListener("keydown", (event) => {
@@ -19242,7 +20399,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
   }
   const manga = (settings2) => settings2.imageTranslateManga;
   const erasing = (settings2) => settings2.imageTranslateDrawBackground;
-  const GROUPS = [
+  const GROUPS$1 = [
     {
       title: "kui.lensPanel.group.paragraphs",
       controls: [
@@ -19311,7 +20468,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       ]
     }
   ];
-  const CONTROLS = GROUPS.flatMap((group2) => group2.controls);
+  const CONTROLS = GROUPS$1.flatMap((group2) => group2.controls);
   const SETTLE_MS = 200;
   const readSetting = (key) => state$1.settings[key];
   function formatValue(control, value) {
@@ -19399,7 +20556,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
         }),
         iconButton2("x", t("kui.lensPanel.close"), onClose)
       ]),
-      ...GROUPS.map((group2, index) => el("section", { className: "kui-lens-group" }, [
+      ...GROUPS$1.map((group2, index) => el("section", { className: "kui-lens-group" }, [
         index ? separator() : null,
         el("h4", {}, [t(group2.title)]),
         ...group2.controls.map(buildRow)
@@ -21091,7 +22248,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     whileConnected(control, (event) => {
       if (event.type === "setting" && event.id === "gridSize" && event.key === "size") setSliderValue(control, Number(event.value));
     });
-    return field({ label: t("settings.interface.cardSize"), description: t("settings.interface.cardSizeDescription"), control });
+    return row$1({ label: t("settings.interface.cardSize"), description: t("settings.interface.cardSizeDescription"), control });
   }
   function embedRulesField() {
     const rules = { ...kuiState.embedRules };
@@ -21148,7 +22305,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     };
     domainInput.addEventListener("keydown", (e) => e.key === "Enter" && add2());
     render2();
-    return field({
+    return row$1({
       label: t("settings.interface.embed.label"),
       description: t("settings.interface.embed.description"),
       control: el("div", { className: "kdl-settings__group" }, [
@@ -21189,17 +22346,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     render(container2) {
       container2.append(
         section$1(t("settings.interface.redesignSection"), [
-          syncedSwitch({
-            id: "kdl-redesign-toggle",
-            label: t("settings.interface.redesign"),
-            description: t("settings.interface.redesignDescription"),
-            checked: isModuleEnabled("ui.shadcn"),
-            onChange: (checked) => {
-              setModuleEnabled("ui.shadcn", checked);
-              notifySaved();
-            }
-          }, "ui.shadcn"),
-          field({ label: t("preload.title"), description: t("preload.description"), control: preloadStyleControl() }),
+          row$1({ label: t("preload.title"), description: t("preload.description"), control: preloadStyleControl() }),
           el("div", { className: "kdl-settings__row" }, [
             button({ label: t("onboarding.reopen"), icon: "info", variant: "outline", size: "sm", onClick: () => openOnboarding() })
           ])
@@ -21215,7 +22362,6 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
               notifySaved();
             }
           }, "creator.blockOrder", "editMode"),
-          gridSizeField(),
           el("p", { className: "kdl-settings__note", textContent: t("settings.interface.viewed.note") }),
           viewedPostsRow()
         ], { icon: "layout-grid" }),
@@ -21259,221 +22405,194 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       );
     }
   });
-  function moduleTopic(mod) {
-    if (mod.id === "core" || mod.id === "i18n.site" || mod.id === "onboarding") return null;
-    if (mod.id === "restyle" || mod.id === "ui.shadcn" || mod.id.startsWith("ui.shadcn.")) return "themes";
-    if (mod.group === "Downloader") return "downloads";
-    if (["General", "Interface", "Lists", "Post page", "Creator page"].includes(mod.group || "")) return "interface";
-    return null;
-  }
-  const PAGE_LABELS = {
-    post: () => t("settings.modules.page.post"),
-    creator: () => t("settings.modules.page.creator"),
-    list: () => t("settings.modules.page.list"),
-    artists: () => t("settings.modules.page.artists"),
-    search: () => t("settings.modules.page.search"),
-    other: () => t("settings.modules.page.other")
+  const GROUPS = [
+    { id: "colours", icon: "palette", title: () => t("settings.appearance.colours") },
+    { id: "surface", icon: "layout-grid", title: () => t("settings.appearance.surface") },
+    { id: "backdrop", icon: "image", title: () => t("settings.appearance.backdrop") },
+    { id: "layout", icon: "panel-left-open", title: () => t("settings.appearance.layout") }
+  ];
+  const LIVE_SAMPLES = {
+    base: ["custom"],
+    accent: ["theme", "custom"],
+    backdrop: ["none", "aurora", "sunset", "ocean", "nebula", "dots", "grid", "image"]
   };
-  const modName = (mod) => tx(`mod.${mod.id}.name`, mod.name);
-  const modDescription = (mod) => mod.description ? tx(`mod.${mod.id}.description`, mod.description) : void 0;
-  const modGroup = (group2) => tx(`modules.group.${group2}`, group2);
-  const MAX_SLIDER_STEPS = 1e3;
-  const settingId = (mod, key, scope) => `kdl-mod-${mod.id}-${key}${scope ? `-${scope}` : ""}`.replace(/[^\w-]/g, "-");
-  function missingRequirements(mod) {
-    return (mod.requires ?? []).filter((dep) => !isModuleEnabled(dep)).map((dep) => {
-      const def = getModule(dep);
-      return def ? modName(def) : dep;
-    });
-  }
-  function settingControl(mod, def, scope) {
-    const id = settingId(mod, def.key, scope);
-    const value = getModuleSetting(mod.id, def.key);
-    const save2 = (next) => {
-      setModuleSetting(mod.id, def.key, next);
-      notifySaved();
+  const styles$8 = css$1({
+    ".kdl-ap": { display: "flex", flexDirection: "column", gap: "16px" },
+    ".kdl-ap__preview": { position: "sticky", top: "0", zIndex: 2, paddingBottom: "4px", background: "var(--kdl-background)" },
+    // The mock-up: a small site in the chosen tokens (set inline on .kdl-ap-site)
+    ".kdl-ap-site": {
+      position: "relative",
+      display: "flex",
+      height: "200px",
+      overflow: "hidden",
+      fontSize: "11px",
+      color: "var(--kdl-foreground)",
+      background: "var(--kdl-background)",
+      fontFamily: "var(--kdl-font)"
+    },
+    ".kdl-ap-site__backdrop": { position: "absolute", inset: "0", pointerEvents: "none" },
+    ".kdl-ap-side": {
+      position: "relative",
+      zIndex: 1,
+      flex: "0 0 92px",
+      display: "flex",
+      flexDirection: "column",
+      gap: "4px",
+      padding: "8px 6px",
+      background: "var(--kdl-sidebar, var(--kdl-card))",
+      borderRight: "1px solid var(--kdl-border)"
+    },
+    '.kdl-ap-site[data-sidebar="overlay"] .kdl-ap-side': { position: "absolute", top: "0", bottom: "0", left: "0", zIndex: 3, boxShadow: "0 8px 24px rgb(0 0 0 / 0.35)" },
+    ".kdl-ap-side__logo": { height: "10px", width: "56px", borderRadius: "3px", background: "var(--kdl-foreground)", opacity: 0.85, marginBottom: "6px" },
+    ".kdl-ap-side__item": { display: "flex", alignItems: "center", gap: "5px", padding: "3px 5px", borderRadius: "calc(var(--kdl-radius) - 2px)", color: "var(--kdl-muted-foreground)" },
+    ".kdl-ap-side__item i": { flex: "0 0 8px", height: "8px", borderRadius: "2px", background: "currentColor", opacity: 0.7 },
+    ".kdl-ap-side__item b": { flex: "1 1 auto", height: "4px", borderRadius: "2px", background: "currentColor", opacity: 0.6 },
+    ".kdl-ap-side__item[data-active]": { background: "var(--kdl-accent)", color: "var(--kdl-foreground)" },
+    ".kdl-ap-main": { position: "relative", zIndex: 1, flex: "1 1 auto", minWidth: "0", display: "flex", flexDirection: "column" },
+    ".kdl-ap-head": {
+      display: "flex",
+      alignItems: "center",
+      gap: "10px",
+      height: "26px",
+      padding: "0 10px",
+      borderBottom: "1px solid var(--kdl-border)",
+      background: "color-mix(in srgb, var(--kdl-background) 70%, transparent)"
+    },
+    '.kdl-ap-site[data-halign="center"] .kdl-ap-head__links': { margin: "0 auto" },
+    ".kdl-ap-head__links": { display: "flex", gap: "10px", alignItems: "center" },
+    ".kdl-ap-head__link": { display: "flex", alignItems: "center", gap: "4px", color: "var(--kdl-muted-foreground)" },
+    ".kdl-ap-head__link .kdl-ui-icon": { width: "10px", height: "10px" },
+    '.kdl-ap-site[data-hlabels="icons"] .kdl-ap-head__link span, .kdl-ap-site[data-hlabels="text"] .kdl-ap-head__link .kdl-ui-icon': { display: "none" },
+    ".kdl-ap-body": { flex: "1 1 auto", minHeight: "0", padding: "8px 10px", display: "flex", flexDirection: "column", gap: "8px", margin: "0 auto", width: "100%", boxSizing: "border-box" },
+    '.kdl-ap-site[data-width="normal"] .kdl-ap-body': { maxWidth: "62%" },
+    '.kdl-ap-site[data-width="wide"] .kdl-ap-body': { maxWidth: "84%" },
+    ".kdl-ap-panel": { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", padding: "var(--kdl-panel-pad, 8px)", borderRadius: "var(--kdl-radius)", background: "var(--kdl-panel-bg, var(--kdl-card))", border: "1px solid var(--kdl-panel-border, var(--kdl-border))" },
+    ".kdl-ap-panel .kdl-ui-btn": { height: "22px", padding: "0 8px", fontSize: "11px" },
+    ".kdl-ap-link": { color: "var(--kdl-link, var(--kdl-primary))", textDecoration: "underline", textUnderlineOffset: "2px" },
+    ".kdl-ap-cards": { display: "grid", gridTemplateColumns: "repeat(var(--kdl-ap-cols, 4), minmax(0, 1fr))", gap: "6px", alignItems: "start" },
+    ".kdl-ap-card": { overflow: "hidden", borderRadius: "var(--kdl-radius)", background: "var(--kdl-card)", border: "1px solid var(--kdl-border)" },
+    ".kdl-ap-card__thumb": { aspectRatio: "var(--kdl-ap-thumb, 1 / 1)" },
+    ".kdl-ap-card__meta": { display: "flex", flexDirection: "column", gap: "3px", padding: "5px" },
+    ".kdl-ap-card__meta b": { height: "4px", borderRadius: "2px", background: "var(--kdl-foreground)", opacity: 0.75 },
+    ".kdl-ap-card__meta i": { height: "3px", width: "60%", borderRadius: "2px", background: "var(--kdl-muted-foreground)", opacity: 0.7 },
+    "@media (max-width: 640px)": { ".kdl-ap__preview": { position: "static" }, ".kdl-ap-site": { height: "170px" }, ".kdl-ap-side": { flexBasis: "64px" } },
+    ".kdl-ap__off": { display: "flex", gap: "8px", alignItems: "center", fontSize: "13px", color: "var(--kdl-muted-foreground)" }
+  });
+  const THUMBS$1 = { square: "1 / 1", portrait: "3 / 4", tall: "2 / 3", landscape: "4 / 3", wide: "16 / 9" };
+  const THUMB_TINTS = ["#f97316", "#8b5cf6", "#06b6d4", "#ec4899"];
+  function mockSite() {
+    const get = (key) => getModuleSetting(SHADCN_ID, key);
+    const options = readPaletteOptions(get);
+    const theme = resolveTheme(options);
+    const site = el("div", { className: "kdl-ap-site" });
+    applyTokens(site, paletteTokens(options));
+    site.dataset.width = String(get("width"));
+    site.dataset.sidebar = String(get("sidebar"));
+    site.dataset.hlabels = String(get("headerLabels"));
+    site.dataset.halign = String(get("headerAlign"));
+    site.style.setProperty("--kdl-ap-thumb", THUMBS$1[String(get("thumb"))] ?? "1 / 1");
+    const size = Math.max(GRID_MIN, Math.min(GRID_MAX, Number(getModuleSetting("gridSize", "size")) || 180));
+    const cols = Math.max(2, Math.min(6, Math.round(720 / size)));
+    site.style.setProperty("--kdl-ap-cols", String(cols));
+    if (hasBackdrop(options)) {
+      const layer = el("div", { className: "kdl-ap-site__backdrop" });
+      applyTokens(layer, { "--kdl-t-bg": theme.bg, "--kdl-t-text": theme.text, "--kdl-t-accent": resolveAccent(theme, options) ?? theme.text });
+      const layers2 = backdropLayers({ kind: options.backdrop, image: options.backdropImage, dim: options.backdropDim }, "kdl");
+      if (layers2) layer.style.background = layers2;
+      site.append(layer);
+    }
+    const item2 = (active2 = false) => el("div", { className: "kdl-ap-side__item", dataset: active2 ? { active: "" } : {} }, [el("i"), el("b")]);
+    const link = (icon2, label2) => el("span", { className: "kdl-ap-head__link" }, [kitIcon(icon2), el("span", { textContent: label2 })]);
+    const cardEl = (i2) => {
+      const thumb2 = el("div", { className: "kdl-ap-card__thumb" });
+      thumb2.style.background = `linear-gradient(135deg, color-mix(in srgb, ${THUMB_TINTS[i2 % 4]} 45%, var(--kdl-card)), color-mix(in srgb, var(--kdl-primary) 25%, var(--kdl-card)))`;
+      return el("div", { className: "kdl-ap-card" }, [thumb2, el("div", { className: "kdl-ap-card__meta" }, [el("b"), el("i")])]);
     };
-    const labelled = (control, horizontal = false, group2 = false) => field({ label: tx(`mod.${mod.id}.setting.${def.key}`, def.label), description: def.hint ? tx(`mod.${mod.id}.setting.${def.key}.hint`, def.hint) : void 0, control, orientation: horizontal ? "horizontal" : "vertical", group: group2 });
-    if (def.editor) {
-      const editor = def.editor({ id, value, save: save2 });
-      return { node: labelled(editor.control, false, true), sync: (v) => editor.sync(v) };
-    }
-    switch (def.type) {
-      case "boolean": {
-        const control = switchControl({ id, checked: Boolean(value), onChange: save2 });
-        return { node: labelled(control, true), sync: (v) => setSwitch(control, Boolean(v)) };
-      }
-      case "number": {
-        const { min, max } = def;
-        if (min !== void 0 && max !== void 0 && max > min && max - min <= MAX_SLIDER_STEPS) {
-          const control2 = slider({ id, min, max, value: Number(value), showValue: true, onInput: save2 });
-          return { node: labelled(control2), sync: (v) => setSliderValue(control2, Number(v)) };
-        }
-        const control = input({
-          id,
-          type: "number",
-          min,
-          max,
-          value: String(value),
-          onChange: (raw) => {
-            save2(Number(raw));
-            control.value = String(getModuleSetting(mod.id, def.key));
-          }
-        });
-        return { node: labelled(control), sync: (v) => control.value = String(v) };
-      }
-      case "select": {
-        const options2 = (def.options ?? []).map((o) => ({ value: o.value, label: tx(`mod.${mod.id}.setting.${def.key}.option.${o.value}`, o.label) }));
-        const control = select({ id, options: options2, value: String(value), onChange: save2 });
-        return { node: labelled(control), sync: (v) => control.value = String(v) };
-      }
-      case "textarea": {
-        const control = textarea({ id, value: String(value), rows: 4, onInput: save2 });
-        return { node: labelled(control), sync: (v) => control.value = String(v) };
-      }
-      default: {
-        const control = input({ id, value: String(value), onInput: save2 });
-        return { node: labelled(control), sync: (v) => control.value = String(v) };
+    site.append(
+      el("div", { className: "kdl-ap-side" }, [el("div", { className: "kdl-ap-side__logo" }), item2(), item2(true), item2(), item2(), item2()]),
+      el("div", { className: "kdl-ap-main" }, [
+        el("div", { className: "kdl-ap-head" }, [
+          el("div", { className: "kdl-ap-head__links" }, [link("search", t("settings.appearance.mock.search")), link("image", t("settings.appearance.mock.posts")), link("info", t("settings.appearance.mock.about"))])
+        ]),
+        el("div", { className: "kdl-ap-body" }, [
+          el("div", { className: "kdl-ap-panel" }, [
+            button({ label: t("settings.appearance.mock.download"), icon: "download", size: "sm" }),
+            button({ label: t("settings.appearance.mock.files"), variant: "outline", size: "sm" }),
+            badge({ text: "Patreon", variant: "secondary" }),
+            el("span", { className: "kdl-ap-link", textContent: t("settings.appearance.mock.link") })
+          ]),
+          el("div", { className: "kdl-ap-cards" }, Array.from({ length: cols * 2 }, (_, i2) => cardEl(i2)))
+        ])
+      ])
+    );
+    return site;
+  }
+  function refreshSamples(root2) {
+    var _a, _b;
+    for (const [key, values] of Object.entries(LIVE_SAMPLES)) {
+      const def = SHADCN_SETTINGS.find((d) => d.key === key);
+      for (const value of values) {
+        const option = (_a = def == null ? void 0 : def.options) == null ? void 0 : _a.find((o) => o.value === value);
+        const sample = root2.querySelector(`[data-setting="${SHADCN_ID}.${key}"] .kdl-ui-tile[data-value="${value}"] .kdl-ui-tile__sample`);
+        const fresh = (_b = option == null ? void 0 : option.preview) == null ? void 0 : _b.call(option);
+        if (sample && fresh) sample.replaceChildren(fresh);
       }
     }
   }
-  function pageBadges(mod) {
-    const pages = mod.pages === "any" ? [t("settings.modules.page.any")] : mod.pages.map((page) => {
-      var _a;
-      return ((_a = PAGE_LABELS[page]) == null ? void 0 : _a.call(PAGE_LABELS)) ?? page;
-    });
-    return el("div", { className: "kdl-settings__module-badges" }, [
-      ...pages.map((text2) => badge({ text: text2, variant: "outline" })),
-      ...(mod.sites ?? []).map((site) => badge({ text: site, variant: "secondary" })),
-      mod.locked ? badge({ text: t("settings.modules.alwaysOn"), variant: "secondary", icon: "lock" }) : null
-    ]);
-  }
-  function moduleCard(mod, extra, scope = "") {
-    const toggle2 = switchControl({
-      id: settingId(mod, "enabled", scope),
-      ariaLabel: t("settings.modules.enable", { name: modName(mod) }),
-      checked: isModuleEnabled(mod.id),
-      disabled: !!mod.locked,
+  function render$3(container2) {
+    addKitStyles("kdl-appearance", styles$8);
+    const mod = getModule(SHADCN_ID);
+    const root2 = el("div", { className: "kdl-ap" });
+    const skin = syncedSwitch({
+      id: "kdl-redesign-toggle",
+      label: t("settings.interface.redesign"),
+      description: t("settings.appearance.skinDescription"),
+      checked: isModuleEnabled(SHADCN_ID),
       onChange: (checked) => {
-        setModuleEnabled(mod.id, checked);
+        setModuleEnabled(SHADCN_ID, checked);
         notifySaved();
       }
-    });
-    const notice = el("p", { className: "kdl-settings__module-notice" }, [kitIcon("info"), el("span")]);
-    const controls = (mod.settings ?? []).map((def) => ({ def, ...settingControl(mod, def, scope) }));
-    const body2 = el("div", { className: "kdl-settings__group kdl-settings__module-settings" }, controls.map((c) => c.node));
-    if (extra) extra.render(body2);
-    const node2 = section$1(modName(mod), [pageBadges(mod), notice, body2.childElementCount ? body2 : null], {
-      description: modDescription(mod) ?? (extra == null ? void 0 : extra.description)
-    });
-    node2.classList.add("kdl-settings__module");
-    node2.dataset.module = mod.id;
-    node2.dataset.search = [mod.id, mod.name, modName(mod), mod.description, modDescription(mod), mod.group, mod.group && modGroup(mod.group), extra == null ? void 0 : extra.title, extra && tx(`settings.tab.${extra.id}`, extra.title)].filter(Boolean).join(" ").toLowerCase();
-    toggle2.classList.add("kdl-settings__module-toggle");
-    node2.querySelector(".kdl-settings__section-head").append(toggle2);
-    const syncState = () => {
-      const missing = missingRequirements(mod);
-      const enabled2 = isModuleEnabled(mod.id);
-      if (isSwitchOn(toggle2) !== enabled2) setSwitch(toggle2, enabled2);
-      toggle2.disabled = !!mod.locked || missing.length > 0 && !enabled2;
-      notice.hidden = !missing.length;
-      notice.querySelector("span").textContent = missing.length ? t(enabled2 ? "settings.modules.needsInactive" : "settings.modules.needs", { names: missing.join(", ") }) : "";
-      node2.dataset.state = enabled2 && !missing.length ? "on" : "off";
-    };
-    syncState();
-    whileConnected(node2, (event) => {
-      if (event.type === "enabled" || event.type === "disabled") syncState();
-      if (event.type !== "setting" || event.id !== mod.id) return;
-      const control = controls.find((c) => c.def.key === event.key);
-      if (!control) return;
-      const active2 = control.node.getRootNode().activeElement;
-      const editing = control.node.contains(active2) && control.def.type !== "boolean" && control.def.type !== "select";
-      if (!editing) control.sync(event.value);
-    });
-    return node2;
-  }
-  function renderTopicModules(container2, topic) {
-    const modules2 = getModules().filter((mod) => !mod.hidden && moduleTopic(mod) === topic);
-    if (!modules2.length) return;
-    const extras2 = new Map(getSettingsSections("modules").filter((s) => getModule(s.id)).map((s) => [s.id, s]));
-    const list = el("div", { className: "kdl-settings__module-group" }, modules2.map((mod) => moduleCard(mod, extras2.get(mod.id), topic)));
-    const details = el("details", { className: "kdl-settings__related-modules" }, [
-      el("summary", { textContent: t("settings.modules.related") }),
-      list
-    ]);
-    container2.append(details);
-  }
-  function groupBlock(title, cards2) {
-    return el("section", { className: "kdl-settings__module-group", dataset: { group: title } }, [
-      el("h3", { className: "kdl-settings__module-group-title", textContent: modGroup(title) }),
-      ...cards2
-    ]);
-  }
-  function renderModules(container2) {
-    const modules2 = getModules().filter((mod) => !mod.hidden);
-    const sections2 = getSettingsSections("modules");
-    const byModule = new Map(sections2.filter((s) => getModule(s.id)).map((s) => [s.id, s]));
-    const loose = sections2.filter((s) => !getModule(s.id));
-    const groups = /* @__PURE__ */ new Map();
-    modules2.forEach((mod) => {
-      const group2 = mod.group || "Other";
-      if (!groups.has(group2)) groups.set(group2, []);
-      groups.get(group2).push(moduleCard(mod, byModule.get(mod.id)));
-    });
-    const looseCards = loose.map((s) => {
-      const node2 = section$1(tx(`settings.tab.${s.id}`, s.title), [], { icon: s.icon, description: s.description });
-      node2.dataset.section = s.id;
-      node2.dataset.search = [s.id, s.title, tx(`settings.tab.${s.id}`, s.title), s.description].filter(Boolean).join(" ").toLowerCase();
-      s.render(node2.querySelector(".kdl-ui-card__content"));
-      return node2;
-    });
-    const blocks = [...groups].map(([title, cards2]) => groupBlock(title, cards2));
-    if (looseCards.length) blocks.push(groupBlock(t("settings.modules.moreSettings"), looseCards));
-    if (!blocks.length) {
-      container2.append(emptyState({ icon: "package", title: t("settings.modules.none") }));
-      return;
-    }
-    const empty = emptyState({ icon: "search", title: t("settings.modules.noMatch") });
-    empty.hidden = true;
-    const search2 = input({
-      id: "kdl-modules-search",
-      type: "search",
-      placeholder: t("settings.modules.searchPlaceholder"),
-      ariaLabel: t("settings.modules.search"),
-      onInput: (raw) => {
-        const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
-        let shown2 = 0;
-        blocks.forEach((block2) => {
-          let visible2 = 0;
-          block2.querySelectorAll(":scope > [data-search]").forEach((card2) => {
-            const match = terms.every((t2) => card2.dataset.search.includes(t2));
-            card2.hidden = !match;
-            if (match) visible2++;
-          });
-          block2.hidden = !visible2;
-          shown2 += visible2;
-        });
-        empty.hidden = shown2 > 0;
+    }, SHADCN_ID);
+    const preview2 = previewSlot({ caption: t("settings.appearance.preview"), render: () => mockSite() });
+    preview2.element.classList.add("kdl-ap__preview");
+    root2.append(section$1(t("settings.appearance.skin"), [skin], { icon: "sparkles" }), preview2.element);
+    if (mod) {
+      for (const group2 of GROUPS) {
+        const defs = (mod.settings ?? []).filter((d) => d.appearance === group2.id);
+        if (!defs.length) continue;
+        const rows = moduleSettingRows(mod, defs, "appearance");
+        if (group2.id === "layout") rows.push(gridSizeField());
+        const card2 = section$1(group2.title(), rows, { icon: group2.icon });
+        card2.dataset.appearance = group2.id;
+        root2.append(card2);
       }
-    });
-    container2.append(
-      el("div", { className: "kdl-settings__module-search" }, [kitIcon("search"), search2]),
-      ...blocks,
-      empty
+    }
+    root2.append(
+      section$1(t("settings.appearance.own"), [
+        el("p", { className: "kdl-settings__note", textContent: t("settings.appearance.ownDescription") }),
+        el("div", { className: "kdl-settings__row" }, [
+          button({ label: t("settings.appearance.openThemes"), icon: "paintbrush", variant: "outline", size: "sm", onClick: () => void openSettings("themes") })
+        ])
+      ], { icon: "paintbrush" })
     );
+    container2.append(root2);
+    whileConnected(root2, (event) => {
+      if (event.type !== "setting") return;
+      if (event.id === "gridSize") {
+        preview2.refresh();
+        return;
+      }
+      if (event.id !== SHADCN_ID) return;
+      preview2.refresh();
+      refreshSamples(root2);
+    });
   }
   registerSettingsSection({
-    id: "modules",
-    title: "Modules",
-    icon: "package",
-    order: 100,
-    render(container2) {
-      renderModules(container2);
-      whileConnected(container2, (event) => {
-        if (event.type !== "registered") return;
-        container2.replaceChildren();
-        renderModules(container2);
-      });
-    }
+    id: "appearance",
+    title: "Appearance",
+    icon: "palette",
+    order: 45,
+    render: render$3
   });
   let handle = null;
   let search$1 = null;
@@ -21598,7 +22717,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     if (handle == null ? void 0 : handle.isOpen()) return;
     ensureSettingsStyles();
     const tabsNode = buildTabs();
-    const options2 = {
+    const options = {
       title: t("settings.dialog.title"),
       description: t("settings.dialog.description"),
       size: "lg",
@@ -21613,12 +22732,12 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
         document.removeEventListener("keydown", onKeyDown);
       }
     };
-    handle = dialog(options2);
+    handle = dialog(options);
     handle.element.id = "kdl-settings-modal";
     search$1 = createSettingsSearch({ dialog: handle.element, body: handle.body, renderAll: renderAllPanels, secret: secretSetting });
     (_a = handle.element.querySelector(".kdl-ui-dialog__header")) == null ? void 0 : _a.append(search$1.field);
     search$1.attach(tabsNode);
-    options2.initialFocus = tabsNode.querySelector('.kdl-ui-tabs__trigger[aria-selected="true"]');
+    options.initialFocus = tabsNode.querySelector('.kdl-ui-tabs__trigger[aria-selected="true"]');
     document.addEventListener("keydown", onKeyDown);
     handle.open();
   }
@@ -21679,16 +22798,16 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       var _a2;
       return (_a2 = document.getElementById(id)) == null ? void 0 : _a2.remove();
     });
-    const sidebar = document.querySelector(".global-sidebar");
-    if (sidebar) {
-      sidebar.querySelectorAll(`#${HEADER_ID}, .global-sidebar-entry.account #${SIDEBAR_ID}`).forEach((n) => n.remove());
-      let group2 = sidebar.querySelector(".kdl-settings-sidebar-entry");
+    const sidebar2 = document.querySelector(".global-sidebar");
+    if (sidebar2) {
+      sidebar2.querySelectorAll(`#${HEADER_ID}, .global-sidebar-entry.account #${SIDEBAR_ID}`).forEach((n) => n.remove());
+      let group2 = sidebar2.querySelector(".kdl-settings-sidebar-entry");
       if (!group2) {
         group2 = document.createElement("div");
         group2.className = "global-sidebar-entry kdl-settings-sidebar-entry";
-        const stuckBottom = sidebar.querySelector(".global-sidebar-entry.stuck-bottom");
+        const stuckBottom = sidebar2.querySelector(".global-sidebar-entry.stuck-bottom");
         if (stuckBottom) stuckBottom.before(group2);
-        else sidebar.appendChild(group2);
+        else sidebar2.appendChild(group2);
       }
       (_a = group2.querySelector(".global-sidebar-entry-item.header")) == null ? void 0 : _a.remove();
       const existing = document.getElementById(SIDEBAR_ID);
@@ -21794,18 +22913,18 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     mount: ensureGlobalUi,
     update: ensureGlobalUi
   };
-  function getJson(path, timeout = 3e4, options2 = {}) {
-    return apiGet(getApiUrl(path), { timeout, ...options2 });
+  function getJson(path, timeout = 3e4, options = {}) {
+    return apiGet(getApiUrl(path), { timeout, ...options });
   }
   const isRows = (data, row2) => Array.isArray(data) && data.every((value) => !!value && typeof value === "object" && row2(value));
   const validAnnouncements = (data) => isRows(data, (row2) => typeof row2.content === "string");
   const validTags = (data) => isRows(data, (row2) => typeof row2.tag === "string" && row2.tag.length > 0);
   const validLinks = (data) => isRows(data, (row2) => typeof row2.service === "string" && row2.service.length > 0 && (typeof row2.id === "string" || typeof row2.id === "number") && String(row2.id).length > 0);
   const validProfile = (data) => !!data && typeof data === "object" && !Array.isArray(data);
-  async function fetchPostDataFromAPI(service2, userID, postID, options2 = {}) {
+  async function fetchPostDataFromAPI(service2, userID, postID, options = {}) {
     const path = `/api/v1/${service2}/user/${userID}/post/${postID}`;
     debugLog("[API]", "fetch-post");
-    return getJson(path, 3e4, { allowStale: options2.allowStale });
+    return getJson(path, 3e4, { allowStale: options.allowStale });
   }
   function fetchProfile(service2, userID) {
     return getJson(`/api/v1/${service2}/user/${userID}/profile`, 15e3, { validate: validProfile });
@@ -22055,15 +23174,15 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       return null;
     }
   }
-  async function collectFilesForPost(postDetails, options2 = {}) {
+  async function collectFilesForPost(postDetails, options = {}) {
     var _a;
     await getSettings();
     const files = [];
     let isApiSuccess = false;
     let rawApiData = null;
     const isPostPage = window.location.pathname.includes("/post/");
-    const templateToUse = options2.template && options2.template.trim() || state$1.settings.fileNameTemplate && state$1.settings.fileNameTemplate.trim() || "{post_date}_{author_name}_{post_title}_{post_id}/{file_index}_{file_name}";
-    const mediaCounter = options2.mediaCounter || { value: 0 };
+    const templateToUse = options.template && options.template.trim() || state$1.settings.fileNameTemplate && state$1.settings.fileNameTemplate.trim() || "{post_date}_{author_name}_{post_title}_{post_id}/{file_index}_{file_name}";
+    const mediaCounter = options.mediaCounter || { value: 0 };
     if (state$1.settings.enableAPIFetch && postDetails.service !== "unknown" && postDetails.userID !== "unknown" && postDetails.postID !== "unknown") {
       try {
         const windowPost = getWindowPageData(postDetails.postID);
@@ -22085,7 +23204,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
         debugLog("[download]", "metadata-dom-fallback");
       }
     }
-    if (options2.noFiles) {
+    if (options.noFiles) {
       return { files: [], postDate: postDetails.postDate || "UnknownDate" };
     }
     if (isApiSuccess && postDetails.rawApiData) {
@@ -22118,7 +23237,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
           file_name: sanitizeFilename(baseName2) + (fileExt ? "." + fileExt : ""),
           original_file_name: sanitizeFilename(fileObj.name),
           file_ext: fileExt,
-          bulk_post_index: options2.bulk_post_index ? String(options2.bulk_post_index).padStart(3, "0") : ""
+          bulk_post_index: options.bulk_post_index ? String(options.bulk_post_index).padStart(3, "0") : ""
         };
         const finalPath = generateFilePath(templateToUse, pathData, postDetails);
         const isMedia = isMediaFile(fileObj.name);
@@ -22317,14 +23436,14 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     }
     appState.isQueueProcessing = false;
   }
-  const styles$8 = css$1({
+  const styles$7 = css$1({
     ".kdl-direct-download-list": { display: "flex", flexDirection: "column", gap: "8px", maxHeight: "calc(55 * var(--kdl-vh, 1vh))" },
     ".kdl-direct-download-link.kdl-ui-btn": { width: "100%", height: "auto", minHeight: "44px", justifyContent: "flex-start", whiteSpace: "normal", overflowWrap: "anywhere", textAlign: "left" }
   });
   function showDirectDownloadFallback(files) {
     const valid2 = files.filter((file) => isPawchiveFile(file.url));
     if (!valid2.length) return;
-    addKitStyles("kdl-direct-download-styles", styles$8);
+    addKitStyles("kdl-direct-download-styles", styles$7);
     const links = valid2.map(({ url, fileName: fileName2 }) => button({
       href: url,
       target: "_blank",
@@ -24128,7 +25247,7 @@ Error: ${reason}`);
     update: () => userPageModule.init(),
     unmount: () => userPageModule.cleanup()
   };
-  const MODULE_ID$2 = "gridSize";
+  const MODULE_ID$1 = "gridSize";
   const MIN = 120;
   const MAX = 400;
   const DEFAULT = 180;
@@ -24166,12 +25285,12 @@ Error: ${reason}`);
     [getSlider(), getNumberInput()].forEach((input2) => {
       if (!input2 || input2.dataset.kuiListener) return;
       input2.dataset.kuiListener = "true";
-      input2.value = String(getModuleSetting(MODULE_ID$2, "size"));
-      input2.addEventListener("input", () => setModuleSetting(MODULE_ID$2, "size", clamp$1(input2.value)));
+      input2.value = String(getModuleSetting(MODULE_ID$1, "size"));
+      input2.addEventListener("input", () => setModuleSetting(MODULE_ID$1, "size", clamp$1(input2.value)));
     });
   }
   const gridSizeModule = {
-    id: MODULE_ID$2,
+    id: MODULE_ID$1,
     name: "Card grid size",
     description: "Sets the width of post cards in lists.",
     group: "Lists",
@@ -24883,174 +26002,6 @@ ${theme.script}`, cleanups: [] };
   .kdl-tp-figure__caption { display: none; }
 }
 `;
-  const BASES = {
-    zinc: { label: "Zinc (shadcn default)", background: "#09090b", surface: "#18181b", secondary: "#27272a", border: "#27272a", foreground: "#fafafa", muted: "#a1a1aa" },
-    black: { label: "Black (OLED)", background: "#000000", surface: "#0c0c0d", secondary: "#1c1c1e", border: "#222225", foreground: "#fafafa", muted: "#a1a1aa" },
-    neutral: { label: "Neutral grey", background: "#0a0a0a", surface: "#171717", secondary: "#262626", border: "#262626", foreground: "#fafafa", muted: "#a3a3a3" },
-    slate: { label: "Slate", background: "#020617", surface: "#0f172a", secondary: "#1e293b", border: "#1e293b", foreground: "#f8fafc", muted: "#94a3b8" },
-    stone: { label: "Stone", background: "#0c0a09", surface: "#1c1917", secondary: "#292524", border: "#292524", foreground: "#fafaf9", muted: "#a8a29e" },
-    dim: { label: "Dim (soft)", background: "#1c1c22", surface: "#25252c", secondary: "#31313a", border: "#36363f", foreground: "#f4f4f5", muted: "#a1a1aa" }
-  };
-  const ACCENTS = {
-    zinc: { label: "Zinc (monochrome)", primary: "", onPrimary: "" },
-    blue: { label: "Blue", primary: "#3b82f6", onPrimary: "#f8fafc" },
-    violet: { label: "Violet", primary: "#8b5cf6", onPrimary: "#f9fafb" },
-    rose: { label: "Rose", primary: "#f43f5e", onPrimary: "#fff1f2" },
-    orange: { label: "Orange", primary: "#f97316", onPrimary: "#fafaf9" },
-    green: { label: "Green", primary: "#22c55e", onPrimary: "#052e16" },
-    amber: { label: "Amber", primary: "#f59e0b", onPrimary: "#1c1917" },
-    custom: { label: "Custom (hex below)", primary: "", onPrimary: "" }
-  };
-  const SURFACES = {
-    flat: { label: "Flat (borders only)", card: 0, panels: false },
-    subtle: { label: "Subtle", card: 55, panels: true },
-    strong: { label: "Strong", card: 100, panels: true }
-  };
-  const HEX$1 = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-  function isHexColour(value) {
-    return HEX$1.test(value.trim());
-  }
-  function readableOn(hex) {
-    let h = hex.slice(1);
-    if (h.length === 3) h = [...h].map((c) => c + c).join("");
-    const [r, g, b] = [0, 2, 4].map((i2) => {
-      const c = parseInt(h.slice(i2, i2 + 2), 16) / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "#09090b" : "#fafafa";
-  }
-  const mix = (a, b, aShare) => aShare >= 100 ? a : aShare <= 0 ? b : `color-mix(in srgb, ${a} ${aShare}%, ${b})`;
-  function paletteTokens(options2) {
-    const base = BASES[options2.base] || BASES.zinc;
-    const surface = SURFACES[options2.surfaces] || SURFACES.subtle;
-    let accent = ACCENTS[options2.accent] || ACCENTS.zinc;
-    if (options2.accent === "custom") {
-      const hex = options2.accentCustom.trim();
-      accent = isHexColour(hex) ? { label: "Custom", primary: hex, onPrimary: readableOn(hex) } : ACCENTS.zinc;
-    }
-    const coloured = Boolean(accent.primary);
-    const primary = accent.primary || base.foreground;
-    const onPrimary = accent.onPrimary || base.surface;
-    const card2 = mix(base.surface, base.background, surface.card);
-    const border = surface.card >= 100 ? mix(base.foreground, base.border, 7) : base.border;
-    const tokens = {
-      ...kitDarkTokens(),
-      "--kdl-background": base.background,
-      "--kdl-foreground": base.foreground,
-      "--kdl-card": card2,
-      "--kdl-card-foreground": base.foreground,
-      "--kdl-popover": card2,
-      "--kdl-popover-foreground": base.foreground,
-      "--kdl-primary": primary,
-      "--kdl-primary-foreground": onPrimary,
-      "--kdl-secondary": base.secondary,
-      "--kdl-secondary-foreground": base.foreground,
-      "--kdl-muted": base.secondary,
-      "--kdl-muted-foreground": base.muted,
-      // Hover surfaces pick up a hint of a coloured accent
-      "--kdl-accent": coloured ? mix(primary, base.secondary, 14) : base.secondary,
-      "--kdl-accent-foreground": base.foreground,
-      "--kdl-border": border,
-      "--kdl-input": border,
-      "--kdl-ring": coloured ? primary : mix(base.muted, base.foreground, 60),
-      // Links inside text: the accent, or a soft blue on the grey accents (white links read as plain text)
-      "--kdl-link": coloured ? mix(primary, base.foreground, 75) : "#7cb4ff",
-      ...kitIconTokens(onPrimary, base.muted),
-      "--kdl-sidebar": surface.panels ? card2 : mix(base.secondary, base.background, 30),
-      "--kdl-panel-bg": surface.panels ? card2 : "transparent",
-      "--kdl-panel-border": surface.panels ? border : "transparent",
-      "--kdl-panel-pad": surface.panels ? "16px" : "0px"
-    };
-    delete tokens.colorScheme;
-    return tokens;
-  }
-  const LIGHT = ':where(:not([data-theme="light"], .kdl-theme-light))';
-  function paletteCss(options2, scope) {
-    const tokens = paletteTokens(options2);
-    const driver = /* @__PURE__ */ new Map();
-    THEME_VARS.forEach((def) => def.kit.forEach((token) => token !== def.name && driver.set(token, def.name)));
-    const entries2 = Object.entries(tokens);
-    const site = entries2.map(([name, value]) => `${name}: ${driver.has(name) ? `var(${driver.get(name)}, ${value})` : value};`);
-    const kit = entries2.filter(([name]) => !name.startsWith("--kdl-panel") && name !== "--kdl-sidebar").map(([name, value]) => `${name}: ${value};`);
-    return [
-      `${scope} {
-  ${site.join("\n  ")}
-}`,
-      `${scope} .kdl-scope${LIGHT}, ${scope} .kdl-tokens${LIGHT}, ${scope} #kdl-root${LIGHT} {
-  ${kit.join("\n  ")}
-}`
-    ].join("\n");
-  }
-  const options = (record) => Object.entries(record).map(([value, { label: label2 }]) => ({ value, label: label2 }));
-  const ACCENT_OPTIONS = options(ACCENTS);
-  const BASE_OPTIONS = options(BASES);
-  const SURFACE_OPTIONS = options(SURFACES);
-  const MODULE_ID$1 = "ui.shadcn";
-  const styles$7 = css$1({
-    ".kdl-swatches": { display: "flex", flexDirection: "column", gap: "8px" },
-    ".kdl-swatches__row": { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" },
-    ".kdl-swatches__label": { fontSize: "12px", color: "var(--kdl-muted-foreground)", minWidth: "72px" },
-    ".kdl-swatch": {
-      width: "24px",
-      height: "24px",
-      padding: "0",
-      borderRadius: "9999px",
-      border: "1px solid var(--kdl-border)",
-      cursor: "pointer",
-      boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.25)"
-    },
-    '.kdl-swatch[aria-pressed="true"]': { outline: "2px solid var(--kdl-ring)", outlineOffset: "2px" },
-    ".kdl-swatch:focus-visible": { outline: "2px solid var(--kdl-ring)", outlineOffset: "2px" }
-  });
-  function swatchColour(kind, key) {
-    if (kind === "base") {
-      const b = BASES[key];
-      return `linear-gradient(135deg, ${b.background} 50%, ${b.surface} 50%)`;
-    }
-    if (key === "custom") {
-      const hex = String(getModuleSetting(MODULE_ID$1, "accentCustom") || "");
-      return isHexColour(hex) ? hex : "conic-gradient(#f43f5e, #f59e0b, #22c55e, #3b82f6, #8b5cf6, #f43f5e)";
-    }
-    return ACCENTS[key].primary || "linear-gradient(135deg, #fafafa 50%, #27272a 50%)";
-  }
-  function row$1(kind, label2, keys, labels) {
-    const buttons = keys.map((key) => {
-      const name = tx(`mod.${MODULE_ID$1}.setting.${kind}.option.${key}`, labels[key].label);
-      const btn = el("button", { type: "button", className: "kdl-swatch", title: name, dataset: { key } });
-      btn.setAttribute("aria-label", `${label2}: ${name}`);
-      btn.style.background = swatchColour(kind, key);
-      btn.addEventListener("click", () => {
-        setModuleSetting(MODULE_ID$1, kind, key);
-        notifySaved();
-      });
-      return btn;
-    });
-    const node2 = el("div", { className: "kdl-swatches__row", dataset: { kind } }, [el("span", { className: "kdl-swatches__label", textContent: label2 }), ...buttons]);
-    const sync2 = () => {
-      const current2 = String(getModuleSetting(MODULE_ID$1, kind));
-      buttons.forEach((btn) => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.key === current2));
-        if (kind === "accent" && btn.dataset.key === "custom") btn.style.background = swatchColour(kind, "custom");
-      });
-    };
-    sync2();
-    whileConnected(node2, (event) => event.type === "setting" && event.id === MODULE_ID$1 && sync2());
-    return node2;
-  }
-  registerSettingsSection({
-    id: MODULE_ID$1,
-    title: "shadcn skin colours",
-    placement: "modules",
-    render(container2) {
-      addKitStyles("kdl-shadcn-swatches", styles$7);
-      container2.prepend(
-        el("div", { className: "kdl-swatches" }, [
-          row$1("accent", t("settings.swatches.accent"), Object.keys(ACCENTS), ACCENTS),
-          row$1("base", t("settings.swatches.base"), Object.keys(BASES), BASES)
-        ])
-      );
-    }
-  });
   const STYLE_ID$2 = "kdl-themes-styles";
   const PREVIEW_DEBOUNCE_MS = 400;
   const ACTION_HINTS = {
@@ -25342,7 +26293,7 @@ ${theme.script}`, cleanups: [] };
             setVar(def.name, picker.value);
           });
         }
-        return field({ label: t(def.label), description: def.name, control: el("div", { className: "kdl-themes__var" }, [picker, text2]) });
+        return row$1({ label: t(def.label), description: def.name, control: el("div", { className: "kdl-themes__var" }, [picker, text2]) });
       })
     );
   }
@@ -25473,14 +26424,14 @@ ${theme.script}`, cleanups: [] };
     ]);
     const general = section$1(t("themes.editor.title"), [
       head,
-      field({
+      row$1({
         label: t("themes.editor.name"),
         control: input({ id: "kdl-theme-name", value: draft.name, onInput: (v) => (draft.name = v, changed()) })
       }),
       preview2,
       switchRow({ label: t("themes.editor.enabled"), checked: draft.enabled, onChange: (on) => (draft.enabled = on, changed()) }),
-      field({ label: t("themes.editor.sites"), description: t("themes.editor.sites.hint"), control: checkGroup(SITE_IDS, draft.sites, (v) => (draft.sites = v, changed())) }),
-      field({ label: t("themes.editor.pages"), description: t("themes.editor.pages.hint"), control: checkGroup(PAGE_TYPES, draft.pages, (v) => (draft.pages = v, changed()), pageLabel) }),
+      row$1({ label: t("themes.editor.sites"), description: t("themes.editor.sites.hint"), control: checkGroup(SITE_IDS, draft.sites, (v) => (draft.sites = v, changed())) }),
+      row$1({ label: t("themes.editor.pages"), description: t("themes.editor.pages.hint"), control: checkGroup(PAGE_TYPES, draft.pages, (v) => (draft.pages = v, changed()), pageLabel) }),
       status2
     ], { icon: "settings" });
     const colours = section$1(t("themes.editor.vars"), [varsEditor(draft, changed)], {
@@ -28826,33 +29777,19 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     };
   }
   const centerTailCss = `.card-list__items > [${ATTR$1}] { translate: var(${VAR}, 0) 0; }`;
-  const SHADCN_ID = "ui.shadcn";
   const ATTR = "data-kdl-ui";
   const FLAG = "shadcn";
   const SCOPE = `html[${ATTR}~="${FLAG}"]`;
   const ACTIVE = "data-kdl-active";
   const PALETTE_ID = "kdl-mod-ui-shadcn-palette";
-  const PALETTE_KEYS = ["accent", "accentCustom", "base", "surfaces"];
   const WIDTHS = { normal: "1100px", wide: "1600px", full: "none" };
   const TEXT_WIDTHS = { normal: "80ch", wide: "120ch", full: "none" };
   const TEXT_VAR = "--kdl-sk-text-width";
-  const WIDTH_OPTIONS = [
-    { value: "normal", label: "Normal (1100px)" },
-    { value: "wide", label: "Wide (1600px)" },
-    { value: "full", label: "Full width" }
-  ];
   const WIDTH_VAR = "--kdl-sk-page-width";
   const THUMB_VAR = "--kdl-sk-thumb";
   const THUMBS = { square: "1 / 1", portrait: "3 / 4", tall: "2 / 3", landscape: "4 / 3", wide: "16 / 9" };
   const THUMB_H_VAR = "--kdl-sk-thumb-h";
   const THUMB_HEIGHTS = { square: "1", portrait: "1.3333", tall: "1.5", landscape: "0.75", wide: "0.5625" };
-  const THUMB_OPTIONS = [
-    { value: "square", label: "Square (1:1)" },
-    { value: "portrait", label: "Portrait (3:4)" },
-    { value: "tall", label: "Tall (2:3)" },
-    { value: "landscape", label: "Landscape (4:3)" },
-    { value: "wide", label: "Wide (16:9)" }
-  ];
   const LAYOUT_ATTRS = {
     headerPinned: "data-kdl-sk-pin",
     headerLabels: "data-kdl-sk-hlabels",
@@ -29038,16 +29975,11 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       node2 = keepInHead(document.createElement("style"));
       node2.id = PALETTE_ID;
     }
-    const options2 = {
-      accent: get("accent"),
-      accentCustom: get("accentCustom"),
-      base: get("base"),
-      surfaces: get("surfaces")
-    };
-    const key = JSON.stringify(options2);
+    const options = readPaletteOptions(get);
+    const key = JSON.stringify(options);
     if (node2.dataset.key !== key) {
       node2.dataset.key = key;
-      node2.textContent = paletteCss(options2, SCOPE);
+      node2.textContent = paletteCss(options, SCOPE);
     }
     const anchor2 = document.getElementById("kdl-mod-ui-shadcn");
     if (anchor2 && anchor2.nextElementSibling !== node2) anchor2.after(node2);
@@ -29056,42 +29988,12 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   const shadcnSiteModule = {
     id: SHADCN_ID,
     name: "shadcn site skin",
-    description: "Restyles the site itself like a shadcn/ui app: dark palette with a choice of accent and base tone, sidebar, header, inputs, buttons, pagination and tabs. The parts below can be switched off one by one. User themes still apply on top.",
+    description: "Restyles the site itself like a shadcn/ui app: a theme and accent of your choice (Appearance tab), sidebar, header, inputs, buttons, pagination and tabs. The parts below can be switched off one by one. User themes still apply on top.",
     group: "Interface",
     pages: "any",
     defaultEnabled: true,
     after: ["core"],
-    settings: [
-      { key: "accent", label: "Accent colour", type: "select", default: "zinc", options: ACCENT_OPTIONS, hint: "Primary buttons, focus rings, selection and hover tints. The settings dialog and download panels follow too." },
-      { key: "accentCustom", label: "Custom accent (hex)", type: "text", default: "#6366f1", hint: "Used when the accent is Custom, e.g. #6366f1." },
-      { key: "base", label: "Base tone", type: "select", default: "zinc", options: BASE_OPTIONS },
-      { key: "surfaces", label: "Surface contrast", type: "select", default: "subtle", options: SURFACE_OPTIONS, hint: "How far the sidebar, cards and page sections stand out from the background." },
-      { key: "width", label: "Page width", type: "select", default: "wide", options: WIDTH_OPTIONS, hint: "How wide the post page and its text get on big screens." },
-      { key: "thumb", label: "Card thumbnail shape", type: "select", default: "square", options: THUMB_OPTIONS, hint: "Aspect ratio of post card thumbnails; the image is cropped to fill it." },
-      { key: "headerPinned", label: "Pin the top bar", type: "boolean", default: true, hint: "The top bar with the menu button stays visible while you scroll." },
-      {
-        key: "headerLabels",
-        label: "Top bar links",
-        type: "select",
-        default: "auto",
-        options: [{ value: "auto", label: "Automatic" }, { value: "both", label: "Icon and text" }, { value: "icons", label: "Icons only" }, { value: "text", label: "Text only" }]
-      },
-      {
-        key: "headerAlign",
-        label: "Top bar alignment",
-        type: "select",
-        default: "left",
-        options: [{ value: "left", label: "Left" }, { value: "center", label: "Centre" }]
-      },
-      {
-        key: "sidebar",
-        label: "Sidebar on wide screens",
-        type: "select",
-        default: "push",
-        options: [{ value: "push", label: "Pushes the page aside" }, { value: "overlay", label: "Opens over the page" }],
-        hint: "Over the page: the sidebar starts closed, opens from the menu button and closes on a click outside it."
-      }
-    ],
+    settings: SHADCN_SETTINGS,
     styles: scoped(() => tokensCss() + baseCss() + formsCss() + sidebarResizeCss() + layoutCss() + sidebarOverlapCss() + sidebarSectionsCss() + centerTailCss),
     mount(ctx) {
       var _a, _b;
@@ -29874,11 +30776,11 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     card2.setAttribute(LIVE_ATTR, "");
     return card2;
   }
-  function endpoint(target2, query2, offset2, legacy = false) {
+  function endpoint(target2, query2, offset2, legacy2 = false) {
     const params = `q=${encodeURIComponent(query2)}${offset2 ? `&o=${offset2}` : ""}`;
     if (!target2.creator) return getApiUrl(`/api/v1/posts?${params}`);
     const base = `/api/v1/${encodeURIComponent(target2.creator.service)}/user/${encodeURIComponent(target2.creator.id)}`;
-    return getApiUrl(legacy ? `${base}?${params}` : `${base}/posts?${params}`);
+    return getApiUrl(legacy2 ? `${base}?${params}` : `${base}/posts?${params}`);
   }
   function parsePosts(body2) {
     if (Array.isArray(body2)) return { posts: body2, total: null };
@@ -32473,7 +33375,7 @@ ${leaving}
       button({ icon: "copy", label: t("dms.copy"), variant: "secondary", size: "sm", className: "kdl-dmv__copy" })
     ];
     const narrow = window.matchMedia("(max-width: 640px)").matches;
-    const options2 = {
+    const options = {
       title: t("dms.message"),
       footer,
       className: "kdl-dmv",
@@ -32482,7 +33384,7 @@ ${leaving}
         viewer = null;
       }
     };
-    const handle2 = ctx.settings.get("viewer") === "dialog" ? dialog({ ...options2, size: "lg" }) : sheet({ ...options2, side: narrow ? "bottom" : "right" });
+    const handle2 = ctx.settings.get("viewer") === "dialog" ? dialog({ ...options, size: "lg" }) : sheet({ ...options, side: narrow ? "bottom" : "right" });
     viewer = { handle: handle2, cards: cards2, index: Math.max(0, cards2.indexOf(card2)) };
     handle2.open();
     window.addEventListener("keydown", onKey, true);
@@ -32914,7 +33816,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     ensureKit();
     addKitStyles("kdl-tags-dl-styles", DIALOG_STYLES);
     const narrow = window.matchMedia("(max-width: 600px)").matches;
-    const options2 = {
+    const options = {
       title: t("tagsdl.title"),
       description: t("tagsdl.description"),
       className: "kdl-tgd",
@@ -32923,7 +33825,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
         current$2 = null;
       }
     };
-    const handle2 = narrow ? sheet({ ...options2, side: "bottom" }) : dialog({ ...options2, size: "lg" });
+    const handle2 = narrow ? sheet({ ...options, side: "bottom" }) : dialog({ ...options, size: "lg" });
     const run2 = { handle: handle2, cancelled: false };
     current$2 = run2;
     handle2.open();
@@ -33145,8 +34047,8 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       read() {
         const own = readStored(`mod.${id}.${key}`, "");
         if (own === "" || own == null) {
-          const legacy = readStored(legacyKey, []);
-          if (Array.isArray(legacy) && legacy.length) return legacy;
+          const legacy2 = readStored(legacyKey, []);
+          if (Array.isArray(legacy2) && legacy2.length) return legacy2;
         }
         return String(getModuleSetting(id, key) || "").split(SEPARATOR).filter(Boolean);
       },
@@ -33184,10 +34086,10 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     next.splice(index + (after ? 1 : 0), 0, source);
     return next;
   }
-  function orderOverviewSections(sections2, options2) {
-    const key = (options2 == null ? void 0 : options2.key) ?? ORDER_KEY;
-    const defaults = (options2 == null ? void 0 : options2.defaults) ?? DEFAULT_ORDER;
-    const store2 = (options2 == null ? void 0 : options2.store) ?? { read: () => readStored(key, []), write: (next) => writeStored(key, next) };
+  function orderOverviewSections(sections2, options) {
+    const key = (options == null ? void 0 : options.key) ?? ORDER_KEY;
+    const defaults = (options == null ? void 0 : options.defaults) ?? DEFAULT_ORDER;
+    const store2 = (options == null ? void 0 : options.store) ?? { read: () => readStored(key, []), write: (next) => writeStored(key, next) };
     let order;
     try {
       order = normalizeOrder(store2.read(), defaults);
@@ -33235,7 +34137,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     const syncVisibility = [];
     sections2.forEach(({ id, node: node2, title, visibility }) => {
       var _a, _b;
-      const heading = (options2 == null ? void 0 : options2.heading) ?? ".kdl-ov__head";
+      const heading = (options == null ? void 0 : options.heading) ?? ".kdl-ov__head";
       const head = typeof heading === "function" ? heading(byId.get(id)) : node2.querySelector(heading);
       if (!head) return;
       if ((_a = head.matches) == null ? void 0 : _a.call(head, ".kdl-creator-order__head")) extraHeadings.push(head);

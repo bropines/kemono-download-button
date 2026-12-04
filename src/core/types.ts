@@ -10,15 +10,30 @@ export interface PageInfo {
 export type SettingType = 'boolean' | 'number' | 'select' | 'text' | 'textarea';
 export type SettingValue = boolean | number | string;
 
+export interface SettingOption {
+  value: string;
+  label: string;
+  /** A sample of what the option does: with one on any option the choice is drawn as tiles */
+  preview?: () => Element | null;
+  /** Shown under the control while this option is chosen (convention key ...option.<value>.example) */
+  example?: string;
+}
+
 export interface SettingDef {
   key: string;
   label: string;
   type: SettingType;
   default: SettingValue;
-  options?: { value: string; label: string }[];
+  options?: SettingOption[];
   min?: number;
   max?: number;
+  /** Unit after a number ("px", "%") */
+  unit?: string;
   hint?: string;
+  /** Shown only while this holds (other settings of the module change it) */
+  visible?: (get: (key: string) => SettingValue) => boolean;
+  /** Drawn in the Appearance tab, not in the module's card */
+  appearance?: string;
   /** Replaces the default control in the settings UI; the stored value keeps its declared type */
   editor?: SettingEditor;
 }

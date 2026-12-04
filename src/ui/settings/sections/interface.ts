@@ -6,10 +6,10 @@ import { readStored, writeStored } from '../../../state/gmStorage';
 import { kuiState, setEmbedRules, setHideEmptySections, setPreloadImages } from '../../../state/kuiState';
 import type { EmbedRules } from '../../../types';
 import { el } from '../../../utils/dom';
-import { badge, button, field, input, kitIcon, select, setSliderValue, slider } from '../../kit';
-import { getModuleSetting, isModuleEnabled, setModuleEnabled, setModuleSetting } from '../../../core/registry';
+import { badge, button, input, kitIcon, select, setSliderValue, slider } from '../../kit';
+import { getModuleSetting, setModuleSetting } from '../../../core/registry';
 import { showMessage } from '../../toast';
-import { grid, notifySaved, section, settingSwitch, syncedSwitch, whileConnected } from '../controls';
+import { grid, notifySaved, section, settingSwitch, syncedSwitch, whileConnected, row } from '../controls';
 import { registerSettingsSection } from '../registry';
 import { aiPackActions } from '../transfer';
 import { embedRulesPack } from '../../../state/aiPacks';
@@ -17,10 +17,11 @@ import { t, tx } from '../../../i18n';
 import { preloadStyleControl } from '../../components/preloadStyle';
 import { openOnboarding } from '../../../modules/onboarding';
 
-const GRID_MIN = 120;
-const GRID_MAX = 400;
+export const GRID_MIN = 120;
+export const GRID_MAX = 400;
 
-function gridSizeField(): HTMLElement {
+/** The post card size slider; shown on the Appearance tab, next to the other layout settings */
+export function gridSizeField(): HTMLElement {
   const saved = Math.max(GRID_MIN, Math.min(GRID_MAX, Number(getModuleSetting<number>('gridSize', 'size')) || 180));
   const control = slider({
     id: 'gridSizeSlider',
@@ -37,7 +38,7 @@ function gridSizeField(): HTMLElement {
   whileConnected(control, (event) => {
     if (event.type === 'setting' && event.id === 'gridSize' && event.key === 'size') setSliderValue(control, Number(event.value));
   });
-  return field({ label: t('settings.interface.cardSize'), description: t('settings.interface.cardSizeDescription'), control });
+  return row({ label: t('settings.interface.cardSize'), description: t('settings.interface.cardSizeDescription'), control });
 }
 
 function embedRulesField(): HTMLElement {
@@ -95,7 +96,7 @@ function embedRulesField(): HTMLElement {
   };
   domainInput.addEventListener('keydown', (e) => e.key === 'Enter' && add());
   render();
-  return field({
+  return row({
     label: t('settings.interface.embed.label'),
     description: t('settings.interface.embed.description'),
     control: el('div', { className: 'kdl-settings__group' }, [
@@ -138,17 +139,7 @@ registerSettingsSection({
   render(container) {
     container.append(
       section(t('settings.interface.redesignSection'), [
-        syncedSwitch({
-          id: 'kdl-redesign-toggle',
-          label: t('settings.interface.redesign'),
-          description: t('settings.interface.redesignDescription'),
-          checked: isModuleEnabled('ui.shadcn'),
-          onChange: (checked) => {
-            setModuleEnabled('ui.shadcn', checked);
-            notifySaved();
-          },
-        }, 'ui.shadcn'),
-        field({ label: t('preload.title'), description: t('preload.description'), control: preloadStyleControl() }),
+        row({ label: t('preload.title'), description: t('preload.description'), control: preloadStyleControl() }),
         el('div', { className: 'kdl-settings__row' }, [
           button({ label: t('onboarding.reopen'), icon: 'info', variant: 'outline', size: 'sm', onClick: () => openOnboarding() }),
         ]),
@@ -164,7 +155,6 @@ registerSettingsSection({
             notifySaved();
           },
         }, 'creator.blockOrder', 'editMode'),
-        gridSizeField(),
         el('p', { className: 'kdl-settings__note', textContent: t('settings.interface.viewed.note') }),
         viewedPostsRow(),
       ], { icon: 'layout-grid' }),

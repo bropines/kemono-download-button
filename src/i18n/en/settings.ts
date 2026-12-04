@@ -263,7 +263,7 @@ export default {
   'settings.images.forgot': '{count, plural, one{Forgot # image translation} other{Forgot # image translations}}',
 
   // Interface
-  'settings.interface.redesignSection': 'Redesign',
+  'settings.interface.redesignSection': 'Loading and welcome',
   'settings.interface.redesign': 'New site design',
   'settings.interface.redesignDescription':
     'Restyles the site and adds similar creators, the creator overview, info badges, the creator links menu, block ordering and the import status page. Switching it off turns all of them off and brings back the site as it is.',
@@ -323,6 +323,24 @@ export default {
   'settings.modules.search': 'Search modules',
   'settings.modules.searchPlaceholder': 'Search modules…',
   'settings.modules.related': 'Related modules and their settings',
+  'settings.modules.openAppearance': 'Colours, theme and layout: Appearance tab',
+  // Appearance tab (sections/appearance.ts)
+  'settings.appearance.skin': 'Site skin',
+  'settings.appearance.skinDescription': 'Restyles the site like a shadcn/ui app in the look chosen below. Off: the site keeps its own look; the script\'s panels still follow the theme.',
+  'settings.appearance.preview': 'Preview',
+  'settings.appearance.colours': 'Theme and colours',
+  'settings.appearance.surface': 'Surfaces and corners',
+  'settings.appearance.backdrop': 'Backdrop',
+  'settings.appearance.layout': 'Layout',
+  'settings.appearance.own': 'Your own themes',
+  'settings.appearance.ownDescription': 'CSS themes and presets you write or import go on top of all this, per site and page type.',
+  'settings.appearance.openThemes': 'Open Themes',
+  'settings.appearance.mock.search': 'Search',
+  'settings.appearance.mock.posts': 'Posts',
+  'settings.appearance.mock.about': 'About',
+  'settings.appearance.mock.download': 'Download',
+  'settings.appearance.mock.files': 'Files',
+  'settings.appearance.mock.link': 'a link',
 
   // shadcn skin colour swatches (Modules tab)
   'settings.swatches.accent': 'Accent',

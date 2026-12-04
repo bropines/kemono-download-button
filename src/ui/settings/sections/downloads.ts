@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS } from '../../../config/constants';
 import { saveSetting, state } from '../../../state/store';
 import { el } from '../../../utils/dom';
-import { badge, button, field, input, kitIcon, select, setButtonLoading } from '../../kit';
+import { badge, button, input, kitIcon, select, setButtonLoading } from '../../kit';
 import { showMessage } from '../../toast';
 import {
   grid,
@@ -12,6 +12,7 @@ import {
   settingSwitch,
   settingText,
   showWhen,
+  row,
 } from '../controls';
 import { registerSettingsSection } from '../registry';
 import { aiPackActions } from '../transfer';
@@ -134,7 +135,7 @@ function templateControls(): HTMLElement[] {
   return [
     templateField,
     el('div', { className: 'kdl-settings__row' }, [reset]),
-    field({
+    row({
       label: t('settings.downloads.savedTemplates'),
       description: t('settings.downloads.savedTemplatesDescription'),
       control: el('div', { className: 'kdl-settings__group' }, [
@@ -213,7 +214,7 @@ function ignoredExtensions(): HTMLElement {
   });
   entry.addEventListener('blur', () => entry.value.trim() && add());
   render();
-  return field({
+  return row({
     label: t('settings.downloads.ignored'),
     description: t('settings.downloads.ignoredDescription'),
     control: el('div', { className: 'kdl-settings__group' }, [entry, chips]),

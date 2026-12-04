@@ -5,11 +5,11 @@ import { onRegistryChange, type RegistryEvent } from '../../core';
 import { el } from '../../utils/dom';
 import {
   card,
-  field,
   input,
   kitIcon,
   select,
   setSwitch,
+  settingRow,
   switchControl,
   toast,
   type Child,
@@ -52,6 +52,31 @@ export function section(title: string, children: Child[], options: { description
 }
 
 /** Shows or hides a group of controls. */
+export interface RowOptions {
+  label: string;
+  description?: string;
+  control: HTMLElement;
+  /** Control under the label, full width. Default: inline for switches, selects and number fields, under for the rest. */
+  stacked?: boolean;
+  /** 'horizontal' keeps the control inline (the old field() option) */
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+}
+
+const INLINE = 'select, .kdl-ui-select, [role="switch"], input[type="number"], .kdl-ui-color, .kdl-ui-tiles';
+
+/** One setting: label and hint on the left, the control on the right (or under them when it is wide). */
+export function row(options: RowOptions): HTMLDivElement {
+  const inline = options.orientation === 'horizontal' || options.control.matches(INLINE);
+  return settingRow({
+    label: options.label,
+    hint: options.description,
+    control: options.control,
+    stacked: options.stacked ?? !inline,
+    className: options.className,
+  });
+}
+
 export function showWhen(node: HTMLElement, visible: boolean): void {
   node.hidden = !visible;
 }
@@ -66,11 +91,10 @@ export interface SwitchRowOptions {
 
 /** Switch + label + description, saved by the caller. */
 export function switchRow(options: SwitchRowOptions): HTMLDivElement {
-  return field({
+  return row({
     label: options.label,
     description: options.description,
-    orientation: 'horizontal',
-    control: switchControl({ id: options.id, checked: options.checked, onChange: options.onChange }),
+    control: switchControl({ id: options.id, checked: options.checked, ariaLabel: options.label, onChange: options.onChange }),
   });
 }
 
@@ -124,7 +148,7 @@ export function settingText(
       options.onSaved?.(value);
     },
   });
-  return field({ label, description, control });
+  return row({ label, description, control });
 }
 
 /** Number input bound to a numeric setting; clamped and saved on change. */
@@ -149,7 +173,7 @@ export function settingNumber(
       notifySaved();
     },
   });
-  return field({ label, description, control });
+  return row({ label, description, control });
 }
 
 /** Select bound to a string or numeric setting. */
@@ -171,7 +195,7 @@ export function settingSelect(
       onChange?.(value);
     },
   });
-  return field({ label, description, control });
+  return row({ label, description, control });
 }
 
 /** A row of controls laid out in a responsive grid. */

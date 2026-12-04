@@ -8,9 +8,9 @@ import {
 } from '../../../i18n';
 import { getUpdateStatus, packSource, updateTranslations } from '../../../i18n/packs';
 import { el } from '../../../utils/dom';
-import { button, field, select, setButtonLoading, setSwitch } from '../../kit';
+import { button, select, setButtonLoading, setSwitch } from '../../kit';
 import { showMessage } from '../../toast';
-import { notifySaved, section, switchRow, whileConnected } from '../controls';
+import { notifySaved, section, switchRow, whileConnected, row } from '../controls';
 
 const SITE_MODULE = 'i18n.site';
 
@@ -102,7 +102,7 @@ export function languageSection(): HTMLElement {
   return section(
     t('common.lang.section'),
     [
-      field({ label: t('common.lang.label'), description: t('common.lang.description'), control: languages }),
+      row({ label: t('common.lang.label'), description: t('common.lang.description'), control: languages }),
       site,
       el('div', { className: 'kdl-settings__row' }, [status, el('span', { className: 'kdl-settings__footer-spacer' }), update]),
     ],
