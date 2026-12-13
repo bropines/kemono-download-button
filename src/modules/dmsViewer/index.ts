@@ -328,9 +328,47 @@ async function translateContainer(content: HTMLElement, btn: HTMLButtonElement, 
   }
 }
 
+const MAX_CARD_CHIPS = 4;
+
+function buildCardChips(cardLinks: CardLink[], card: HTMLElement): HTMLElement {
+  const wrap = el('div', { className: `${OURS} kdl-dm-chips kdl-scope` });
+  const visible = cardLinks.slice(0, MAX_CARD_CHIPS);
+  visible.forEach((item) => wrap.append(buildLinkChip(item)));
+  if (cardLinks.length > MAX_CARD_CHIPS) {
+    const more = el('button', {
+      type: 'button',
+      className: 'kdl-dm-btn kdl-dm-chips-more',
+      title: t('dms.showAllLinks', { count: cardLinks.length }),
+      onclick: (e: MouseEvent) => {
+        e.stopPropagation();
+        open(card);
+      },
+    }, [`+${cardLinks.length - MAX_CARD_CHIPS}`]);
+    wrap.append(more);
+  }
+  return wrap;
+}
+
+function syncCardChips(): void {
+  const showChips = ctxRef?.settings.get<boolean>('linkChips') !== false;
+  document.querySelectorAll<HTMLElement>(`${CARD}[${MARK}]`).forEach((card) => {
+    card.querySelector('.kdl-dm-chips')?.remove();
+    if (!showChips) return;
+    const content = card.querySelector<HTMLElement>('.dm-card__content');
+    const cardLinks = extractLinksFrom(content);
+    if (!cardLinks.length) return;
+    const footer = card.querySelector('.dm-card__footer');
+    const chips = buildCardChips(cardLinks, card);
+    if (footer) footer.before(chips);
+    else card.append(chips);
+  });
+}
+
 function enhance(): void {
   const cards = Array.from(document.querySelectorAll<HTMLElement>(`${CARD}:not([${MARK}])`));
   const canTranslate = state.settings.showTranslateButton && isTranslationConfigured(state.settings);
+  const showChips = ctxRef?.settings.get<boolean>('linkChips') !== false;
+  if (cards.length) ensureKit();
   cards.forEach((card) => {
     card.setAttribute(MARK, '');
     const { service, id } = creatorOf(card);
@@ -343,6 +381,11 @@ function enhance(): void {
     const actions = el('span', { className: `${OURS} kdl-dm-card-actions` });
     const cardLinks = extractLinksFrom(content);
     if (cardLinks.length > 0) {
+      if (showChips) {
+        const chips = buildCardChips(cardLinks, card);
+        if (footer !== card) footer.before(chips);
+        else card.append(chips);
+      }
       const openLabel = cardLinks.length === 1
         ? t('dms.openLink')
         : t('dms.openLinks', { count: Math.min(MAX_OPEN_LINKS, cardLinks.length) });
@@ -641,6 +684,53 @@ ${CARD}[${MARK}] .dm-card__footer {
   gap: 6px;
   margin-left: auto;
 }
+.kdl-dm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-top: 6px !important;
+  padding-bottom: 2px !important;
+}
+.kdl-dm-chips .kdl-dmv__chip {
+  height: 26px;
+  min-height: 26px;
+  max-width: 180px;
+  padding: 0 8px;
+  font-size: 12px;
+  gap: 5px;
+}
+.kdl-dm-chips .kdl-dmv__chip img, .kdl-dm-chips .kdl-dmv__chip .kui-embed-dot {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  object-fit: contain;
+}
+.kdl-dm-chips .kdl-dmv__chip .kui-embed-dot {
+  width: 7px;
+  height: 7px;
+  margin: 0 2px;
+  border-radius: 9999px;
+  background: var(--kui-brand, var(--kdl-muted-foreground));
+}
+.kdl-dm-chips .kdl-dmv__chip .kui-embed-button-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kdl-dm-chips .kdl-dmv__chip .kui-embed-password {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11px;
+}
+.kdl-dm-chips-more {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
 .kdl-dm-read, .kdl-dm-btn {
   display: inline-flex;
   align-items: center;
@@ -734,7 +824,10 @@ export const dmsViewerModule: KdlModule = {
     }
     syncLines(ctx);
     ctx.settings.onChange('preview', () => syncLines(ctx));
-    ctx.settings.onChange('linkChips', () => { if (viewer) render(); });
+    ctx.settings.onChange('linkChips', () => {
+      syncCardChips();
+      if (viewer) render();
+    });
     enhance();
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKeyOpen);

@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.19] - 2026-12-13
+
+### Added
+- DMs and announcements: extracted link chips now also appear at the bottom of each card (up to 4 chips + `+N` button), and the page links button/dialog title clarifies "All links on this page" / "Все ссылки на странице".
+
 ## [2.2.18] - 2026-12-13
 
 ### Added

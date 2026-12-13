@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 48,
+  "version": 49,
   "ui": {
     "common.close": "Закрыть",
     "common.dismiss": "Скрыть",
@@ -470,8 +470,8 @@
     "dms.position": "{index} / {total}",
     "dms.copyCardLinks": "Скопировать {count, plural, one{# ссылку} few{# ссылки} many{# ссылок} other{# ссылки}}",
     "dms.copyAllLinks": "Скопировать все ссылки ({count})",
-    "dms.showAllLinks": "Все ссылки ({count})",
-    "dms.allLinksTitle": "Ссылки ({count})",
+    "dms.showAllLinks": "Все ссылки на странице ({count})",
+    "dms.allLinksTitle": "Ссылки на странице ({count})",
     "dms.linksCopied": "{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}",
     "dms.openLink": "Открыть ссылку",
     "dms.openLinks": "Открыть {count} ссылки",
