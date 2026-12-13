@@ -248,7 +248,7 @@ export function formatAttachmentButtons(): void {
   document.querySelectorAll<HTMLElement>(".post__attachments").forEach((list) => {
     const items = list.querySelectorAll(":scope > .post__attachment");
     if (items.length <= ATTACHMENTS_COLLAPSE_LIMIT) return;
-    if (list.nextElementSibling?.classList.contains("kui-attachments-bar")) return;
+    if (list.previousElementSibling?.classList.contains("kui-attachments-bar")) return;
     list.classList.add("kui-attachments-collapsed");
 
     const bar = document.createElement("div");
@@ -274,7 +274,7 @@ export function formatAttachmentButtons(): void {
       },
     });
     bar.append(summary, toggle);
-    list.after(bar);
+    list.before(bar);
   });
 }
 

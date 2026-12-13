@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.20] - 2026-12-13
+
+### Fixed
+- Post Downloads section: matched the history search button height (36 px) to the attachment button and moved the file count / "Show all" bar above the attachment list.
+
 ## [2.2.19] - 2026-12-13
 
 ### Added

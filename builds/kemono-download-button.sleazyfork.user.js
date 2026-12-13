@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.19
+// @version      2.2.20
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -11252,7 +11252,7 @@ ${label2}`;
       alignItems: "center",
       justifyContent: "space-between",
       gap: "8px",
-      marginTop: "10px"
+      marginBottom: "10px"
     },
     ".kui-attachments-summary": {
       fontSize: "12px",
@@ -12961,7 +12961,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.19";
+    return "2.2.20";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -21401,7 +21401,7 @@ ${clockTitle}`;
       var _a;
       const items2 = list.querySelectorAll(":scope > .post__attachment");
       if (items2.length <= ATTACHMENTS_COLLAPSE_LIMIT) return;
-      if ((_a = list.nextElementSibling) == null ? void 0 : _a.classList.contains("kui-attachments-bar")) return;
+      if ((_a = list.previousElementSibling) == null ? void 0 : _a.classList.contains("kui-attachments-bar")) return;
       list.classList.add("kui-attachments-collapsed");
       const bar2 = document.createElement("div");
       bar2.className = "kui-attachments-bar kdl-scope";
@@ -21423,7 +21423,7 @@ ${clockTitle}`;
         }
       });
       bar2.append(summary, toggle2);
-      list.after(bar2);
+      list.before(bar2);
     });
   }
   function precedingLineNodes(link) {
@@ -37029,7 +37029,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
   const MARK = "data-kdl-hist";
   const STYLES$3 = `
 .${OWN$1} { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
-.post__attachment > .${OWN$1} .kdl-hist-find { flex: 0 0 auto; width: 40px; height: 40px; padding: 0; }
+.post__attachment > .${OWN$1} .kdl-hist-find { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; }
 .${OWN$1} .kdl-hist-result { color: var(--kdl-muted-foreground); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; max-width: 12rem; }
 .${OWN$1} .kdl-hist-result:empty { display: none; }
 .kui-post-section .post__attachment > .${OWN$1} { display: contents; }

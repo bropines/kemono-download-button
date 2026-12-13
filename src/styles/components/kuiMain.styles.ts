@@ -204,7 +204,7 @@ export const kuiMainStyles = css({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '8px',
-    marginTop: '10px',
+    marginBottom: '10px',
   },
   '.kui-attachments-summary': {
     fontSize: '12px',

@@ -17,7 +17,7 @@ const MARK = 'data-kdl-hist';
 
 const STYLES = `
 .${OWN} { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; min-width: 0; max-width: 100%; }
-.post__attachment > .${OWN} .kdl-hist-find { flex: 0 0 auto; width: 40px; height: 40px; padding: 0; }
+.post__attachment > .${OWN} .kdl-hist-find { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; }
 .${OWN} .kdl-hist-result { color: var(--kdl-muted-foreground); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; max-width: 12rem; }
 .${OWN} .kdl-hist-result:empty { display: none; }
 .kui-post-section .post__attachment > .${OWN} { display: contents; }
