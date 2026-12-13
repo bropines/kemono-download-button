@@ -29,7 +29,7 @@ let viewer: { handle: DialogHandle; index: number; cards: HTMLElement[] } | null
 let snapshotTimer = 0;
 let resizeObserver: ResizeObserver | null = null;
 
-interface CardLink {
+export interface CardLink {
   url: string;
   password: string | null;
 }
@@ -92,7 +92,7 @@ function avatar(service: string, id: string, className: string): HTMLElement {
   return box;
 }
 
-function linkifyCardContent(content: HTMLElement): void {
+export function linkifyCardContent(content: HTMLElement): void {
   linkifyTextNodes(content);
   content.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
     a.setAttribute('target', '_blank');
@@ -100,7 +100,7 @@ function linkifyCardContent(content: HTMLElement): void {
   });
 }
 
-function extractLinksFrom(container: HTMLElement | null): CardLink[] {
+export function extractLinksFrom(container: HTMLElement | null): CardLink[] {
   if (!container) return [];
   const seen = new Map<string, CardLink>();
   container.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
@@ -119,7 +119,7 @@ function extractLinksFrom(container: HTMLElement | null): CardLink[] {
   return Array.from(seen.values());
 }
 
-function buildLinkChip(item: CardLink): HTMLAnchorElement {
+export function buildLinkChip(item: CardLink): HTMLAnchorElement {
   const urlObj = new URL(item.url);
   const brand = getServiceBrand(urlObj.hostname);
   const chip = button({
@@ -187,7 +187,7 @@ function collectAllPageLinks(): CardLink[] {
 
 const MAX_OPEN_LINKS = 5;
 
-function openLinks(links: CardLink[]): void {
+export function openLinks(links: CardLink[]): void {
   const batch = links.slice(0, MAX_OPEN_LINKS);
   batch.forEach((item) => window.open(item.url, '_blank', 'noopener,noreferrer'));
   if (links.length > MAX_OPEN_LINKS) {
@@ -289,7 +289,7 @@ function syncToolbar(): void {
   list.before(bar);
 }
 
-async function translateContainer(content: HTMLElement, btn: HTMLButtonElement, isTextOnly = false): Promise<void> {
+export async function translateContainer(content: HTMLElement, btn: HTMLButtonElement, isTextOnly = false): Promise<void> {
   if (content.dataset.kdlDmOriginal !== undefined) {
     content.innerHTML = content.dataset.kdlDmOriginal;
     delete content.dataset.kdlDmOriginal;
@@ -447,7 +447,7 @@ function undo(): void {
   resizeObserver?.disconnect();
 }
 
-function copyText(text: string, message = t('dms.copied')): void {
+export function copyText(text: string, message = t('dms.copied')): void {
   if (typeof GM_setClipboard === 'function') GM_setClipboard(text);
   else void navigator.clipboard?.writeText(text);
   showMessage(message, 'success');

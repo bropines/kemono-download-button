@@ -36,7 +36,9 @@ const imports = {
   '../../core/registry': { getModuleSetting: () => true, isModuleEnabled: () => false },
   '../../i18n/site': { originalText: () => '' },
   '../../core/cloak': { holdCloak() {}, isCloaked: () => false },
-  '../../state/store': { getSettings: () => Promise.resolve() },
+  '../../state/store': { getSettings: () => Promise.resolve(), state: { settings: {} } },
+  '../../services/translators': { isTranslationConfigured: () => false },
+  '../dmsViewer': { buildLinkChip: () => element('a', {}), copyText() {}, extractLinksFrom: () => [], linkifyCardContent() {}, openLinks() {}, translateContainer: async () => {} },
 };
 const location = { pathname: '/fanbox/user/1', search: '' };
 const context = { exports: {}, require: id => { if (!(id in imports)) throw Error(id); return imports[id]; },

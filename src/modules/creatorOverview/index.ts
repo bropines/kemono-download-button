@@ -17,7 +17,9 @@ import { collapseToggle, COLLAPSED_ATTR, isCollapsed } from './collapse';
 import { getModuleSetting, isModuleEnabled } from '../../core/registry';
 import { holdCloak, isCloaked } from '../../core/cloak';
 import { originalText } from '../../i18n/site';
-import { getSettings } from '../../state/store';
+import { getSettings, state } from '../../state/store';
+import { isTranslationConfigured } from '../../services/translators';
+import { buildLinkChip, copyText, extractLinksFrom, linkifyCardContent, openLinks, translateContainer } from '../dmsViewer';
 
 const MODULE_ID = 'creators.overview';
 
@@ -93,13 +95,65 @@ function build(who: Who, data: Overview): HTMLElement | null {
   const base = `/${who.service}/user/${who.id}`;
   const parts: OverviewSection[] = [];
   if (data.announcement) {
+    ensureKit();
     const text = el('div', { className: `${OWN}__ann-text` }, [data.announcement.text]);
-    const card = el('div', { className: `${OWN}__ann` }, [
-      el('div', { className: `${OWN}__ann-meta` }, [kitIcon('message-square'), data.announcement.added]),
-      text,
+    linkifyCardContent(text);
+    const annLinks = extractLinksFrom(text);
+    const actions = el('span', { className: `${OWN}__ann-actions` });
+    if (annLinks.length > 0) {
+      const openLabel = annLinks.length === 1
+        ? t('dms.openLink')
+        : t('dms.openLinks', { count: Math.min(5, annLinks.length) });
+      actions.append(
+        el('button', {
+          type: 'button',
+          className: `${OWN}__ann-btn`,
+          title: openLabel,
+          ariaLabel: openLabel,
+          onclick: (e: MouseEvent) => {
+            e.stopPropagation();
+            openLinks(annLinks);
+          },
+        }, [kitIcon('external-link')]),
+        el('button', {
+          type: 'button',
+          className: `${OWN}__ann-btn`,
+          title: t('dms.copyCardLinks', { count: annLinks.length }),
+          ariaLabel: t('dms.copyCardLinks', { count: annLinks.length }),
+          onclick: (e: MouseEvent) => {
+            e.stopPropagation();
+            copyText(annLinks.map((l) => l.url).join('\n'), t('dms.linksCopied', { count: annLinks.length }));
+          },
+        }, [kitIcon('link'), el('span', {}, [String(annLinks.length)])]),
+      );
+    }
+    if (state.settings.showTranslateButton && isTranslationConfigured(state.settings)) {
+      const trBtn = el('button', {
+        type: 'button',
+        className: `${OWN}__ann-btn`,
+        title: t('kui.translate.translate'),
+        ariaLabel: t('kui.translate.translate'),
+        onclick: (e: MouseEvent) => {
+          e.stopPropagation();
+          void translateContainer(text, trBtn, true);
+        },
+      }, [kitIcon('languages')]);
+      actions.append(trBtn);
+    }
+    const chips = annLinks.length > 0
+      ? el('div', { className: `${OWN}__ann-chips` }, annLinks.slice(0, 6).map(buildLinkChip))
+      : null;
+    const meta = el('div', { className: `${OWN}__ann-meta` }, [
+      kitIcon('message-square'),
+      data.announcement.added,
+      actions.childElementCount > 0 ? actions : null,
     ]);
+    const card = el('div', { className: `${OWN}__ann` }, [meta, text, chips]);
     card.title = t('overview.expand');
-    card.addEventListener('click', () => card.toggleAttribute('data-open'));
+    card.addEventListener('click', (e) => {
+      if ((e.target as Element | null)?.closest('a, button')) return;
+      card.toggleAttribute('data-open');
+    });
     const title = t('overview.announcements', { count: data.announcement.count });
     parts.push({ id: 'announcements', title, node: section('announcements', title, `${base}/announcements`, card) });
   }
@@ -326,11 +380,33 @@ a.${OWN}__title:focus-visible { border-radius: 4px; outline: 2px solid var(--kdl
 .${OWN}__ann:hover { border-color: var(--kdl-hover-ring); }
 .${OWN}__ann-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--kdl-muted-foreground); font-size: 12px; }
 .${OWN}__ann-meta .kdl-ui-icon { width: 14px; height: 14px; }
+.${OWN}__ann-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.${OWN}__ann-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px;
+  border: 1px solid var(--kdl-border); border-radius: calc(var(--kdl-radius) - 2px);
+  background: transparent; color: var(--kdl-foreground); font: inherit; font-size: 11px; font-weight: 500; cursor: pointer;
+}
+.${OWN}__ann-btn:hover { background: var(--kdl-accent); }
+.${OWN}__ann-btn svg { width: 12px; height: 12px; }
 .${OWN}__ann-text {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
   font-size: 13px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere;
 }
+.${OWN}__ann-text a { color: var(--kdl-primary); text-decoration: underline; text-underline-offset: 2px; }
 .${OWN}__ann[data-open] .${OWN}__ann-text { display: block; }
+.${OWN}__ann-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.${OWN}__ann-chips .kdl-dmv__chip,
+.${OWN}__ann-chips .kdl-dmv__chip:visited {
+  height: 26px; min-height: 26px; max-width: 200px; padding: 0 8px;
+  color: var(--kdl-foreground, inherit) !important; font-size: 12px; gap: 5px; text-decoration: none;
+}
+.${OWN}__ann-chips .kdl-dmv__chip img, .${OWN}__ann-chips .kdl-dmv__chip .kui-embed-dot {
+  width: 13px; height: 13px; flex-shrink: 0; border-radius: 3px; object-fit: contain;
+}
+.${OWN}__ann-chips .kdl-dmv__chip .kui-embed-dot {
+  width: 7px; height: 7px; margin: 0 2px; border-radius: 9999px; background: var(--kui-brand, var(--kdl-muted-foreground));
+}
+.${OWN}__ann-chips .kdl-dmv__chip .kui-embed-button-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .${OWN}__link {
   display: flex; flex: 0 0 auto; align-items: center; gap: 8px; width: 200px; padding: 8px;
   border: 1px solid var(--kdl-border); border-radius: var(--kdl-radius); background: var(--kdl-card, transparent);

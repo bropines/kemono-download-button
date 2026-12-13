@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.22] - 2026-12-13
+
+### Added
+- Creator overview (Announcements card on the Posts tab): clickable links, extracted link chips below the text, and quick Open / Copy links / Translate buttons in the card header.
+
 ## [2.2.21] - 2026-12-13
 
 ### Fixed

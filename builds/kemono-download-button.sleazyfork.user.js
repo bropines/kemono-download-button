@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.21
+// @version      2.2.22
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -12961,7 +12961,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.21";
+    return "2.2.22";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -37700,13 +37700,62 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     const base = `/${who2.service}/user/${who2.id}`;
     const parts = [];
     if (data.announcement) {
+      ensureKit();
       const text2 = el("div", { className: `${OWN}__ann-text` }, [data.announcement.text]);
-      const card2 = el("div", { className: `${OWN}__ann` }, [
-        el("div", { className: `${OWN}__ann-meta` }, [kitIcon("message-square"), data.announcement.added]),
-        text2
+      linkifyCardContent(text2);
+      const annLinks = extractLinksFrom(text2);
+      const actions = el("span", { className: `${OWN}__ann-actions` });
+      if (annLinks.length > 0) {
+        const openLabel = annLinks.length === 1 ? t("dms.openLink") : t("dms.openLinks", { count: Math.min(5, annLinks.length) });
+        actions.append(
+          el("button", {
+            type: "button",
+            className: `${OWN}__ann-btn`,
+            title: openLabel,
+            ariaLabel: openLabel,
+            onclick: (e) => {
+              e.stopPropagation();
+              openLinks(annLinks);
+            }
+          }, [kitIcon("external-link")]),
+          el("button", {
+            type: "button",
+            className: `${OWN}__ann-btn`,
+            title: t("dms.copyCardLinks", { count: annLinks.length }),
+            ariaLabel: t("dms.copyCardLinks", { count: annLinks.length }),
+            onclick: (e) => {
+              e.stopPropagation();
+              copyText(annLinks.map((l) => l.url).join("\n"), t("dms.linksCopied", { count: annLinks.length }));
+            }
+          }, [kitIcon("link"), el("span", {}, [String(annLinks.length)])])
+        );
+      }
+      if (state$1.settings.showTranslateButton && isTranslationConfigured(state$1.settings)) {
+        const trBtn = el("button", {
+          type: "button",
+          className: `${OWN}__ann-btn`,
+          title: t("kui.translate.translate"),
+          ariaLabel: t("kui.translate.translate"),
+          onclick: (e) => {
+            e.stopPropagation();
+            void translateContainer(text2, trBtn, true);
+          }
+        }, [kitIcon("languages")]);
+        actions.append(trBtn);
+      }
+      const chips = annLinks.length > 0 ? el("div", { className: `${OWN}__ann-chips` }, annLinks.slice(0, 6).map(buildLinkChip)) : null;
+      const meta = el("div", { className: `${OWN}__ann-meta` }, [
+        kitIcon("message-square"),
+        data.announcement.added,
+        actions.childElementCount > 0 ? actions : null
       ]);
+      const card2 = el("div", { className: `${OWN}__ann` }, [meta, text2, chips]);
       card2.title = t("overview.expand");
-      card2.addEventListener("click", () => card2.toggleAttribute("data-open"));
+      card2.addEventListener("click", (e) => {
+        var _a;
+        if ((_a = e.target) == null ? void 0 : _a.closest("a, button")) return;
+        card2.toggleAttribute("data-open");
+      });
       const title = t("overview.announcements", { count: data.announcement.count });
       parts.push({ id: "announcements", title, node: section("announcements", title, `${base}/announcements`, card2) });
     }
@@ -37909,11 +37958,33 @@ a.${OWN}__title:focus-visible { border-radius: 4px; outline: 2px solid var(--kdl
 .${OWN}__ann:hover { border-color: var(--kdl-hover-ring); }
 .${OWN}__ann-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--kdl-muted-foreground); font-size: 12px; }
 .${OWN}__ann-meta .kdl-ui-icon { width: 14px; height: 14px; }
+.${OWN}__ann-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.${OWN}__ann-btn {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px;
+  border: 1px solid var(--kdl-border); border-radius: calc(var(--kdl-radius) - 2px);
+  background: transparent; color: var(--kdl-foreground); font: inherit; font-size: 11px; font-weight: 500; cursor: pointer;
+}
+.${OWN}__ann-btn:hover { background: var(--kdl-accent); }
+.${OWN}__ann-btn svg { width: 12px; height: 12px; }
 .${OWN}__ann-text {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
   font-size: 13px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere;
 }
+.${OWN}__ann-text a { color: var(--kdl-primary); text-decoration: underline; text-underline-offset: 2px; }
 .${OWN}__ann[data-open] .${OWN}__ann-text { display: block; }
+.${OWN}__ann-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.${OWN}__ann-chips .kdl-dmv__chip,
+.${OWN}__ann-chips .kdl-dmv__chip:visited {
+  height: 26px; min-height: 26px; max-width: 200px; padding: 0 8px;
+  color: var(--kdl-foreground, inherit) !important; font-size: 12px; gap: 5px; text-decoration: none;
+}
+.${OWN}__ann-chips .kdl-dmv__chip img, .${OWN}__ann-chips .kdl-dmv__chip .kui-embed-dot {
+  width: 13px; height: 13px; flex-shrink: 0; border-radius: 3px; object-fit: contain;
+}
+.${OWN}__ann-chips .kdl-dmv__chip .kui-embed-dot {
+  width: 7px; height: 7px; margin: 0 2px; border-radius: 9999px; background: var(--kui-brand, var(--kdl-muted-foreground));
+}
+.${OWN}__ann-chips .kdl-dmv__chip .kui-embed-button-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .${OWN}__link {
   display: flex; flex: 0 0 auto; align-items: center; gap: 8px; width: 200px; padding: 8px;
   border: 1px solid var(--kdl-border); border-radius: var(--kdl-radius); background: var(--kdl-card, transparent);
