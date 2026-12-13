@@ -1,6 +1,6 @@
 {
   "name": "kemono-download-button",
-  "version": "2.2.17",
+  "version": "2.2.18",
   "description": "Kemono, Coomer, and Pawchive Download Button & UI Refactor",
   "main": "src/index.ts",
   "scripts": {

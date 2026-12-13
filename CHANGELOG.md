@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.18] - 2026-12-13
+
+### Added
+- DMs and announcements: quick "Open link" / "Open links" (up to 5 at once) button on cards and batch opener ("Open 1–5 of N") in the All links dialog.
+
 ## [2.2.17] - 2026-12-13
 
 ### Added

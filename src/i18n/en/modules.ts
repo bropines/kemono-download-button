@@ -46,6 +46,10 @@ export default {
   'dms.showAllLinks': 'All links ({count})',
   'dms.allLinksTitle': 'Links ({count})',
   'dms.linksCopied': '{count, plural, one{# link copied} other{# links copied}}',
+  'dms.openLink': 'Open link',
+  'dms.openLinks': 'Open {count} links',
+  'dms.openLinksBatch': 'Open {from}–{to} of {total}',
+  'dms.openedPartial': 'Opened first {opened} of {total} links',
   // creators.xlinks
   'xlinks.pixiv': 'Pixiv',
   'xlinks.ehArtist': 'E-Hentai: {name}',

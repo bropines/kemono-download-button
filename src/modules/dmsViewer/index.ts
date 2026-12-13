@@ -185,6 +185,16 @@ function collectAllPageLinks(): CardLink[] {
   return Array.from(seen.values());
 }
 
+const MAX_OPEN_LINKS = 5;
+
+function openLinks(links: CardLink[]): void {
+  const batch = links.slice(0, MAX_OPEN_LINKS);
+  batch.forEach((item) => window.open(item.url, '_blank', 'noopener,noreferrer'));
+  if (links.length > MAX_OPEN_LINKS) {
+    showMessage(t('dms.openedPartial', { opened: batch.length, total: links.length }), 'info');
+  }
+}
+
 function openAllLinksDialog(links: CardLink[]): void {
   ensureKit();
   addKitStyles('kdl-dm-viewer-styles', VIEWER_STYLES);
@@ -196,11 +206,35 @@ function openAllLinksDialog(links: CardLink[]): void {
     ]);
     list.append(row);
   });
+  let offset = 0;
+  const openBtn = button({
+    icon: 'external-link',
+    label: links.length === 1
+      ? t('dms.openLink')
+      : t('dms.openLinksBatch', { from: 1, to: Math.min(MAX_OPEN_LINKS, links.length), total: links.length }),
+    variant: 'outline',
+    size: 'sm',
+    onClick: () => {
+      const batch = links.slice(offset, offset + MAX_OPEN_LINKS);
+      batch.forEach((item) => window.open(item.url, '_blank', 'noopener,noreferrer'));
+      offset += batch.length;
+      if (offset >= links.length) {
+        openBtn.disabled = true;
+      } else {
+        const nextTo = Math.min(offset + MAX_OPEN_LINKS, links.length);
+        openBtn.replaceChildren(
+          kitIcon('external-link'),
+          document.createTextNode(t('dms.openLinksBatch', { from: offset + 1, to: nextTo, total: links.length }))
+        );
+      }
+    },
+  });
   const dlg = dialog({
     title: t('dms.allLinksTitle', { count: links.length }),
     size: 'lg',
     className: 'kdl-dmv',
     footer: [
+      openBtn,
       button({
         icon: 'copy',
         label: t('dms.copyAllLinks', { count: links.length }),
@@ -309,6 +343,19 @@ function enhance(): void {
     const actions = el('span', { className: `${OURS} kdl-dm-card-actions` });
     const cardLinks = extractLinksFrom(content);
     if (cardLinks.length > 0) {
+      const openLabel = cardLinks.length === 1
+        ? t('dms.openLink')
+        : t('dms.openLinks', { count: Math.min(MAX_OPEN_LINKS, cardLinks.length) });
+      const openLinksBtn = el('button', {
+        type: 'button',
+        className: 'kdl-dm-btn',
+        title: openLabel,
+        ariaLabel: openLabel,
+        onclick: (e: MouseEvent) => {
+          e.stopPropagation();
+          openLinks(cardLinks);
+        },
+      }, [kitIcon('external-link')]);
       const copyLinksBtn = el('button', {
         type: 'button',
         className: 'kdl-dm-btn',
@@ -319,7 +366,7 @@ function enhance(): void {
           copyText(cardLinks.map((l) => l.url).join('\n'), t('dms.linksCopied', { count: cardLinks.length }));
         },
       }, [kitIcon('link'), el('span', {}, [String(cardLinks.length)])]);
-      actions.append(copyLinksBtn);
+      actions.append(openLinksBtn, copyLinksBtn);
     }
     if (canTranslate && content) {
       const trBtn = el('button', {

@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 47,
+  "version": 48,
   "ui": {
     "common.close": "Закрыть",
     "common.dismiss": "Скрыть",
@@ -473,6 +473,10 @@
     "dms.showAllLinks": "Все ссылки ({count})",
     "dms.allLinksTitle": "Ссылки ({count})",
     "dms.linksCopied": "{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}",
+    "dms.openLink": "Открыть ссылку",
+    "dms.openLinks": "Открыть {count} ссылки",
+    "dms.openLinksBatch": "Открыть {from}–{to} из {total}",
+    "dms.openedPartial": "Открыты первые {opened} из {total} ссылок",
     "xlinks.pixiv": "Pixiv",
     "xlinks.ehArtist": "E-Hentai: {name}",
     "xlinks.ehGroup": "Группа E-Hentai: {name}",
