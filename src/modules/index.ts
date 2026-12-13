@@ -18,6 +18,7 @@ import { smoothThumbsModule } from './smoothThumbs';
 import { pageTransitionsModule } from './pageTransitions';
 import { navPrefetchModule } from './navPrefetch';
 import { dmsViewerModule } from './dmsViewer';
+import { fancardsModule } from './fancards';
 import { hiddenCreatorsModule } from './hiddenCreators';
 import { downloadByTagsModule } from './downloadByTags';
 import { similarCreatorsModule } from './similarCreators';
@@ -55,6 +56,7 @@ export const BUILTIN_MODULES: KdlModule[] = [
   pageTransitionsModule,
   navPrefetchModule,
   dmsViewerModule,
+  fancardsModule,
   hiddenCreatorsModule,
   downloadByTagsModule,
   similarCreatorsModule,

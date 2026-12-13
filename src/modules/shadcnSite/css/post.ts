@@ -153,6 +153,17 @@ section#post-tags #show-tag-overflow-button { color: var(--kdl-muted-foreground)
 .post__content > :last-child { margin-bottom: 0; }
 .post__content { overflow-wrap: anywhere; }
 .post__attachment-link--missing { color: var(--kdl-muted-foreground); }
+.post__missing-stats {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--kdl-warning) 35%, var(--kdl-border));
+  border-left: 3px solid var(--kdl-warning);
+  border-radius: var(--kdl-radius);
+  background: color-mix(in srgb, var(--kdl-warning) 8%, var(--kdl-muted));
+  color: var(--kdl-muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .post__thumbnail img { border-radius: var(--kdl-radius); }
 .post__thumbnail figcaption { background: none; color: var(--kdl-muted-foreground); font-size: 12px; }
 .post__cta, article#poll {

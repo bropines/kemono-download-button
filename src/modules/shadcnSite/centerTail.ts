@@ -4,6 +4,8 @@
 // entrance animation, and it moves nothing else: the rest of the row is empty. Recomputed when the grid resizes
 // or its cards change (infinite scroll, hidden creators, live search).
 
+import { onBeforeReveal } from '../../core/cloak';
+
 const GRID = '#main .card-list__items';
 const ATTR = 'data-kdl-tail';
 const VAR = '--kdl-tail-shift';
@@ -28,12 +30,14 @@ function measure(list: HTMLElement): { tail: HTMLElement[]; shift: string } | nu
   const columns = style.gridTemplateColumns.split(' ').filter(Boolean).length;
   const cards = Array.from(list.children).filter((card): card is HTMLElement => card instanceof HTMLElement && card.offsetParent !== null);
   const rest = cards.length % columns;
-  if (columns < 2 || !rest || cards.length < columns) return null;
+  if (columns < 2 || !rest) return null;
   const tail = cards.slice(-rest);
   // Every card of the row must sit in the same grid row (a full-width notice would break the count)
   const top = tail[0].offsetTop;
   if (tail.some((card) => card.offsetTop !== top)) return null;
-  const step = cards[1].offsetLeft - cards[0].offsetLeft;
+  const step = cards.length >= 2 && cards[1].offsetTop === cards[0].offsetTop
+    ? cards[1].offsetLeft - cards[0].offsetLeft
+    : cards[0].offsetWidth + (parseFloat(style.columnGap) || 0);
   if (!(step > 0)) return null;
   return { tail, shift: `${Math.round((((columns - rest) * step) / 2) * 10) / 10}px` };
 }
@@ -77,12 +81,12 @@ export function syncCenterTail(): void {
   if (typeof ResizeObserver !== 'function') return;
   resize ??= new ResizeObserver((entries) => entries.forEach((entry) => schedule(entry.target as HTMLElement)));
   document.querySelectorAll<HTMLElement>(GRID).forEach((list) => {
-    if (observed.has(list)) return schedule(list);
+    if (observed.has(list)) return layout(list);
     const mutations = new MutationObserver(() => schedule(list));
     mutations.observe(list, { childList: true });
     observed.set(list, mutations);
     resize!.observe(list);
-    schedule(list);
+    layout(list);
   });
 }
 
@@ -91,9 +95,20 @@ export function clearCenterTail(): void {
   document.querySelectorAll<HTMLElement>(GRID).forEach(clear);
 }
 
+let beforeRevealBound = false;
+let tailActive = false;
+
 export function installCenterTail(): () => void {
+  tailActive = true;
+  if (!beforeRevealBound) {
+    beforeRevealBound = true;
+    onBeforeReveal(() => {
+      if (tailActive) syncCenterTail();
+    });
+  }
   syncCenterTail();
   return () => {
+    tailActive = false;
     cancelAnimationFrame(frame);
     frame = 0;
     observed.forEach((_, list) => forget(list));

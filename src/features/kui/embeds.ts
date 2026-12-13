@@ -161,7 +161,9 @@ export function restructureLayout(processEmbedsCallback?: () => void): void {
     const content = findNextProperSibling(h2);
     if (!content) return;
     if (title === "downloads" && content.matches(".post__attachments")) {
+      const missingStats = content.nextElementSibling?.matches(".post__missing-stats") ? content.nextElementSibling : null;
       wrapGroup(h2, content);
+      if (missingStats) content.parentElement?.appendChild(missingStats);
     } else if (title === "content" && content.matches(SELECTORS.postContent)) {
       wrapGroup(h2, content);
       if (typeof processEmbedsCallback === "function") processEmbedsCallback();
@@ -184,7 +186,7 @@ export function restructureLayout(processEmbedsCallback?: () => void): void {
 }
 
 // What the site had in each attachment link, so switching the module off puts it back
-const attachmentOriginals = new Map<HTMLAnchorElement, { nodes: ChildNode[]; title: string | null; aria: string | null }>();
+const attachmentOriginals = new Map<HTMLAnchorElement, { nodes: ChildNode[]; title: string | null; aria: string | null; clock: HTMLElement | null }>();
 
 export function restoreAttachmentButtons(): void {
   attachmentOriginals.forEach((original, link) => {
@@ -194,9 +196,14 @@ export function restoreAttachmentButtons(): void {
     else link.title = original.title;
     if (original.aria === null) link.removeAttribute("aria-label");
     else link.setAttribute("aria-label", original.aria);
+    if (original.clock) original.clock.style.removeProperty("display");
   });
   attachmentOriginals.clear();
+  document.querySelectorAll(".kui-attachments-collapsed").forEach((el) => el.classList.remove("kui-attachments-collapsed"));
+  document.querySelectorAll(".kui-attachments-bar").forEach((el) => el.remove());
 }
+
+const ATTACHMENTS_COLLAPSE_LIMIT = 12;
 
 export function formatAttachmentButtons(): void {
   const attachmentLinks = document.querySelectorAll<HTMLAnchorElement>(".post__attachment-link");
@@ -204,7 +211,8 @@ export function formatAttachmentButtons(): void {
   attachmentLinks.forEach((link) => {
     if (link.classList.contains("kui-attachment-styled")) return;
     link.classList.add("kui-attachment-styled");
-    attachmentOriginals.set(link, { nodes: Array.from(link.childNodes), title: link.getAttribute("title"), aria: link.getAttribute("aria-label") });
+    const clock = link.parentElement?.querySelector<HTMLElement>(":scope > .post__relay-clock") ?? null;
+    attachmentOriginals.set(link, { nodes: Array.from(link.childNodes), title: link.getAttribute("title"), aria: link.getAttribute("aria-label"), clock });
 
     const rawText = link.textContent?.trim() || "";
     let rawFileName = link.getAttribute("download") || rawText.replace(/^Download\s+/i, "").trim() || "file";
@@ -218,9 +226,55 @@ export function formatAttachmentButtons(): void {
     const textSpan = document.createElement("span");
     textSpan.textContent = rawFileName;
 
-    link.replaceChildren(kitIcon("download"), textSpan);
-    link.title = t('kui.embeds.downloadFile', { name: rawFileName });
+    const children: Node[] = [kitIcon("download"), textSpan];
+    let titleText = t('kui.embeds.downloadFile', { name: rawFileName });
+    if (clock) {
+      clock.style.display = "none";
+      const clockTitle = clock.getAttribute("title") || clock.getAttribute("aria-label") || t('kui.embeds.temporaryFile');
+      const clockBadge = document.createElement("span");
+      clockBadge.className = "kui-attachment-clock";
+      clockBadge.title = clockTitle;
+      clockBadge.setAttribute("aria-label", clockTitle);
+      clockBadge.appendChild(kitIcon("clock"));
+      children.push(clockBadge);
+      titleText = `${titleText}\n${clockTitle}`;
+    }
+
+    link.replaceChildren(...children);
+    link.title = titleText;
     link.setAttribute('aria-label', t('kui.embeds.downloadFile', { name: rawFileName }));
+  });
+
+  document.querySelectorAll<HTMLElement>(".post__attachments").forEach((list) => {
+    const items = list.querySelectorAll(":scope > .post__attachment");
+    if (items.length <= ATTACHMENTS_COLLAPSE_LIMIT) return;
+    if (list.nextElementSibling?.classList.contains("kui-attachments-bar")) return;
+    list.classList.add("kui-attachments-collapsed");
+
+    const bar = document.createElement("div");
+    bar.className = "kui-attachments-bar kdl-scope";
+    const tempCount = list.querySelectorAll(":scope > .post__attachment .kui-attachment-clock").length;
+    const summary = document.createElement("span");
+    summary.className = "kui-attachments-summary";
+    summary.textContent = tempCount > 0
+      ? t('kui.embeds.filesSummaryTemp', { total: items.length, temp: tempCount })
+      : t('kui.embeds.filesSummary', { total: items.length });
+
+    const toggle = kitButton({
+      label: t('kui.embeds.showAllFiles', { count: items.length }),
+      icon: 'chevrons-up-down',
+      variant: 'outline',
+      size: 'sm',
+      onClick: () => {
+        const collapsed = list.classList.toggle("kui-attachments-collapsed");
+        toggle.replaceChildren(
+          kitIcon('chevrons-up-down'),
+          document.createTextNode(collapsed ? t('kui.embeds.showAllFiles', { count: items.length }) : t('kui.embeds.showLessFiles'))
+        );
+      },
+    });
+    bar.append(summary, toggle);
+    list.after(bar);
   });
 }
 

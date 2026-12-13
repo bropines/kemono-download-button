@@ -157,6 +157,11 @@ export default {
 
   // Embedded links
   'kui.embeds.downloadFile': 'Download {name}',
+  'kui.embeds.temporaryFile': 'Available temporarily (exceeded file size limit)',
+  'kui.embeds.filesSummary': '{total, plural, one{# file} other{# files}}',
+  'kui.embeds.filesSummaryTemp': '{total, plural, one{# file} other{# files}} ({temp} temporary)',
+  'kui.embeds.showAllFiles': 'Show all ({count})',
+  'kui.embeds.showLessFiles': 'Show less',
   'kui.embeds.passwordCopied': 'Password copied to clipboard',
   'kui.embeds.passwordCopyFailed': 'Could not copy the password',
   'kui.embeds.passwordTitle': 'Password: {password} (copied on click)',

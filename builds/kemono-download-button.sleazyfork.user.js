@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.16
+// @version      2.2.17
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -30,7 +30,7 @@
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
 // @run-at       document-start
-// @require      https://cdn.jsdelivr.net/npm/fflate@0.8.3/umd/index.js
+// @require      https://cdn.jsdelivr.net/npm/fflate@0.8.4/umd/index.js
 // @require      https://cdn.jsdelivr.net/npm/wanakana@5.3.1/wanakana.min.js
 // ==/UserScript==
 
@@ -9731,7 +9731,7 @@ ${label2}`;
     CLOSE: iconSvg("x"),
     SUCCESS: iconSvg("check")
   });
-  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":46,"ui":{"common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","importer.empty.search":"В этом виде ничего не найдено по «{query}».","importer.empty.problems":"Проблем нет: в логе ни ошибок, ни предупреждений.","importer.empty.creators":"В логе нет авторов.","importer.empty.log":"Лог пуст.","importer.empty.running":"Пока пусто: импорт ещё идёт.","importer.empty.postsRunning":"Посты пока не выгружены: импорт ещё идёт.","importer.empty.postsError":"Посты не выгружены. Импорт остановился на ошибке: {reason}","importer.empty.postsNothingNew":"Посты не выгружены: нового нет. {reason}.","importer.empty.skipped":"{count, plural, one{# пост уже есть} few{# поста уже есть} many{# постов уже есть} other{# поста уже есть}} в архиве без изменений","importer.empty.flagged":"{count, plural, one{# пост отправлен} few{# поста отправлены} many{# постов отправлены} other{# поста отправлены}} на проверку","importer.empty.postsNoCreators":"Посты не выгружены: импорт не нашёл ни одного автора. Проверьте, что ключ действителен и у него есть подписки.","importer.empty.posts":"Посты не выгружены: импорт не нашёл постов, которые можно добавить.","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lightbox.retry":"Повторить","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.cast":"Воспроизвести на другом устройстве","kui.player.quality":"Качество","kui.player.auto":"Авто","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Следующая страница начинает загружаться в момент нажатия на ссылку, а не когда кнопку отпускают, и готовый ответ отдаётся сайту, когда он её запросит. Число запросов к сайту не меняется.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.hidePreview":"Свернуть","settings.appearance.showPreview":"Развернуть","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
+  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":47,"ui":{"common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","dms.copyCardLinks":"Скопировать {count, plural, one{# ссылку} few{# ссылки} many{# ссылок} other{# ссылки}}","dms.copyAllLinks":"Скопировать все ссылки ({count})","dms.showAllLinks":"Все ссылки ({count})","dms.allLinksTitle":"Ссылки ({count})","dms.linksCopied":"{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","importer.empty.search":"В этом виде ничего не найдено по «{query}».","importer.empty.problems":"Проблем нет: в логе ни ошибок, ни предупреждений.","importer.empty.creators":"В логе нет авторов.","importer.empty.log":"Лог пуст.","importer.empty.running":"Пока пусто: импорт ещё идёт.","importer.empty.postsRunning":"Посты пока не выгружены: импорт ещё идёт.","importer.empty.postsError":"Посты не выгружены. Импорт остановился на ошибке: {reason}","importer.empty.postsNothingNew":"Посты не выгружены: нового нет. {reason}.","importer.empty.skipped":"{count, plural, one{# пост уже есть} few{# поста уже есть} many{# постов уже есть} other{# поста уже есть}} в архиве без изменений","importer.empty.flagged":"{count, plural, one{# пост отправлен} few{# поста отправлены} many{# постов отправлены} other{# поста отправлены}} на проверку","importer.empty.postsNoCreators":"Посты не выгружены: импорт не нашёл ни одного автора. Проверьте, что ключ действителен и у него есть подписки.","importer.empty.posts":"Посты не выгружены: импорт не нашёл постов, которые можно добавить.","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lightbox.retry":"Повторить","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.cast":"Воспроизвести на другом устройстве","kui.player.quality":"Качество","kui.player.auto":"Авто","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.temporaryFile":"Доступен временно (превышен лимит размера)","kui.embeds.filesSummary":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}","kui.embeds.filesSummaryTemp":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} ({temp} врем.)","kui.embeds.showAllFiles":"Показать все ({count})","kui.embeds.showLessFiles":"Свернуть","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.dms.viewer.setting.linkChips":"Ссылки чипсами сверху","mod.dms.viewer.setting.linkChips.hint":"Выносить внешние ссылки в виде чипсов над текстом сообщения, сохраняя сам текст и ссылки внутри него без изменений.","mod.kui.fancards.name":"Галерея фан-карт","mod.kui.fancards.description":"На странице фан-карт автора: открывает карточки во встроенном просмотрщике и добавляет кнопки скачивания, поиска и перевода при наведении.","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Следующая страница начинает загружаться в момент нажатия на ссылку, а не когда кнопку отпускают, и готовый ответ отдаётся сайту, когда он её запросит. Число запросов к сайту не меняется.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.hidePreview":"Свернуть","settings.appearance.showPreview":"Развернуть","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
   const common = {
     // Kit
     "common.close": "Close",
@@ -10237,6 +10237,11 @@ ${label2}`;
     "dms.copy": "Copy text",
     "dms.copied": "Message copied",
     "dms.position": "{index} / {total}",
+    "dms.copyCardLinks": "Copy {count, plural, one{# link} other{# links}}",
+    "dms.copyAllLinks": "Copy all links ({count})",
+    "dms.showAllLinks": "All links ({count})",
+    "dms.allLinksTitle": "Links ({count})",
+    "dms.linksCopied": "{count, plural, one{# link copied} other{# links copied}}",
     // creators.xlinks
     "xlinks.pixiv": "Pixiv",
     "xlinks.ehArtist": "E-Hentai: {name}",
@@ -10749,6 +10754,11 @@ ${label2}`;
     "kui.comments.showMore": "Show {count} more ({left} left)",
     // Embedded links
     "kui.embeds.downloadFile": "Download {name}",
+    "kui.embeds.temporaryFile": "Available temporarily (exceeded file size limit)",
+    "kui.embeds.filesSummary": "{total, plural, one{# file} other{# files}}",
+    "kui.embeds.filesSummaryTemp": "{total, plural, one{# file} other{# files}} ({temp} temporary)",
+    "kui.embeds.showAllFiles": "Show all ({count})",
+    "kui.embeds.showLessFiles": "Show less",
     "kui.embeds.passwordCopied": "Password copied to clipboard",
     "kui.embeds.passwordCopyFailed": "Could not copy the password",
     "kui.embeds.passwordTitle": "Password: {password} (copied on click)",
@@ -11223,17 +11233,32 @@ ${label2}`;
     },
     ".post__attachments": {
       display: "grid !important",
-      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 500px), 1fr))",
-      gap: "8px !important",
+      gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 300px), 1fr))",
+      gap: "6px !important",
       listStyle: "none !important",
       padding: "0 !important",
       margin: "10px 0 15px 0 !important"
     },
+    ".post__attachments.kui-attachments-collapsed > .post__attachment:nth-child(n + 13)": {
+      display: "none !important"
+    },
+    ".kui-attachments-bar": {
+      display: "flex",
+      flexWrap: "wrap",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: "8px",
+      marginTop: "10px"
+    },
+    ".kui-attachments-summary": {
+      fontSize: "12px",
+      color: "var(--kdl-muted-foreground, #9ca3af)"
+    },
     ".post__attachments > .post__attachment": {
       display: "grid !important",
       gridTemplateColumns: "minmax(0, 1fr)",
-      alignItems: "start",
-      gap: "8px",
+      alignItems: "center",
+      gap: "6px",
       minWidth: "0",
       margin: "0 !important",
       padding: "0"
@@ -11246,18 +11271,43 @@ ${label2}`;
       width: "100%",
       maxWidth: "none",
       minWidth: "0",
-      minHeight: "40px",
+      minHeight: "36px",
       height: "auto",
       justifyContent: "flex-start",
-      padding: "8px 12px",
+      padding: "6px 10px",
       textDecoration: "none"
     },
-    ".post__attachment .kui-attachment-styled > span": {
+    ".post__attachment .kui-attachment-styled > span:not(.kui-attachment-clock)": {
       minWidth: "0",
-      whiteSpace: "normal",
-      overflowWrap: "anywhere",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
       textAlign: "left",
       lineHeight: "1.35"
+    },
+    ".post__attachment .kui-attachment-clock": {
+      display: "inline-flex",
+      alignItems: "center",
+      flexShrink: 0,
+      marginLeft: "auto",
+      paddingLeft: "4px",
+      color: "var(--kdl-warning, #f59e0b)",
+      opacity: 0.9
+    },
+    ".post__attachment .kui-attachment-clock svg": {
+      width: "14px",
+      height: "14px"
+    },
+    ".post__missing-stats": {
+      margin: "10px 0 0",
+      padding: "10px 14px",
+      border: "1px solid color-mix(in srgb, var(--kdl-warning, #f59e0b) 35%, var(--kdl-border, rgba(127, 127, 127, 0.3)))",
+      borderLeft: "3px solid var(--kdl-warning, #f59e0b)",
+      borderRadius: "var(--kdl-radius, 8px)",
+      background: "color-mix(in srgb, var(--kdl-warning, #f59e0b) 8%, var(--kdl-muted, rgba(127, 127, 127, 0.1)))",
+      color: "var(--kdl-muted-foreground, #9ca3af)",
+      fontSize: "13px",
+      lineHeight: "1.5"
     },
     ".kui-embed-container .kui-embed-button": {
       maxWidth: "320px",
@@ -12907,7 +12957,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.16";
+    return "2.2.17";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -13839,7 +13889,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   const HIT = "data-kdl-hit";
   const FLASH = "data-kdl-flash";
   const FLASH_MS = 1800;
-  const CARD$3 = ".kdl-settings__section";
+  const CARD$4 = ".kdl-settings__section";
   const FIELD = ".kdl-ui-field, .kdl-ui-set";
   const GROUP = ".kdl-settings__module-group";
   const TAB_HEADING = "kdl-settings__search-tab";
@@ -13875,7 +13925,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   function visit(node2, terms) {
     if (node2.hidden) return 0;
     if (node2.matches(SKIP)) return mark(node2, false);
-    if (node2.matches(CARD$3)) {
+    if (node2.matches(CARD$4)) {
       if (matchesTerms(textOf(node2.querySelectorAll(":scope > .kdl-settings__section-head .kdl-settings__section-title, :scope > .kdl-settings__section-description")), terms)) return mark(node2, true);
       const content2 = node2.querySelector(":scope > .kdl-ui-card__content");
       const found = content2 ? visitChildren(content2, terms) : 0;
@@ -13890,7 +13940,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       return found;
     }
     if (node2.matches(FIELD)) return mark(node2, matchesTerms(fieldText(node2), terms));
-    if (node2.querySelector(`${FIELD}, ${CARD$3}`) || isList(node2)) {
+    if (node2.querySelector(`${FIELD}, ${CARD$4}`) || isList(node2)) {
       const found = visitChildren(node2, terms);
       if (!found) mark(node2, false);
       return found;
@@ -16115,7 +16165,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     syncNav(show, editing);
     syncDone(show && editing);
   }
-  function strip$2() {
+  function strip$3() {
     var _a, _b, _c;
     (_a = document.getElementById(BUTTON_ID$1)) == null ? void 0 : _a.remove();
     (_b = document.getElementById(NAV_SIDEBAR_ID)) == null ? void 0 : _b.remove();
@@ -16155,12 +16205,12 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     unmount() {
       active$4 = false;
       clearTimeout(timer$4);
-      strip$2();
+      strip$3();
       syncDone(false);
     },
     beforeSnapshot() {
       clearTimeout(timer$4);
-      strip$2();
+      strip$3();
       const path = location.pathname;
       timer$4 = setTimeout(() => {
         if (location.pathname === path) sync$7();
@@ -21263,11 +21313,14 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       }
     };
     postBody.querySelectorAll("h2").forEach((h2) => {
+      var _a, _b;
       const title = originalText(h2).trim().toLowerCase();
       const content2 = findNextProperSibling(h2);
       if (!content2) return;
       if (title === "downloads" && content2.matches(".post__attachments")) {
+        const missingStats = ((_a = content2.nextElementSibling) == null ? void 0 : _a.matches(".post__missing-stats")) ? content2.nextElementSibling : null;
         wrapGroup(h2, content2);
+        if (missingStats) (_b = content2.parentElement) == null ? void 0 : _b.appendChild(missingStats);
       } else if (title === "content" && content2.matches(SELECTORS.postContent)) {
         wrapGroup(h2, content2);
         if (typeof processEmbedsCallback === "function") processEmbedsCallback();
@@ -21297,18 +21350,23 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       else link.title = original.title;
       if (original.aria === null) link.removeAttribute("aria-label");
       else link.setAttribute("aria-label", original.aria);
+      if (original.clock) original.clock.style.removeProperty("display");
     });
     attachmentOriginals.clear();
+    document.querySelectorAll(".kui-attachments-collapsed").forEach((el2) => el2.classList.remove("kui-attachments-collapsed"));
+    document.querySelectorAll(".kui-attachments-bar").forEach((el2) => el2.remove());
   }
+  const ATTACHMENTS_COLLAPSE_LIMIT = 12;
   function formatAttachmentButtons() {
     const attachmentLinks = document.querySelectorAll(".post__attachment-link");
     if (attachmentLinks.length) ensureKit();
     attachmentLinks.forEach((link) => {
-      var _a;
+      var _a, _b;
       if (link.classList.contains("kui-attachment-styled")) return;
       link.classList.add("kui-attachment-styled");
-      attachmentOriginals.set(link, { nodes: Array.from(link.childNodes), title: link.getAttribute("title"), aria: link.getAttribute("aria-label") });
-      const rawText = ((_a = link.textContent) == null ? void 0 : _a.trim()) || "";
+      const clock2 = ((_a = link.parentElement) == null ? void 0 : _a.querySelector(":scope > .post__relay-clock")) ?? null;
+      attachmentOriginals.set(link, { nodes: Array.from(link.childNodes), title: link.getAttribute("title"), aria: link.getAttribute("aria-label"), clock: clock2 });
+      const rawText = ((_b = link.textContent) == null ? void 0 : _b.trim()) || "";
       let rawFileName = link.getAttribute("download") || rawText.replace(/^Download\s+/i, "").trim() || "file";
       try {
         rawFileName = decodeURIComponent(rawFileName);
@@ -21317,9 +21375,51 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       link.classList.add("kdl-scope", "kdl-ui-btn", "kdl-ui-btn--outline", "kdl-ui-btn--size-sm");
       const textSpan = document.createElement("span");
       textSpan.textContent = rawFileName;
-      link.replaceChildren(kitIcon("download"), textSpan);
-      link.title = t("kui.embeds.downloadFile", { name: rawFileName });
+      const children = [kitIcon("download"), textSpan];
+      let titleText = t("kui.embeds.downloadFile", { name: rawFileName });
+      if (clock2) {
+        clock2.style.display = "none";
+        const clockTitle = clock2.getAttribute("title") || clock2.getAttribute("aria-label") || t("kui.embeds.temporaryFile");
+        const clockBadge = document.createElement("span");
+        clockBadge.className = "kui-attachment-clock";
+        clockBadge.title = clockTitle;
+        clockBadge.setAttribute("aria-label", clockTitle);
+        clockBadge.appendChild(kitIcon("clock"));
+        children.push(clockBadge);
+        titleText = `${titleText}
+${clockTitle}`;
+      }
+      link.replaceChildren(...children);
+      link.title = titleText;
       link.setAttribute("aria-label", t("kui.embeds.downloadFile", { name: rawFileName }));
+    });
+    document.querySelectorAll(".post__attachments").forEach((list) => {
+      var _a;
+      const items2 = list.querySelectorAll(":scope > .post__attachment");
+      if (items2.length <= ATTACHMENTS_COLLAPSE_LIMIT) return;
+      if ((_a = list.nextElementSibling) == null ? void 0 : _a.classList.contains("kui-attachments-bar")) return;
+      list.classList.add("kui-attachments-collapsed");
+      const bar2 = document.createElement("div");
+      bar2.className = "kui-attachments-bar kdl-scope";
+      const tempCount = list.querySelectorAll(":scope > .post__attachment .kui-attachment-clock").length;
+      const summary = document.createElement("span");
+      summary.className = "kui-attachments-summary";
+      summary.textContent = tempCount > 0 ? t("kui.embeds.filesSummaryTemp", { total: items2.length, temp: tempCount }) : t("kui.embeds.filesSummary", { total: items2.length });
+      const toggle2 = button({
+        label: t("kui.embeds.showAllFiles", { count: items2.length }),
+        icon: "chevrons-up-down",
+        variant: "outline",
+        size: "sm",
+        onClick: () => {
+          const collapsed = list.classList.toggle("kui-attachments-collapsed");
+          toggle2.replaceChildren(
+            kitIcon("chevrons-up-down"),
+            document.createTextNode(collapsed ? t("kui.embeds.showAllFiles", { count: items2.length }) : t("kui.embeds.showLessFiles"))
+          );
+        }
+      });
+      bar2.append(summary, toggle2);
+      list.after(bar2);
     });
   }
   function precedingLineNodes(link) {
@@ -23740,7 +23840,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
   const DELAY_MS = 1500;
   let handle$1 = null;
   let timer$3 = 0;
-  const STYLES$8 = `
+  const STYLES$9 = `
 .kdl-onboarding { display: flex; flex-direction: column; gap: 16px; }
 .kdl-onboarding__intro { margin: 0; color: var(--kdl-muted-foreground); font-size: 14px; line-height: 1.5; }
 .kdl-onboarding__hint { margin: 0; color: var(--kdl-muted-foreground); font-size: 13px; }
@@ -23748,7 +23848,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
 `;
   function openOnboarding() {
     if (handle$1 == null ? void 0 : handle$1.isOpen()) return;
-    addKitStyles("kdl-onboarding", STYLES$8);
+    addKitStyles("kdl-onboarding", STYLES$9);
     const finish = () => writeStored(SEEN_KEY, ONBOARDING_VERSION);
     const redesign = switchControl({
       id: "kdl-onboarding-redesign",
@@ -27135,7 +27235,7 @@ ${scopeBlock(body2, scope, hoisted)}}
     const { hoisted, body: body2 } = scopeCssParts(source, scope);
     return (hoisted.length ? hoisted.join("\n") + "\n" : "") + body2;
   }
-  const MARK$8 = "data-kdl-restyled";
+  const MARK$9 = "data-kdl-restyled";
   const SAFE_LENGTH = /^[\w.%()+\-*\s]{1,60}$/;
   const BAD_SELECTOR = /[{};]/;
   const BAD_ATTR_NAME = /^on|^(?:srcdoc|formaction)$/i;
@@ -27163,13 +27263,13 @@ ${scopeBlock(body2, scope, hoisted)}}
     let keys = touched.get(node2);
     if (!keys) touched.set(node2, keys = /* @__PURE__ */ new Set());
     keys.add(key);
-    node2.setAttribute(MARK$8, String(keys.size));
+    node2.setAttribute(MARK$9, String(keys.size));
   }
   function dropMark(node2, key) {
     const keys = touched.get(node2);
     keys == null ? void 0 : keys.delete(key);
-    if (!(keys == null ? void 0 : keys.size)) node2.removeAttribute(MARK$8);
-    else node2.setAttribute(MARK$8, String(keys.size));
+    if (!(keys == null ? void 0 : keys.size)) node2.removeAttribute(MARK$9);
+    else node2.setAttribute(MARK$9, String(keys.size));
   }
   function anchorAt(node2) {
     var _a;
@@ -27979,7 +28079,7 @@ ${theme.script}`, cleanups: [] };
   });
   const RESTYLE_ID = "restyle";
   let activeCtx = null;
-  let snapshotTimer$3 = 0;
+  let snapshotTimer$4 = 0;
   function allowScripts() {
     return getModuleSetting(RESTYLE_ID, "allowScripts") === true;
   }
@@ -27990,7 +28090,7 @@ ${theme.script}`, cleanups: [] };
     syncThemeScripts(themes, allowScripts(), ctx.page, ctx.site, ctx.root);
   }
   function teardown() {
-    clearTimeout(snapshotTimer$3);
+    clearTimeout(snapshotTimer$4);
     undoAllTransforms();
     stopAllThemeScripts();
     removeThemeStyles();
@@ -28037,8 +28137,8 @@ ${theme.script}`, cleanups: [] };
     },
     beforeSnapshot() {
       undoAllTransforms();
-      clearTimeout(snapshotTimer$3);
-      snapshotTimer$3 = window.setTimeout(() => activeCtx && syncTransforms(getEnabledThemes(), activeCtx.page, activeCtx.site), 0);
+      clearTimeout(snapshotTimer$4);
+      snapshotTimer$4 = window.setTimeout(() => activeCtx && syncTransforms(getEnabledThemes(), activeCtx.page, activeCtx.site), 0);
     }
   };
   const tokensCss = () => `
@@ -29082,6 +29182,17 @@ section#post-tags #show-tag-overflow-button { color: var(--kdl-muted-foreground)
 .post__content > :last-child { margin-bottom: 0; }
 .post__content { overflow-wrap: anywhere; }
 .post__attachment-link--missing { color: var(--kdl-muted-foreground); }
+.post__missing-stats {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--kdl-warning) 35%, var(--kdl-border));
+  border-left: 3px solid var(--kdl-warning);
+  border-radius: var(--kdl-radius);
+  background: color-mix(in srgb, var(--kdl-warning) 8%, var(--kdl-muted));
+  color: var(--kdl-muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .post__thumbnail img { border-radius: var(--kdl-radius); }
 .post__thumbnail figcaption { background: none; color: var(--kdl-muted-foreground); font-size: 12px; }
 .post__cta, article#poll {
@@ -30250,9 +30361,9 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       }
     };
   }
-  const MARK$7 = "data-kdl-sk";
+  const MARK$8 = "data-kdl-sk";
   const VIEW_CLASS = "kdl-art-view";
-  const CARD$2 = ".site-section--home .jumbo-welcome-description";
+  const CARD$3 = ".site-section--home .jumbo-welcome-description";
   let hint = null;
   let hintTimer;
   function onKey$2(event) {
@@ -30279,7 +30390,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     requestAnimationFrame(() => document.addEventListener("click", onPointer, true));
     hint == null ? void 0 : hint.remove();
     hint = kitScope([el("span", { textContent: t("home.artView.hint") })], { className: "kdl-sk-art-hint" });
-    hint.setAttribute(MARK$7, "art-hint");
+    hint.setAttribute(MARK$8, "art-hint");
     document.body.append(hint);
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => hint == null ? void 0 : hint.classList.add("is-faded"), 2200);
@@ -30298,21 +30409,21 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     if (!fromHistory && ((_a = history.state) == null ? void 0 : _a.kdlArtView)) history.back();
   }
   function installArtView() {
-    const card2 = document.querySelector(CARD$2);
-    if (!card2 || card2.querySelector(`[${MARK$7}="art-view"]`)) return;
+    const card2 = document.querySelector(CARD$3);
+    if (!card2 || card2.querySelector(`[${MARK$8}="art-view"]`)) return;
     ensureKit();
     const scope = kitScope(
       [button({ icon: "image", variant: "ghost", size: "icon", ariaLabel: t("home.artView.show"), title: t("home.artView.show"), onClick: enter$1 })],
       { className: "kdl-sk-art-toggle" }
     );
-    scope.setAttribute(MARK$7, "art-view");
+    scope.setAttribute(MARK$8, "art-view");
     card2.append(scope);
   }
   function uninstallArtView() {
     leave$1(true);
-    document.querySelectorAll(`[${MARK$7}="art-view"], [${MARK$7}="art-hint"]`).forEach((node2) => node2.remove());
+    document.querySelectorAll(`[${MARK$8}="art-view"], [${MARK$8}="art-hint"]`).forEach((node2) => node2.remove());
   }
-  const MARK$6 = "data-kdl-sk";
+  const MARK$7 = "data-kdl-sk";
   const HEADINGS = "h1, h2, h3, h4";
   const level = (node2) => Number(node2.tagName.slice(1)) || 9;
   const isHeading = (node2) => !!node2 && node2.matches(HEADINGS);
@@ -30324,15 +30435,15 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     undoFilterMove();
     undoFooter();
     undoApiFrame();
-    document.querySelectorAll(`[${MARK$6}="tools"], [${MARK$6}="seg"], [${MARK$6}="keys-cta"]`).forEach((node2) => node2.remove());
+    document.querySelectorAll(`[${MARK$7}="tools"], [${MARK$7}="seg"], [${MARK$7}="keys-cta"]`).forEach((node2) => node2.remove());
     document.querySelectorAll(".kdl-sk-seg-source").forEach((node2) => node2.classList.remove("kdl-sk-seg-source"));
-    document.querySelectorAll(`[${MARK$6}="acc"]`).forEach((details) => {
+    document.querySelectorAll(`[${MARK$7}="acc"]`).forEach((details) => {
       const heading = details.querySelector(":scope > summary > :is(h1, h2, h3, h4, h5, h6)");
       const body2 = details.querySelector(":scope > .kdl-sk-acc__body");
       details.replaceWith(...heading ? [heading] : [], ...body2 ? Array.from(body2.childNodes) : []);
     });
-    document.querySelectorAll(`[${MARK$6}="panel"]`).forEach((panel) => panel.replaceWith(...Array.from(panel.childNodes)));
-    document.querySelectorAll(`[${MARK$6}-root]`).forEach((node2) => node2.removeAttribute(`${MARK$6}-root`));
+    document.querySelectorAll(`[${MARK$7}="panel"]`).forEach((panel) => panel.replaceWith(...Array.from(panel.childNodes)));
+    document.querySelectorAll(`[${MARK$7}-root]`).forEach((node2) => node2.removeAttribute(`${MARK$7}-root`));
     document.querySelectorAll(".kdl-sk-filtered").forEach((node2) => node2.classList.remove("kdl-sk-filtered"));
   }
   function sectionNodes(start2, stopLevel) {
@@ -30346,12 +30457,12 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   }
   const PANEL_ROOTS = ".site-section--importer";
   function wrapPanels() {
-    document.querySelectorAll(`${PANEL_ROOTS}:not([${MARK$6}-root])`).forEach((root2) => {
-      root2.setAttribute(`${MARK$6}-root`, "");
+    document.querySelectorAll(`${PANEL_ROOTS}:not([${MARK$7}-root])`).forEach((root2) => {
+      root2.setAttribute(`${MARK$7}-root`, "");
       const form = root2.querySelector(":scope > form");
       Array.from(root2.children).filter((child) => isHeading(child) && level(child) >= 2 && (!form || form.compareDocumentPosition(child) & Node.DOCUMENT_POSITION_FOLLOWING)).forEach((heading) => {
         const panel = el("div", { className: "kdl-sk-panel" });
-        panel.setAttribute(MARK$6, "panel");
+        panel.setAttribute(MARK$7, "panel");
         const nodes = sectionNodes(heading, 9);
         heading.before(panel);
         panel.append(heading, ...nodes);
@@ -30365,21 +30476,21 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   function applyFilter$1(root2, query2, empty) {
     const q = query2.trim().toLowerCase();
     let shown2 = 0;
-    root2.querySelectorAll(`:scope > [${MARK$6}="acc"]`).forEach((details) => {
+    root2.querySelectorAll(`:scope > [${MARK$7}="acc"]`).forEach((details) => {
       const match = !q || (details.textContent || "").toLowerCase().includes(q);
       details.hidden = !match;
       if (match) shown2++;
       if (q && match) details.open = true;
     });
-    root2.querySelectorAll(`:scope > :not([${MARK$6}], h1)`).forEach((node2) => {
+    root2.querySelectorAll(`:scope > :not([${MARK$7}], h1)`).forEach((node2) => {
       if (!q) {
         node2.classList.remove("kdl-sk-filtered");
         return;
       }
       let next = node2.nextElementSibling;
       let visible2 = false;
-      while (next && !(isHeading(next) && !next.hasAttribute(MARK$6))) {
-        if (next.getAttribute(MARK$6) === "acc" && !next.hidden) visible2 = true;
+      while (next && !(isHeading(next) && !next.hasAttribute(MARK$7))) {
+        if (next.getAttribute(MARK$7) === "acc" && !next.hidden) visible2 = true;
         next = next.nextElementSibling;
       }
       node2.classList.toggle("kdl-sk-filtered", !visible2 || !isHeading(node2));
@@ -30390,7 +30501,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     ensureKit();
     const empty = el("p", { className: "kdl-sk-faq-empty", textContent: t("faq.empty") });
     empty.hidden = true;
-    const setAll = (open2) => root2.querySelectorAll(`:scope > [${MARK$6}="acc"]:not([hidden])`).forEach((details) => details.open = open2);
+    const setAll = (open2) => root2.querySelectorAll(`:scope > [${MARK$7}="acc"]:not([hidden])`).forEach((details) => details.open = open2);
     const search2 = input({ type: "search", placeholder: t("faq.filter.placeholder"), ariaLabel: t("faq.filter.label"), className: "kdl-sk-faq-search", onInput: (value) => applyFilter$1(root2, value, empty) });
     const bar2 = kitScope(
       [
@@ -30401,30 +30512,30 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       ],
       { className: "kdl-sk-faq-tools" }
     );
-    bar2.setAttribute(MARK$6, "tools");
+    bar2.setAttribute(MARK$7, "tools");
     return bar2;
   }
   function buildAccordion() {
     var _a;
     const root2 = faqRoot();
-    if (!root2 || root2.hasAttribute(`${MARK$6}-root`)) return;
+    if (!root2 || root2.hasAttribute(`${MARK$7}-root`)) return;
     const all2 = Array.from(root2.children).filter(isHeading).filter((h) => level(h) >= 2);
     if (all2.length < 2) return;
-    root2.setAttribute(`${MARK$6}-root`, "");
+    root2.setAttribute(`${MARK$7}-root`, "");
     const itemLevel = all2.some((h) => level(h) === 3) ? 3 : level(all2[0]);
     const hash = decodeURIComponent(window.location.hash.slice(1));
     all2.filter((h) => level(h) === itemLevel).forEach((heading) => {
       const body2 = el("div", { className: "kdl-sk-acc__body" });
       const summary = el("summary", { className: "kdl-sk-acc__summary" });
       const details = el("details", { className: "kdl-sk-acc" }, [summary, body2]);
-      details.setAttribute(MARK$6, "acc");
+      details.setAttribute(MARK$7, "acc");
       const nodes = sectionNodes(heading, itemLevel);
       heading.before(details);
       summary.append(heading);
       body2.append(...nodes);
       if (hash && (heading.id === hash || body2.querySelector(`[id="${CSS.escape(hash)}"]`))) details.open = true;
     });
-    const first = root2.querySelector(`:scope > :is(h2, h3, [${MARK$6}="acc"])`);
+    const first = root2.querySelector(`:scope > :is(h2, h3, [${MARK$7}="acc"])`);
     const title = root2.querySelector(":scope > h1");
     const intro = [];
     let node2 = title ? title.nextSibling : root2.firstChild;
@@ -30434,7 +30545,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     }
     if (intro.some((n) => n instanceof Element)) {
       const panel = el("div", { className: "kdl-sk-panel" });
-      panel.setAttribute(MARK$6, "panel");
+      panel.setAttribute(MARK$7, "panel");
       (first || root2).before(panel);
       if (!first) root2.append(panel);
       panel.append(...intro);
@@ -30444,10 +30555,10 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   function segmentFilters() {
     document.querySelectorAll("select[data-filter-tag]").forEach((select2) => {
       let group2 = select2.nextElementSibling;
-      if (!group2 || group2.getAttribute(MARK$6) !== "seg") {
+      if (!group2 || group2.getAttribute(MARK$7) !== "seg") {
         select2.classList.add("kdl-sk-seg-source");
         group2 = el("div", { className: "kdl-sk-seg" });
-        group2.setAttribute(MARK$6, "seg");
+        group2.setAttribute(MARK$7, "seg");
         group2.setAttribute("role", "radiogroup");
         Array.from(select2.options).forEach((option) => {
           const item2 = el("button", { className: "kdl-sk-seg__item" });
@@ -30532,17 +30643,17 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
           frame2.removeEventListener("load", attach2);
         }
       });
-      frame2.setAttribute(MARK$6, "api");
+      frame2.setAttribute(MARK$7, "api");
       frame2.addEventListener("load", attach2);
       attach2();
     });
   }
   function undoApiFrame() {
-    document.querySelectorAll(`${API_FRAME}[${MARK$6}="api"]`).forEach((frame2) => {
+    document.querySelectorAll(`${API_FRAME}[${MARK$7}="api"]`).forEach((frame2) => {
       var _a, _b;
       (_a = frameObservers.get(frame2)) == null ? void 0 : _a.disconnect();
       frameObservers.delete(frame2);
-      frame2.removeAttribute(MARK$6);
+      frame2.removeAttribute(MARK$7);
       frame2.style.height = "";
       try {
         (_b = frame2.contentDocument) == null ? void 0 : _b.documentElement.style.removeProperty("overflow");
@@ -30562,17 +30673,17 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       const spot = document.createComment("kdl-filter-spot");
       anchor2.before(spot);
       filterSpots.set(anchor2, spot);
-      anchor2.setAttribute(MARK$6, "moved");
+      anchor2.setAttribute(MARK$7, "moved");
       controls.appendChild(anchor2);
     });
   }
   function undoFilterMove() {
-    document.querySelectorAll(`${FILTER_ANCHOR}[${MARK$6}="moved"]`).forEach((anchor2) => {
+    document.querySelectorAll(`${FILTER_ANCHOR}[${MARK$7}="moved"]`).forEach((anchor2) => {
       const spot = filterSpots.get(anchor2);
       if (spot == null ? void 0 : spot.isConnected) spot.replaceWith(anchor2);
       else spot == null ? void 0 : spot.remove();
       filterSpots.delete(anchor2);
-      anchor2.removeAttribute(MARK$6);
+      anchor2.removeAttribute(MARK$7);
     });
   }
   const FILE_INPUT = '#file-search input[type="file"]';
@@ -30599,7 +30710,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
         el("span", { className: "kdl-sk-drop__hint" }, [t("hash.drop.hint")]),
         file
       ]);
-      zone.setAttribute(MARK$6, "drop");
+      zone.setAttribute(MARK$7, "drop");
       spot.after(zone);
       zone.append(field2);
       const onChange = () => {
@@ -30621,19 +30732,19 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       const raw = (span.textContent || "").trim();
       const label2 = (translateSiteText(raw) ?? raw).replace(/^[\s—–-]+|[\s—–-]+$/g, "");
       if (!label2) return;
-      span.setAttribute(MARK$6, "or");
+      span.setAttribute(MARK$7, "or");
       span.append(el("em", { className: "kdl-sk-or__label", textContent: label2 }));
     });
   }
   function undoOrDivider() {
-    document.querySelectorAll(`#file-search > span[${MARK$6}="or"]`).forEach((span) => {
+    document.querySelectorAll(`#file-search > span[${MARK$7}="or"]`).forEach((span) => {
       var _a;
       (_a = span.querySelector(".kdl-sk-or__label")) == null ? void 0 : _a.remove();
-      span.removeAttribute(MARK$6);
+      span.removeAttribute(MARK$7);
     });
   }
   function undoDropZone() {
-    document.querySelectorAll(`[${MARK$6}="drop"]`).forEach((zone) => {
+    document.querySelectorAll(`[${MARK$7}="drop"]`).forEach((zone) => {
       const field2 = zone.querySelector('input[type="file"]');
       const saved = field2 && dropSpots.get(field2);
       if (field2 && saved) {
@@ -30656,7 +30767,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       tabs2.before(spot);
       tabSpots.set(tabs2, spot);
       const row2 = el("div", { className: "kdl-sk-tabs-row" });
-      row2.setAttribute(MARK$6, "tabs");
+      row2.setAttribute(MARK$7, "tabs");
       paginator.before(row2);
       row2.append(tabs2);
       if (!tabs2.querySelector("a.active")) {
@@ -30664,18 +30775,18 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
         const link = Array.from(tabs2.querySelectorAll("a[href]")).find((a) => a.pathname.replace(/\/+$/, "") === here);
         if (link) {
           link.classList.add("active");
-          link.setAttribute(MARK$6, "active");
+          link.setAttribute(MARK$7, "active");
         }
       }
     });
     if (lifted) document.dispatchEvent(new Event("kdl:creator-sections-changed"));
   }
   function undoCreatorTabs() {
-    document.querySelectorAll(`[${MARK$6}="tabs"]`).forEach((row2) => {
+    document.querySelectorAll(`[${MARK$7}="tabs"]`).forEach((row2) => {
       const tabs2 = row2.querySelector(".tabs");
-      tabs2 == null ? void 0 : tabs2.querySelectorAll(`a[${MARK$6}="active"]`).forEach((link) => {
+      tabs2 == null ? void 0 : tabs2.querySelectorAll(`a[${MARK$7}="active"]`).forEach((link) => {
         link.classList.remove("active");
-        link.removeAttribute(MARK$6);
+        link.removeAttribute(MARK$7);
       });
       const spot = tabs2 && tabSpots.get(tabs2);
       if (tabs2 && (spot == null ? void 0 : spot.isConnected)) spot.replaceWith(tabs2);
@@ -30714,10 +30825,10 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   );
   function keysEmptyCta() {
     const card2 = document.querySelector(".site-section--account-keys .card--no-results");
-    if (!card2 || card2.querySelector(`[${MARK$6}="keys-cta"]`)) return;
+    if (!card2 || card2.querySelector(`[${MARK$7}="keys-cta"]`)) return;
     ensureKit();
     const scope = kitScope([button({ href: "/importer", label: t("keys.empty.import"), icon: "key-round", variant: "outline", size: "sm" })], { className: "kdl-sk-keys-cta" });
-    scope.setAttribute(MARK$6, "keys-cta");
+    scope.setAttribute(MARK$7, "keys-cta");
     card2.append(scope);
   }
   let artWidth = 0;
@@ -30756,7 +30867,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     },
     undo$6
   );
-  const MARK$5 = "data-kdl-sk";
+  const MARK$6 = "data-kdl-sk";
   const COMMUNITY = "community";
   const ACCOUNT = "account";
   const FOOTER_ATTR = "data-kdl-sk-footer";
@@ -30782,7 +30893,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     const href = link.getAttribute("href") || "/";
     const item2 = document.createElement("a");
     item2.className = "global-sidebar-entry-item";
-    item2.setAttribute(MARK$5, mark2);
+    item2.setAttribute(MARK$6, mark2);
     item2.href = href;
     if (link.target) item2.target = link.target;
     if (link.rel) item2.rel = link.rel;
@@ -30805,7 +30916,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     return sidebarItem(link, COMMUNITY, ((_a = FOOTER_ICONS.find(([match]) => match.test(href))) == null ? void 0 : _a[1]) ?? "link", siteLabel(link));
   }
   function moveFooterLinks() {
-    if (document.querySelector(`.global-sidebar [${MARK$5}="${COMMUNITY}"]`)) return;
+    if (document.querySelector(`.global-sidebar [${MARK$6}="${COMMUNITY}"]`)) return;
     const footer = document.querySelector(".global-footer");
     const entry = communityEntry();
     if (!footer || !entry) return;
@@ -30819,7 +30930,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     document.documentElement.setAttribute(FOOTER_ATTR, "moved");
   }
   function restoreFooterLinks() {
-    document.querySelectorAll(`[${MARK$5}="${COMMUNITY}"]`).forEach((node2) => node2.remove());
+    document.querySelectorAll(`[${MARK$6}="${COMMUNITY}"]`).forEach((node2) => node2.remove());
     document.documentElement.removeAttribute(FOOTER_ATTR);
   }
   const communityLinks = reversibleTransform(moveFooterLinks, restoreFooterLinks);
@@ -30829,19 +30940,19 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     const entry = link == null ? void 0 : link.parentElement;
     if (!link || !entry) return;
     const label2 = t("sidebar.profile");
-    const present = entry.querySelector(`:scope > a[${MARK$5}="${ACCOUNT}"]`);
+    const present = entry.querySelector(`:scope > a[${MARK$6}="${ACCOUNT}"]`);
     if (present) {
       if (present.lastChild && present.textContent !== label2) present.lastChild.nodeValue = label2;
       return;
     }
     const heading = document.createElement("div");
     heading.className = "global-sidebar-entry-item header";
-    heading.setAttribute(MARK$5, ACCOUNT);
+    heading.setAttribute(MARK$6, ACCOUNT);
     heading.textContent = siteLabel(link);
     link.before(heading, sidebarItem(link, ACCOUNT, "user", label2));
   }
   function joinAccountHeading() {
-    document.querySelectorAll(`.global-sidebar [${MARK$5}="${ACCOUNT}"]`).forEach((node2) => node2.remove());
+    document.querySelectorAll(`.global-sidebar [${MARK$6}="${ACCOUNT}"]`).forEach((node2) => node2.remove());
   }
   const accountSection = reversibleTransform(splitAccountHeading, joinAccountHeading);
   const LOGOUT = 'a[href^="/account/logout"]';
@@ -30994,7 +31105,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     document.documentElement.removeAttribute(HTML_ATTR);
     (_a = document.getElementById(STYLE_ID$1)) == null ? void 0 : _a.remove();
   }
-  function onClick$1(event) {
+  function onClick$2(event) {
     var _a, _b;
     const heading = (_b = (_a = event.target) == null ? void 0 : _a.closest) == null ? void 0 : _b.call(_a, `[${KEY_ATTR}]`);
     if (!heading || event.button !== 0) return;
@@ -31012,10 +31123,10 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   function installSidebarSections() {
     syncCollapsedSections();
     decorateSidebarSections();
-    document.addEventListener("click", onClick$1);
+    document.addEventListener("click", onClick$2);
     document.addEventListener("keydown", onKey$1);
     return () => {
-      document.removeEventListener("click", onClick$1);
+      document.removeEventListener("click", onClick$2);
       document.removeEventListener("keydown", onKey$1);
       undecorateSidebarSections();
     };
@@ -31243,11 +31354,11 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     const columns = style.gridTemplateColumns.split(" ").filter(Boolean).length;
     const cards2 = Array.from(list.children).filter((card2) => card2 instanceof HTMLElement && card2.offsetParent !== null);
     const rest2 = cards2.length % columns;
-    if (columns < 2 || !rest2 || cards2.length < columns) return null;
+    if (columns < 2 || !rest2) return null;
     const tail = cards2.slice(-rest2);
     const top2 = tail[0].offsetTop;
     if (tail.some((card2) => card2.offsetTop !== top2)) return null;
-    const step2 = cards2[1].offsetLeft - cards2[0].offsetLeft;
+    const step2 = cards2.length >= 2 && cards2[1].offsetTop === cards2[0].offsetTop ? cards2[1].offsetLeft - cards2[0].offsetLeft : cards2[0].offsetWidth + (parseFloat(style.columnGap) || 0);
     if (!(step2 > 0)) return null;
     return { tail, shift: `${Math.round((columns - rest2) * step2 / 2 * 10) / 10}px` };
   }
@@ -31287,20 +31398,30 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     if (typeof ResizeObserver !== "function") return;
     resize ?? (resize = new ResizeObserver((entries2) => entries2.forEach((entry) => schedule$1(entry.target))));
     document.querySelectorAll(GRID).forEach((list) => {
-      if (observed.has(list)) return schedule$1(list);
+      if (observed.has(list)) return layout(list);
       const mutations = new MutationObserver(() => schedule$1(list));
       mutations.observe(list, { childList: true });
       observed.set(list, mutations);
       resize.observe(list);
-      schedule$1(list);
+      layout(list);
     });
   }
   function clearCenterTail() {
     document.querySelectorAll(GRID).forEach(clear);
   }
+  let beforeRevealBound = false;
+  let tailActive = false;
   function installCenterTail() {
+    tailActive = true;
+    if (!beforeRevealBound) {
+      beforeRevealBound = true;
+      onBeforeReveal(() => {
+        if (tailActive) syncCenterTail();
+      });
+    }
     syncCenterTail();
     return () => {
+      tailActive = false;
       cancelAnimationFrame(frame);
       frame = 0;
       observed.forEach((_, list) => forget$1(list));
@@ -31697,7 +31818,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   let items = [];
   let toolbar = null;
   let headings = [];
-  let snapshotTimer$2 = 0;
+  let snapshotTimer$3 = 0;
   const prefs = { query: "", script: "all" };
   function readItems(section2) {
     return Array.from(section2.querySelectorAll(":scope > article")).map((node2, index) => {
@@ -32001,7 +32122,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
   }
   function restore$2(hold = true) {
     var _a;
-    clearTimeout(snapshotTimer$2);
+    clearTimeout(snapshotTimer$3);
     const height = hold && (container == null ? void 0 : container.isConnected) && limit > LAZY_STEP ? container.offsetHeight : 0;
     const drawn = limit;
     headings.forEach((node2) => node2.remove());
@@ -32237,7 +32358,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     },
     beforeSnapshot() {
       restore$2();
-      snapshotTimer$2 = window.setTimeout(() => ctxRef$6 && sync$5(ctxRef$6), 0);
+      snapshotTimer$3 = window.setTimeout(() => ctxRef$6 && sync$5(ctxRef$6), 0);
     }
   };
   const POSTS_SEARCH_ID = "posts.search";
@@ -32746,7 +32867,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
   }
   const PAGE_CACHE_DAY = DAY;
   const INFINITE_SCROLL_ID = "lists.infiniteScroll";
-  const CARD$1 = "article.post-card, a.user-card, .dm-card";
+  const CARD$2 = "article.post-card, a.user-card, .dm-card";
   const NEXT_LINK = ".paginator menu a.next[href]";
   const FOOTER_ID = "kdl-iscroll";
   const RANGE_ID = "kdl-iscroll-range";
@@ -32788,7 +32909,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     if (EXCLUDED_PATH.test(window.location.pathname)) return null;
     const list = document.querySelector("#main .card-list__items, .card-list__items");
     const cardList = list == null ? void 0 : list.closest(".card-list");
-    if (!list || !cardList || !list.querySelector(CARD$1)) return null;
+    if (!list || !cardList || !list.querySelector(CARD$2)) return null;
     const next = nextHref(document);
     if (!next) return null;
     return { list, cardList, next };
@@ -32809,7 +32930,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     return `${href ?? ""}|${(card2.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 160)}`;
   }
   function cardCount() {
-    return state ? state.target.list.querySelectorAll(CARD$1).length : 0;
+    return state ? state.target.list.querySelectorAll(CARD$2).length : 0;
   }
   function maxCards() {
     return (ctxRef$4 == null ? void 0 : ctxRef$4.settings.get("maxCards")) ?? 600;
@@ -33015,7 +33136,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     return html2.flatMap((markup) => {
       parser.innerHTML = markup;
       const card2 = parser.content.firstElementChild;
-      return card2 && card2.matches(CARD$1) ? [card2] : [];
+      return card2 && card2.matches(CARD$2) ? [card2] : [];
     });
   }
   async function fetchPage(s, url, alive) {
@@ -33025,7 +33146,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     if (cached2) return { sources: parseCards(cached2.html), range: cached2.range, next: cached2.next ? sameOrigin(cached2.next) : null };
     const doc = await fetchPaced(s, alive, url);
     if (!doc || !alive()) return null;
-    const sources = Array.from(doc.querySelectorAll(".card-list__items")).flatMap((list) => Array.from(list.children).filter((child) => child.matches(CARD$1)));
+    const sources = Array.from(doc.querySelectorAll(".card-list__items")).flatMap((list) => Array.from(list.children).filter((child) => child.matches(CARD$2)));
     if (!sources.length && !doc.querySelector(".card-list__items")) throw new Error("no card list");
     const range2 = readRange(doc);
     const next = nextHref(doc);
@@ -33094,7 +33215,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
   }
   function attach$1(target2) {
     const parts = buildFooter();
-    const firstCards = Array.from(target2.list.querySelectorAll(CARD$1));
+    const firstCards = Array.from(target2.list.querySelectorAll(CARD$2));
     const onFirstPage = !new URL(window.location.href).searchParams.get("o");
     const list = onFirstPage ? listKeyOf(window.location.href) : null;
     const head = firstCards.slice(0, 3).map(cardKey);
@@ -33269,7 +33390,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     }
   };
   const SECTION$1 = ".site-section--importer-status";
-  const MARK$4 = "data-kdl-imp";
+  const MARK$5 = "data-kdl-imp";
   const ORIGINAL = /* @__PURE__ */ new WeakMap();
   const KIND_ICON = {
     creator: "folder",
@@ -33306,20 +33427,20 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     const svc = service(section2);
     let creatorId = "";
     list.querySelectorAll(":scope > .log-list__item").forEach((li) => {
-      const done2 = li.getAttribute(MARK$4);
+      const done2 = li.getAttribute(MARK$5);
       const text2 = done2 ? ORIGINAL.get(li) || "" : (li.textContent || "").trim();
       const parsed = parse(text2);
       if (parsed.kind === "creator") creatorId = parsed.creatorId || "";
       if (done2) return;
       ORIGINAL.set(li, li.textContent || "");
-      li.setAttribute(MARK$4, parsed.kind);
+      li.setAttribute(MARK$5, parsed.kind);
       if (parsed.kind === "post" && svc && creatorId && parsed.postId) {
         li.dataset.kdlPost = parsed.postId;
         li.dataset.kdlCreator = creatorId;
         li.dataset.kdlService = svc;
         li.dataset.kdlTitle = parsed.title || "";
       }
-      if (creatorId && parsed.kind !== "creator" && parsed.kind !== "done") li.setAttribute(`${MARK$4}-nested`, "");
+      if (creatorId && parsed.kind !== "creator" && parsed.kind !== "done") li.setAttribute(`${MARK$5}-nested`, "");
       const body2 = el("span", { className: "kdl-imp__text" });
       if (parsed.kind === "creator" && svc) {
         body2.append(t("importer.line.creator"), " ", el("a", { href: `/${svc}/user/${parsed.creatorId}`, textContent: parsed.title || "" }));
@@ -33340,8 +33461,8 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     });
   }
   function stats(section2) {
-    const kinds = Array.from(section2.querySelectorAll(`.log-list > [${MARK$4}]`)).map((li) => li.getAttribute(MARK$4));
-    const lines = Array.from(section2.querySelectorAll(`.log-list > [${MARK$4}]`)).map((li) => ORIGINAL.get(li) || "");
+    const kinds = Array.from(section2.querySelectorAll(`.log-list > [${MARK$5}]`)).map((li) => li.getAttribute(MARK$5));
+    const lines = Array.from(section2.querySelectorAll(`.log-list > [${MARK$5}]`)).map((li) => ORIGINAL.get(li) || "");
     const found = lines.map((l) => /found (\d+) (?:supported )?creator/i.exec(l)).find(Boolean);
     const skipped = lines.reduce((sum, l) => {
       var _a;
@@ -33371,7 +33492,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     if (!status2) return;
     const text2 = status2.textContent || "";
     const state2 = ((_a = STATE_BY_TEXT.find(([re]) => re.test(text2))) == null ? void 0 : _a[1]) || "waiting";
-    if (status2.getAttribute(`${MARK$4}-state`) !== state2) status2.setAttribute(`${MARK$4}-state`, state2);
+    if (status2.getAttribute(`${MARK$5}-state`) !== state2) status2.setAttribute(`${MARK$5}-state`, state2);
   }
   let filterKind = "all";
   let query = "";
@@ -33381,23 +33502,23 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
   const VIEW_KEY = "importer.view";
   function applyFilter(section2) {
     const q = query.trim().toLowerCase();
-    section2.querySelectorAll(`.log-list > [${MARK$4}]`).forEach((li) => {
-      const kind = li.getAttribute(MARK$4);
+    section2.querySelectorAll(`.log-list > [${MARK$5}]`).forEach((li) => {
+      const kind = li.getAttribute(MARK$5);
       const okKind = filterKind === "all" || filterKind === "posts" && kind === "post" || filterKind === "creators" && (kind === "creator" || kind === "done") || filterKind === "problems" && (kind === "error" || kind === "warn");
       const okText = !q || (ORIGINAL.get(li) || "").toLowerCase().includes(q);
-      li.toggleAttribute(`${MARK$4}-hidden`, !(okKind && okText));
+      li.toggleAttribute(`${MARK$5}-hidden`, !(okKind && okText));
     });
     renderEmpty(section2);
   }
   function firstError(section2) {
-    const li = section2.querySelector(`.log-list > [${MARK$4}="error"]`);
+    const li = section2.querySelector(`.log-list > [${MARK$5}="error"]`);
     const text2 = li && ORIGINAL.get(li) || "";
     return text2.length > 160 ? `${text2.slice(0, 157)}…` : text2;
   }
   function emptyMessage(section2) {
     var _a;
     if (query.trim()) return t("importer.empty.search", { query: query.trim() });
-    const state2 = (_a = section2.querySelector(`.import__status[${MARK$4}-state]`)) == null ? void 0 : _a.getAttribute(`${MARK$4}-state`);
+    const state2 = (_a = section2.querySelector(`.import__status[${MARK$5}-state]`)) == null ? void 0 : _a.getAttribute(`${MARK$5}-state`);
     const running2 = state2 === "running" || state2 === "waiting";
     const s = stats(section2);
     if (filterKind === "problems") return t("importer.empty.problems");
@@ -33415,11 +33536,11 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
   function renderEmpty(section2) {
     const list = section2.querySelector(".log-list");
     if (!list) return;
-    const shown2 = list.querySelector(`:scope > [${MARK$4}]:not([${MARK$4}-hidden])`);
-    const lines = list.querySelector(`:scope > [${MARK$4}]`);
-    let box = section2.querySelector(`[${MARK$4}="empty"]`);
+    const shown2 = list.querySelector(`:scope > [${MARK$5}]:not([${MARK$5}-hidden])`);
+    const lines = list.querySelector(`:scope > [${MARK$5}]`);
+    let box = section2.querySelector(`[${MARK$5}="empty"]`);
     const empty = !!lines && !shown2;
-    list.toggleAttribute(`${MARK$4}-empty`, empty);
+    list.toggleAttribute(`${MARK$5}-empty`, empty);
     if (!empty) {
       box == null ? void 0 : box.remove();
       return;
@@ -33427,7 +33548,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     const message = emptyMessage(section2);
     if (!box) {
       box = el("div", { className: "kdl-imp__empty" });
-      box.setAttribute(MARK$4, "empty");
+      box.setAttribute(MARK$5, "empty");
       box.setAttribute("role", "status");
       list.after(box);
     }
@@ -33481,7 +33602,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
       className: "kdl-imp__copy",
       onClick: () => {
         var _a;
-        const text2 = Array.from(section2.querySelectorAll(`.log-list > [${MARK$4}]`)).map((li) => ORIGINAL.get(li) || "").join("\n");
+        const text2 = Array.from(section2.querySelectorAll(`.log-list > [${MARK$5}]`)).map((li) => ORIGINAL.get(li) || "").join("\n");
         if (typeof GM_setClipboard === "function") GM_setClipboard(text2);
         else void ((_a = navigator.clipboard) == null ? void 0 : _a.writeText(text2));
         showMessage(t("importer.copied"), "success");
@@ -33513,7 +33634,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
       bar2.insertBefore(reverse, followBtn);
     }
     const tools = kitScope([summary, bar2], { className: "kdl-imp__tools" });
-    tools.setAttribute(MARK$4, "tools");
+    tools.setAttribute(MARK$5, "tools");
     return tools;
   }
   function renderSummary(section2, tools) {
@@ -33540,7 +33661,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
   }
   function refresh(section2) {
     var _a;
-    const tools = section2.querySelector(`[${MARK$4}="tools"]`);
+    const tools = section2.querySelector(`[${MARK$5}="tools"]`);
     if (!tools) return;
     tools.querySelectorAll(".kdl-imp__seg-item").forEach((item2) => {
       const on = item2.dataset.value === filterKind;
@@ -33554,7 +33675,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
       item2.setAttribute("aria-checked", String(on));
     });
     const list = section2.querySelector(".log-list");
-    if (list && list.getAttribute(`${MARK$4}-view`) !== view) list.setAttribute(`${MARK$4}-view`, view);
+    if (list && list.getAttribute(`${MARK$5}-view`) !== view) list.setAttribute(`${MARK$5}-view`, view);
     if (view === "cards") observeThumbs(section2);
     renderSummary(section2, tools);
     applyFilter(section2);
@@ -33717,19 +33838,19 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
 .kdl-imp-preview__id { color: var(--kdl-muted-foreground); font-family: var(--kdl-font-mono, monospace); font-size: 11px; }
 `;
   let lastCount = 0;
-  function enhance$2() {
+  function enhance$3() {
     const section2 = document.querySelector(SECTION$1);
     if (!section2) return;
-    if (!section2.hasAttribute(`${MARK$4}-root`)) {
+    if (!section2.hasAttribute(`${MARK$5}-root`)) {
       const stored2 = readStored(VIEW_KEY, "list");
       view = VIEWS.includes(stored2) ? stored2 : "list";
     }
     installHover();
     syncStatus(section2);
     const logs = section2.querySelector(".import__logs");
-    if (logs && !section2.querySelector(`[${MARK$4}="tools"]`)) {
+    if (logs && !section2.querySelector(`[${MARK$5}="tools"]`)) {
       logs.prepend(buildTools(section2));
-      section2.setAttribute(`${MARK$4}-root`, "");
+      section2.setAttribute(`${MARK$5}-root`, "");
     }
     enhanceLines(section2);
     refresh(section2);
@@ -33746,25 +33867,25 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     uninstallHover();
     thumbObserver == null ? void 0 : thumbObserver.disconnect();
     thumbObserver = null;
-    document.querySelectorAll(`[${MARK$4}-view]`).forEach((n) => n.removeAttribute(`${MARK$4}-view`));
+    document.querySelectorAll(`[${MARK$5}-view]`).forEach((n) => n.removeAttribute(`${MARK$5}-view`));
     document.querySelectorAll(".kdl-imp__reverse").forEach((reverse) => {
       var _a;
       reverse.classList.remove("kdl-imp__reverse");
       (_a = document.querySelector(".import__logs-head")) == null ? void 0 : _a.appendChild(reverse);
     });
-    document.querySelectorAll(`[${MARK$4}="tools"], [${MARK$4}="empty"]`).forEach((n) => n.remove());
-    document.querySelectorAll(`[${MARK$4}-empty]`).forEach((n) => n.removeAttribute(`${MARK$4}-empty`));
-    document.querySelectorAll(`.log-list > [${MARK$4}]`).forEach((li) => {
+    document.querySelectorAll(`[${MARK$5}="tools"], [${MARK$5}="empty"]`).forEach((n) => n.remove());
+    document.querySelectorAll(`[${MARK$5}-empty]`).forEach((n) => n.removeAttribute(`${MARK$5}-empty`));
+    document.querySelectorAll(`.log-list > [${MARK$5}]`).forEach((li) => {
       const text2 = ORIGINAL.get(li);
       if (text2 !== void 0) li.textContent = text2;
-      li.removeAttribute(MARK$4);
-      li.removeAttribute(`${MARK$4}-nested`);
-      li.removeAttribute(`${MARK$4}-hidden`);
+      li.removeAttribute(MARK$5);
+      li.removeAttribute(`${MARK$5}-nested`);
+      li.removeAttribute(`${MARK$5}-hidden`);
       li.removeAttribute("data-kdl-thumb-seen");
       ["kdlPost", "kdlCreator", "kdlService", "kdlTitle"].forEach((key) => delete li.dataset[key]);
     });
-    document.querySelectorAll(`[${MARK$4}-state]`).forEach((n) => n.removeAttribute(`${MARK$4}-state`));
-    document.querySelectorAll(`[${MARK$4}-root]`).forEach((n) => n.removeAttribute(`${MARK$4}-root`));
+    document.querySelectorAll(`[${MARK$5}-state]`).forEach((n) => n.removeAttribute(`${MARK$5}-state`));
+    document.querySelectorAll(`[${MARK$5}-root]`).forEach((n) => n.removeAttribute(`${MARK$5}-root`));
     lastCount = 0;
   }
   const prepared = /* @__PURE__ */ new WeakSet();
@@ -33788,24 +33909,24 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
   const SETUP_EVENTS = ["htmx:historyRestore", "htmx:afterSettle"];
   function mount() {
     SETUP_EVENTS.forEach((type) => window.addEventListener(type, resetBeforeSiteSetup, true));
-    enhance$2();
+    enhance$3();
   }
   function unmount() {
     SETUP_EVENTS.forEach((type) => window.removeEventListener(type, resetBeforeSiteSetup, true));
     undo$5();
   }
   const styles$2 = `
-${SECTION$1} .import__status[${MARK$4}-state] {
+${SECTION$1} .import__status[${MARK$5}-state] {
   display: inline-flex; align-items: center; gap: 6px; width: fit-content;
   padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600;
   border: 1px solid var(--kdl-border, #27272a); background: var(--kdl-secondary, #27272a); color: var(--kdl-foreground, #fafafa);
 }
-${SECTION$1} .import__status[${MARK$4}-state]::before { content: ''; width: 8px; height: 8px; border-radius: 9999px; background: currentColor; }
-${SECTION$1} .import__status[${MARK$4}-state="done"] { color: var(--kdl-success, #22c55e); border-color: color-mix(in srgb, var(--kdl-success, #22c55e) 40%, transparent); }
-${SECTION$1} .import__status[${MARK$4}-state="failed"] { color: var(--kdl-danger, #ef4444); border-color: color-mix(in srgb, var(--kdl-danger, #ef4444) 40%, transparent); }
-${SECTION$1} .import__status[${MARK$4}-state="running"] { color: var(--kdl-info, #3b82f6); border-color: color-mix(in srgb, var(--kdl-info, #3b82f6) 40%, transparent); }
-${SECTION$1} .import__status[${MARK$4}-state="running"]::before { animation: kdl-imp-pulse 1.2s ease-in-out infinite; }
-${SECTION$1} .import__status[${MARK$4}-state="waiting"] { color: var(--kdl-muted-foreground, #a1a1aa); }
+${SECTION$1} .import__status[${MARK$5}-state]::before { content: ''; width: 8px; height: 8px; border-radius: 9999px; background: currentColor; }
+${SECTION$1} .import__status[${MARK$5}-state="done"] { color: var(--kdl-success, #22c55e); border-color: color-mix(in srgb, var(--kdl-success, #22c55e) 40%, transparent); }
+${SECTION$1} .import__status[${MARK$5}-state="failed"] { color: var(--kdl-danger, #ef4444); border-color: color-mix(in srgb, var(--kdl-danger, #ef4444) 40%, transparent); }
+${SECTION$1} .import__status[${MARK$5}-state="running"] { color: var(--kdl-info, #3b82f6); border-color: color-mix(in srgb, var(--kdl-info, #3b82f6) 40%, transparent); }
+${SECTION$1} .import__status[${MARK$5}-state="running"]::before { animation: kdl-imp-pulse 1.2s ease-in-out infinite; }
+${SECTION$1} .import__status[${MARK$5}-state="waiting"] { color: var(--kdl-muted-foreground, #a1a1aa); }
 @keyframes kdl-imp-pulse { 50% { opacity: 0.3; transform: scale(0.7); } }
 
 ${SECTION$1} .kdl-imp__tools { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
@@ -33834,16 +33955,16 @@ ${SECTION$1} .kdl-imp__seg-item[data-checked] { background: var(--kdl-background
 ${SECTION$1} .kdl-imp__follow[data-on] { border-color: var(--kdl-ring); color: var(--kdl-foreground); }
 ${SECTION$1} .kdl-imp__follow:not([data-on]) { opacity: 0.7; }
 
-${SECTION$1} .log-list > [${MARK$4}] {
+${SECTION$1} .log-list > [${MARK$5}] {
   display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 5px 10px;
   border-radius: calc(var(--kdl-radius) - 2px); font-size: 13px; line-height: 1.45; list-style: none;
 }
-${SECTION$1} .log-list:has(> [${MARK$4}]) {
+${SECTION$1} .log-list:has(> [${MARK$5}]) {
   margin: 0; padding: 6px; border: 1px solid var(--kdl-border); border-radius: var(--kdl-radius); background: var(--kdl-card);
 }
-${SECTION$1} .log-list > [${MARK$4}] { color: var(--kdl-foreground); }
-${SECTION$1} .log-list > [${MARK$4}="info"], ${SECTION$1} .log-list > [${MARK$4}="skip"] { color: color-mix(in srgb, var(--kdl-foreground) 72%, transparent); }
-${SECTION$1} .log-list > [${MARK$4}]:hover { background: var(--kdl-accent); }
+${SECTION$1} .log-list > [${MARK$5}] { color: var(--kdl-foreground); }
+${SECTION$1} .log-list > [${MARK$5}="info"], ${SECTION$1} .log-list > [${MARK$5}="skip"] { color: color-mix(in srgb, var(--kdl-foreground) 72%, transparent); }
+${SECTION$1} .log-list > [${MARK$5}]:hover { background: var(--kdl-accent); }
 ${SECTION$1} .import__logs-head:not(:has(*)) { display: none; }
 ${SECTION$1} .kdl-imp__reverse {
   display: inline-flex; align-items: center; height: 2rem; margin: 0; padding: 0 0.75rem;
@@ -33851,61 +33972,61 @@ ${SECTION$1} .kdl-imp__reverse {
   background: var(--kdl-background); color: var(--kdl-foreground); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
 }
 ${SECTION$1} .kdl-imp__reverse:hover { background: var(--kdl-accent); }
-${SECTION$1} .log-list > [${MARK$4}-nested] { padding-left: 30px; }
-${SECTION$1} .log-list > [${MARK$4}-hidden] { display: none; }
-${SECTION$1} .log-list[${MARK$4}-empty] { display: none; }
+${SECTION$1} .log-list > [${MARK$5}-nested] { padding-left: 30px; }
+${SECTION$1} .log-list > [${MARK$5}-hidden] { display: none; }
+${SECTION$1} .log-list[${MARK$5}-empty] { display: none; }
 ${SECTION$1} .kdl-imp__empty {
   display: flex; align-items: flex-start; gap: 8px; padding: 14px 16px;
   border: 1px dashed var(--kdl-border); border-radius: var(--kdl-radius); background: var(--kdl-card);
   color: var(--kdl-muted-foreground); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
 }
 ${SECTION$1} .kdl-imp__empty .kdl-imp__icon { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 3px; }
-${SECTION$1} .log-list > [${MARK$4}] .kdl-imp__icon { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 3px; color: var(--kdl-muted-foreground); }
-${SECTION$1} .log-list > [${MARK$4}] .kdl-imp__text { min-width: 0; overflow-wrap: anywhere; }
-${SECTION$1} .log-list > [${MARK$4}] a { color: var(--kdl-foreground); text-decoration: underline; text-decoration-color: var(--kdl-border); text-underline-offset: 3px; }
-${SECTION$1} .log-list > [${MARK$4}] a:hover { text-decoration-color: currentColor; }
+${SECTION$1} .log-list > [${MARK$5}] .kdl-imp__icon { flex: 0 0 auto; width: 14px; height: 14px; margin-top: 3px; color: var(--kdl-muted-foreground); }
+${SECTION$1} .log-list > [${MARK$5}] .kdl-imp__text { min-width: 0; overflow-wrap: anywhere; }
+${SECTION$1} .log-list > [${MARK$5}] a { color: var(--kdl-foreground); text-decoration: underline; text-decoration-color: var(--kdl-border); text-underline-offset: 3px; }
+${SECTION$1} .log-list > [${MARK$5}] a:hover { text-decoration-color: currentColor; }
 ${SECTION$1} .kdl-imp__muted { color: var(--kdl-muted-foreground); font-size: 12px; }
-${SECTION$1} .log-list > [${MARK$4}="creator"] { margin-top: 6px; font-weight: 600; }
-${SECTION$1} .log-list > [${MARK$4}="creator"] .kdl-imp__icon { color: var(--kdl-foreground); }
-${SECTION$1} .log-list > [${MARK$4}="post"] .kdl-imp__icon, ${SECTION$1} .log-list > [${MARK$4}="done"] .kdl-imp__icon { color: var(--kdl-success); }
-${SECTION$1} .log-list > [${MARK$4}="done"] { font-weight: 600; }
-${SECTION$1} .log-list > [${MARK$4}="warn"] .kdl-imp__icon { color: var(--kdl-warning); }
-${SECTION$1} .log-list > [${MARK$4}="error"] { background: color-mix(in srgb, var(--kdl-danger) 10%, transparent); }
-${SECTION$1} .log-list > [${MARK$4}="error"] .kdl-imp__icon { color: var(--kdl-danger); }
+${SECTION$1} .log-list > [${MARK$5}="creator"] { margin-top: 6px; font-weight: 600; }
+${SECTION$1} .log-list > [${MARK$5}="creator"] .kdl-imp__icon { color: var(--kdl-foreground); }
+${SECTION$1} .log-list > [${MARK$5}="post"] .kdl-imp__icon, ${SECTION$1} .log-list > [${MARK$5}="done"] .kdl-imp__icon { color: var(--kdl-success); }
+${SECTION$1} .log-list > [${MARK$5}="done"] { font-weight: 600; }
+${SECTION$1} .log-list > [${MARK$5}="warn"] .kdl-imp__icon { color: var(--kdl-warning); }
+${SECTION$1} .log-list > [${MARK$5}="error"] { background: color-mix(in srgb, var(--kdl-danger) 10%, transparent); }
+${SECTION$1} .log-list > [${MARK$5}="error"] .kdl-imp__icon { color: var(--kdl-danger); }
 ${SECTION$1} .kdl-imp__view { display: inline-flex; align-items: center; justify-content: center; width: 2rem; padding: 0; }
 ${SECTION$1} .kdl-imp__view-icon { width: 14px; height: 14px; }
-${SECTION$1} .log-list > [${MARK$4}] > .kdl-imp__thumb { display: none; }
+${SECTION$1} .log-list > [${MARK$5}] > .kdl-imp__thumb { display: none; }
 
 /* Compact: dense rows, no icons, service lines dimmed */
-${SECTION$1} .log-list[${MARK$4}-view="compact"] > [${MARK$4}] { padding: 1px 8px; font-size: 12px; line-height: 1.5; }
-${SECTION$1} .log-list[${MARK$4}-view="compact"] > [${MARK$4}] .kdl-imp__icon { display: none; }
-${SECTION$1} .log-list[${MARK$4}-view="compact"] > [${MARK$4}-nested] { padding-left: 20px; }
-${SECTION$1} .log-list[${MARK$4}-view="compact"] > [${MARK$4}="creator"] { margin-top: 4px; }
-${SECTION$1} .log-list[${MARK$4}-view="compact"] > :is([${MARK$4}="info"], [${MARK$4}="skip"]) { color: var(--kdl-muted-foreground); }
+${SECTION$1} .log-list[${MARK$5}-view="compact"] > [${MARK$5}] { padding: 1px 8px; font-size: 12px; line-height: 1.5; }
+${SECTION$1} .log-list[${MARK$5}-view="compact"] > [${MARK$5}] .kdl-imp__icon { display: none; }
+${SECTION$1} .log-list[${MARK$5}-view="compact"] > [${MARK$5}-nested] { padding-left: 20px; }
+${SECTION$1} .log-list[${MARK$5}-view="compact"] > [${MARK$5}="creator"] { margin-top: 4px; }
+${SECTION$1} .log-list[${MARK$5}-view="compact"] > :is([${MARK$5}="info"], [${MARK$5}="skip"]) { color: var(--kdl-muted-foreground); }
 
 /* Cards: posts as thumbnail tiles in a grid, creator lines as group headings across it, the rest as rows */
-${SECTION$1} .log-list[${MARK$4}-view="cards"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}] { grid-column: 1 / -1; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] {
+${SECTION$1} .log-list[${MARK$5}-view="cards"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [${MARK$5}] { grid-column: 1 / -1; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] {
   grid-column: auto; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--kdl-border); background: var(--kdl-background);
 }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post]:hover { border-color: var(--kdl-hover-ring, var(--kdl-ring)); background: var(--kdl-background); }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] > .kdl-imp__icon { display: none; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] > .kdl-imp__thumb {
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post]:hover { border-color: var(--kdl-hover-ring, var(--kdl-ring)); background: var(--kdl-background); }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] > .kdl-imp__icon { display: none; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] > .kdl-imp__thumb {
   display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1; overflow: hidden;
   border-radius: calc(var(--kdl-radius) - 4px); background: var(--kdl-muted);
 }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] > .kdl-imp__thumb img { width: 100%; height: 100%; object-fit: cover; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] > .kdl-imp__thumb[data-state="loading"] { animation: kdl-imp-pulse-bg 1.2s ease-in-out infinite; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] > .kdl-imp__thumb img { width: 100%; height: 100%; object-fit: cover; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] > .kdl-imp__thumb[data-state="loading"] { animation: kdl-imp-pulse-bg 1.2s ease-in-out infinite; }
 ${SECTION$1} .kdl-imp__thumb-icon { width: 22px; height: 22px; color: var(--kdl-muted-foreground); }
 @keyframes kdl-imp-pulse-bg { 50% { opacity: 0.55; } }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] .kdl-imp__text { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.35; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [data-kdl-post] .kdl-imp__text a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-decoration: none; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > :is([${MARK$4}="info"], [${MARK$4}="skip"]) { padding-top: 2px; padding-bottom: 2px; font-size: 12px; }
-${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kdl-post]) { padding-left: 10px; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] .kdl-imp__text { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.35; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [data-kdl-post] .kdl-imp__text a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-decoration: none; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > :is([${MARK$5}="info"], [${MARK$5}="skip"]) { padding-top: 2px; padding-bottom: 2px; font-size: 12px; }
+${SECTION$1} .log-list[${MARK$5}-view="cards"] > [${MARK$5}-nested]:not([data-kdl-post]) { padding-left: 10px; }
 
 @media (max-width: 600px) {
-  ${SECTION$1} .log-list[${MARK$4}-view="cards"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  ${SECTION$1} .log-list[${MARK$5}-view="cards"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   ${SECTION$1} .kdl-imp__search { width: 100%; }
   ${SECTION$1} .kdl-imp__spacer { display: none; }
 }
@@ -33921,7 +34042,7 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
     requires: ["ui.shadcn"],
     styles: styles$2,
     mount,
-    update: enhance$2,
+    update: enhance$3,
     unmount,
     beforeSnapshot: undo$5
   };
@@ -34056,7 +34177,7 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
     return memory || known2;
   }
   const SECTION = ".site-section--favorites";
-  const MARK$3 = "data-kdl-favsearch";
+  const MARK$4 = "data-kdl-favsearch";
   const HIDE_ATTR = "data-kdl-favsearch-hidden";
   const MAX_SHOWN = 200;
   const SERVICE_NAMES = {
@@ -34128,14 +34249,14 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
     return card2;
   }
   function siteParts(section2) {
-    return Array.from(section2.querySelectorAll(`:scope > .card-list:not([${MARK$3}]), :scope .paginator, :scope > .no-results`));
+    return Array.from(section2.querySelectorAll(`:scope > .card-list:not([${MARK$4}]), :scope .paginator, :scope > .no-results`));
   }
   function showSite(section2) {
-    section2.querySelectorAll(`[${MARK$3}="results"]`).forEach((node2) => node2.remove());
+    section2.querySelectorAll(`[${MARK$4}="results"]`).forEach((node2) => node2.remove());
     section2.querySelectorAll(`[${HIDE_ATTR}]`).forEach((node2) => node2.removeAttribute(HIDE_ATTR));
   }
   function status(section2, text2) {
-    const line = section2.querySelector(`[${MARK$3}="status"]`);
+    const line = section2.querySelector(`[${MARK$4}="status"]`);
     if (line) {
       line.textContent = text2;
       line.hidden = !text2;
@@ -34162,17 +34283,17 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
     if (lastQuery !== query2 || !section2.isConnected) return;
     const found = list.filter((item2) => matchesQuery(keysOf(item2, kind, english), variants));
     siteParts(section2).forEach((node2) => node2.setAttribute(HIDE_ATTR, ""));
-    section2.querySelectorAll(`[${MARK$3}="results"]`).forEach((node2) => node2.remove());
+    section2.querySelectorAll(`[${MARK$4}="results"]`).forEach((node2) => node2.remove());
     const items2 = el("div", { className: "card-list__items" }, found.slice(0, MAX_SHOWN).map((item2) => kind === "artist" ? creatorCard(item2) : buildCard(item2)));
     const results = el("div", { className: `card-list card-list--legacy kdl-favsearch-results` }, [el("div", { className: "card-list__layout" }), items2]);
-    results.setAttribute(MARK$3, "results");
-    const anchor2 = section2.querySelector(`[${MARK$3}="box"]`);
+    results.setAttribute(MARK$4, "results");
+    const anchor2 = section2.querySelector(`[${MARK$4}="box"]`);
     anchor2 == null ? void 0 : anchor2.after(results);
     status(section2, found.length ? t("favsearch.found", { n: found.length, total: list.length }) + (found.length > MAX_SHOWN ? " " + t("favsearch.capped", { n: MAX_SHOWN }) : "") : t("favsearch.none", { total: list.length }));
   }
   function install() {
     const section2 = document.querySelector(SECTION);
-    if (!section2 || section2.querySelector(`[${MARK$3}="box"]`)) return;
+    if (!section2 || section2.querySelector(`[${MARK$4}="box"]`)) return;
     if (!section2.querySelector(".card-list, form.dropdowns")) return;
     ensureKit();
     const box = input({ type: "search", placeholder: t("favsearch.placeholder"), ariaLabel: t("favsearch.placeholder"), autocomplete: "off" });
@@ -34190,10 +34311,10 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
       if (event.key === "Enter") event.preventDefault();
     });
     const line = el("p", { className: "kdl-favsearch__status" });
-    line.setAttribute(MARK$3, "status");
+    line.setAttribute(MARK$4, "status");
     line.hidden = true;
     const scope = kitScope([box, line], { className: "kdl-favsearch" });
-    scope.setAttribute(MARK$3, "box");
+    scope.setAttribute(MARK$4, "box");
     const form = section2.querySelector("form.dropdowns");
     const header = section2.querySelector(".site-section__header");
     if (form) form.after(scope);
@@ -34206,7 +34327,7 @@ ${SECTION$1} .log-list[${MARK$4}-view="cards"] > [${MARK$4}-nested]:not([data-kd
     lists.clear();
     named.clear();
     document.querySelectorAll(SECTION).forEach(showSite);
-    document.querySelectorAll(`[${MARK$3}]`).forEach((node2) => node2.remove());
+    document.querySelectorAll(`[${MARK$4}]`).forEach((node2) => node2.remove());
   }
   const styles$1 = `
 ${SECTION} .kdl-favsearch { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 32rem; margin: 0 auto 12px; }
@@ -34829,14 +34950,14 @@ ${leaving}
       });
     }
   };
-  const CARD = ".dm-card";
-  const MARK$2 = "data-kdl-dm";
+  const CARD$1 = ".dm-card:not(.fancard-card)";
+  const MARK$3 = "data-kdl-dm";
   const LONG = "data-kdl-dm-long";
   const OURS = "kdl-dm-own";
   const LINES = { compact: "5", normal: "9", tall: "15" };
   let ctxRef$2 = null;
   let viewer = null;
-  let snapshotTimer$1 = 0;
+  let snapshotTimer$2 = 0;
   let resizeObserver = null;
   function creatorOf(card2) {
     var _a, _b, _c, _d, _e;
@@ -34845,14 +34966,36 @@ ${leaving}
     const match = /\/([^/]+)\/user\/([^/?#]+)/.exec(href);
     const remote = ((_a = card2.querySelector(".dms__remote-user-link")) == null ? void 0 : _a.href) || "";
     const serviceLabel = (((_b = card2.querySelector(".dm-card__service")) == null ? void 0 : _b.textContent) || "").replace(/[()]/g, "").trim();
-    return {
-      href,
-      service: (match == null ? void 0 : match[1]) || "",
-      id: (match == null ? void 0 : match[2]) || "",
-      name: ((_d = (_c = card2.querySelector(".dm-card__user")) == null ? void 0 : _c.textContent) == null ? void 0 : _d.trim()) || ((_e = link == null ? void 0 : link.textContent) == null ? void 0 : _e.trim()) || "",
-      remote,
-      serviceLabel
-    };
+    if (match || link) {
+      return {
+        href,
+        service: (match == null ? void 0 : match[1]) || "",
+        id: (match == null ? void 0 : match[2]) || "",
+        name: ((_d = (_c = card2.querySelector(".dm-card__user")) == null ? void 0 : _c.textContent) == null ? void 0 : _d.trim()) || ((_e = link == null ? void 0 : link.textContent) == null ? void 0 : _e.trim()) || "",
+        remote,
+        serviceLabel
+      };
+    }
+    const pageMatch = /^\/([^/]+)\/user\/([^/?#]+)/.exec(window.location.pathname);
+    if (pageMatch) {
+      const [, service2, id] = pageMatch;
+      const headerName = document.querySelector("h1.user-header__name, .user-header__name");
+      let name = "";
+      if (headerName) {
+        const clone = headerName.cloneNode(true);
+        clone.querySelectorAll("button, .kdl-scope, #kui-copy-username-btn").forEach((n) => n.remove());
+        name = (clone.textContent || "").replace(/\s+/g, " ").trim();
+      }
+      return {
+        href: `/${service2}/user/${id}`,
+        service: service2,
+        id,
+        name,
+        remote: "",
+        serviceLabel: service2.charAt(0).toUpperCase() + service2.slice(1)
+      };
+    }
+    return { href: "", service: "", id: "", name: "", remote: "", serviceLabel: "" };
   }
   function dateOf(card2) {
     const node2 = card2.querySelector(".dm-card__added, .dm-card__footer time") || card2.querySelector(".dm-card__footer");
@@ -34870,6 +35013,71 @@ ${leaving}
     }
     return box;
   }
+  function linkifyCardContent(content2) {
+    linkifyTextNodes(content2);
+    content2.querySelectorAll("a[href]").forEach((a) => {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer nofollow");
+    });
+  }
+  function extractLinksFrom(container2) {
+    if (!container2) return [];
+    const seen = /* @__PURE__ */ new Map();
+    container2.querySelectorAll("a[href]").forEach((a) => {
+      try {
+        if (!a.href || !a.protocol.startsWith("http")) return;
+        const glued = parseGluedUrl(a.href);
+        const url = new URL(glued.url).href;
+        const password = glued.password || a.dataset.kuiPassword || null;
+        if (!seen.has(url)) {
+          seen.set(url, { url, password });
+        } else if (password && !seen.get(url).password) {
+          seen.get(url).password = password;
+        }
+      } catch {
+      }
+    });
+    return Array.from(seen.values());
+  }
+  function buildLinkChip(item2) {
+    const urlObj = new URL(item2.url);
+    const brand = getServiceBrand(urlObj.hostname);
+    const chip2 = button({
+      href: item2.url,
+      target: "_blank",
+      variant: "outline",
+      size: "sm",
+      className: "kui-embed-button kdl-dmv__chip"
+    });
+    chip2.rel = "noopener noreferrer nofollow";
+    chip2.title = item2.url;
+    const dot = document.createElement("span");
+    dot.className = "kui-embed-dot";
+    dot.hidden = true;
+    if (brand.color) dot.style.setProperty("--kui-brand", brand.color);
+    const favicon = document.createElement("img");
+    favicon.alt = "";
+    favicon.src = `https://www.google.com/s2/favicons?sz=64&domain_url=${urlObj.origin}`;
+    favicon.onerror = () => {
+      favicon.remove();
+      dot.hidden = false;
+    };
+    const label2 = document.createElement("span");
+    label2.className = "kui-embed-button-text";
+    label2.textContent = brand.name;
+    chip2.append(favicon, dot, label2);
+    if (item2.password) {
+      chip2.appendChild(badge({ text: item2.password, icon: "key-round", variant: "secondary", className: "kui-embed-password" }));
+      chip2.title = `${item2.url}
+${t("kui.embeds.passwordTitle", { password: item2.password })}`;
+      chip2.addEventListener("click", () => {
+        void copyToClipboard(item2.password).then((ok) => {
+          showMessage(t(ok ? "kui.embeds.passwordCopied" : "kui.embeds.passwordCopyFailed"), ok ? "info" : "warning");
+        });
+      });
+    }
+    return chip2;
+  }
   function measure(cards2) {
     const long = cards2.map((card2) => {
       const body2 = card2.querySelector(".dm-card__body");
@@ -34880,34 +35088,188 @@ ${leaving}
       if (value !== null && card2.hasAttribute(LONG) !== value) card2.toggleAttribute(LONG, value);
     });
   }
-  function enhance$1() {
-    const cards2 = Array.from(document.querySelectorAll(`${CARD}:not([${MARK$2}])`));
+  function collectAllPageLinks() {
+    const seen = /* @__PURE__ */ new Map();
+    document.querySelectorAll(`${CARD$1} .dm-card__content`).forEach((content2) => {
+      extractLinksFrom(content2).forEach((item2) => {
+        if (!seen.has(item2.url)) seen.set(item2.url, item2);
+        else if (item2.password && !seen.get(item2.url).password) seen.get(item2.url).password = item2.password;
+      });
+    });
+    return Array.from(seen.values());
+  }
+  function openAllLinksDialog(links) {
+    ensureKit();
+    addKitStyles("kdl-dm-viewer-styles", VIEWER_STYLES);
+    const list = el("div", { className: "kdl-dmv__all-links" });
+    links.forEach((item2) => {
+      const row2 = el("div", { className: "kdl-dmv__link-row" }, [
+        buildLinkChip(item2),
+        el("a", { href: item2.url, target: "_blank", rel: "noopener noreferrer nofollow", className: "kdl-dmv__link-url" }, [item2.url])
+      ]);
+      list.append(row2);
+    });
+    const dlg = dialog({
+      title: t("dms.allLinksTitle", { count: links.length }),
+      size: "lg",
+      className: "kdl-dmv",
+      footer: [
+        button({
+          icon: "copy",
+          label: t("dms.copyAllLinks", { count: links.length }),
+          variant: "secondary",
+          size: "sm",
+          onClick: () => copyText(links.map((l) => l.url).join("\n"), t("dms.linksCopied", { count: links.length }))
+        })
+      ]
+    });
+    dlg.body.append(list);
+    dlg.open();
+  }
+  function syncToolbar() {
+    var _a;
+    const list = document.querySelector(`.card-list__items:has(> ${CARD$1})`);
+    if (!list) return;
+    const links = collectAllPageLinks();
+    const existing = (_a = list.parentElement) == null ? void 0 : _a.querySelector(".kdl-dm-toolbar");
+    if (!links.length) {
+      existing == null ? void 0 : existing.remove();
+      return;
+    }
+    if (existing) {
+      const copyBtn = existing.querySelector(".kdl-dm-toolbar-copy");
+      const showBtn = existing.querySelector(".kdl-dm-toolbar-show");
+      if (copyBtn) copyBtn.replaceChildren(kitIcon("copy"), document.createTextNode(t("dms.copyAllLinks", { count: links.length })));
+      if (showBtn) showBtn.replaceChildren(kitIcon("link"), document.createTextNode(t("dms.showAllLinks", { count: links.length })));
+      return;
+    }
+    ensureKit();
+    const bar2 = el("div", { className: `${OURS} kdl-dm-toolbar kdl-scope` }, [
+      button({
+        icon: "copy",
+        label: t("dms.copyAllLinks", { count: links.length }),
+        variant: "outline",
+        size: "sm",
+        className: "kdl-dm-toolbar-copy",
+        onClick: () => {
+          const current2 = collectAllPageLinks();
+          copyText(current2.map((l) => l.url).join("\n"), t("dms.linksCopied", { count: current2.length }));
+        }
+      }),
+      button({
+        icon: "link",
+        label: t("dms.showAllLinks", { count: links.length }),
+        variant: "outline",
+        size: "sm",
+        className: "kdl-dm-toolbar-show",
+        onClick: () => openAllLinksDialog(collectAllPageLinks())
+      })
+    ]);
+    list.before(bar2);
+  }
+  async function translateContainer(content2, btn, isTextOnly = false) {
+    if (content2.dataset.kdlDmOriginal !== void 0) {
+      content2.innerHTML = content2.dataset.kdlDmOriginal;
+      delete content2.dataset.kdlDmOriginal;
+      btn.dataset.state = "idle";
+      const label2 = t("kui.translate.translate");
+      btn.title = label2;
+      btn.setAttribute("aria-label", label2);
+      btn.replaceChildren(kitIcon("languages"), ...isTextOnly ? [] : [document.createTextNode(label2)]);
+      return;
+    }
+    const srcText = plainText(content2);
+    if (!srcText) return;
+    btn.disabled = true;
+    btn.replaceChildren(kitIcon("loader-circle", "kdl-ui-spin"));
+    try {
+      await getSettings();
+      const cacheKey2 = `${translationChain(state$1.settings).join()}:${state$1.settings.translationLanguage}:${srcText}`;
+      const translated = appState.translationCache[cacheKey2] ?? await translateText$1(srcText, state$1.settings);
+      appState.translationCache[cacheKey2] = translated;
+      content2.dataset.kdlDmOriginal = content2.innerHTML;
+      content2.innerText = translated;
+      btn.dataset.state = "translated";
+      const label2 = t("kui.translate.showOriginal");
+      btn.title = label2;
+      btn.setAttribute("aria-label", label2);
+      btn.replaceChildren(kitIcon("undo-2"), ...isTextOnly ? [] : [document.createTextNode(label2)]);
+    } catch (error) {
+      btn.dataset.state = "idle";
+      const label2 = t("kui.translate.translate");
+      btn.title = label2;
+      btn.setAttribute("aria-label", label2);
+      btn.replaceChildren(kitIcon("languages"), ...isTextOnly ? [] : [document.createTextNode(label2)]);
+      showMessage(t("kui.translate.failed", { message: error.message }), "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  function enhance$2() {
+    const cards2 = Array.from(document.querySelectorAll(`${CARD$1}:not([${MARK$3}])`));
+    const canTranslate = state$1.settings.showTranslateButton && isTranslationConfigured(state$1.settings);
     cards2.forEach((card2) => {
-      card2.setAttribute(MARK$2, "");
+      card2.setAttribute(MARK$3, "");
       const { service: service2, id } = creatorOf(card2);
       const header = card2.querySelector(".dm-card__header");
       header == null ? void 0 : header.prepend(avatar(service2, id, `${OURS} kdl-dm-avatar`));
+      const content2 = card2.querySelector(".dm-card__content");
+      if (content2) linkifyCardContent(content2);
       const footer = card2.querySelector(".dm-card__footer") || card2;
-      const read2 = el("button", { type: "button", className: `${OURS} kdl-dm-read` }, [t("dms.read")]);
-      footer.append(read2);
+      const actions = el("span", { className: `${OURS} kdl-dm-card-actions` });
+      const cardLinks = extractLinksFrom(content2);
+      if (cardLinks.length > 0) {
+        const copyLinksBtn = el("button", {
+          type: "button",
+          className: "kdl-dm-btn",
+          title: t("dms.copyCardLinks", { count: cardLinks.length }),
+          ariaLabel: t("dms.copyCardLinks", { count: cardLinks.length }),
+          onclick: (e) => {
+            e.stopPropagation();
+            copyText(cardLinks.map((l) => l.url).join("\n"), t("dms.linksCopied", { count: cardLinks.length }));
+          }
+        }, [kitIcon("link"), el("span", {}, [String(cardLinks.length)])]);
+        actions.append(copyLinksBtn);
+      }
+      if (canTranslate && content2) {
+        const trBtn = el("button", {
+          type: "button",
+          className: "kdl-dm-btn kdl-dm-translate",
+          title: t("kui.translate.translate"),
+          ariaLabel: t("kui.translate.translate"),
+          onclick: (e) => {
+            e.stopPropagation();
+            void translateContainer(content2, trBtn, true);
+          }
+        }, [kitIcon("languages")]);
+        actions.append(trBtn);
+      }
+      const read2 = el("button", { type: "button", className: "kdl-dm-read" }, [t("dms.read")]);
+      actions.append(read2);
+      footer.append(actions);
       resizeObserver == null ? void 0 : resizeObserver.observe(card2);
     });
     if (cards2.length) measure(cards2);
+    syncToolbar();
   }
   function undo$2() {
     if (viewer == null ? void 0 : viewer.handle.isOpen()) viewer.handle.close();
+    document.querySelectorAll(`${CARD$1} .dm-card__content[data-kdl-dm-original]`).forEach((content2) => {
+      content2.innerHTML = content2.dataset.kdlDmOriginal;
+      delete content2.dataset.kdlDmOriginal;
+    });
     document.querySelectorAll(`.${OURS}`).forEach((node2) => node2.remove());
-    document.querySelectorAll(`[${MARK$2}]`).forEach((card2) => {
-      card2.removeAttribute(MARK$2);
+    document.querySelectorAll(`[${MARK$3}]`).forEach((card2) => {
+      card2.removeAttribute(MARK$3);
       card2.removeAttribute(LONG);
     });
     resizeObserver == null ? void 0 : resizeObserver.disconnect();
   }
-  function copyText(text2) {
+  function copyText(text2, message = t("dms.copied")) {
     var _a;
     if (typeof GM_setClipboard === "function") GM_setClipboard(text2);
     else void ((_a = navigator.clipboard) == null ? void 0 : _a.writeText(text2));
-    showMessage(t("dms.copied"), "success");
+    showMessage(message, "success");
   }
   function plainText(content2) {
     const copy = content2.cloneNode(true);
@@ -34924,32 +35286,43 @@ ${leaving}
     const content2 = card2.querySelector(".dm-card__content");
     const title = handle2.element.querySelector(".kdl-ui-dialog__title");
     if (title) title.textContent = who2.name || t("dms.message");
-    const meta = el("div", { className: "kdl-dmv__meta" }, [
-      avatar(who2.service, who2.id, "kdl-dmv__avatar"),
-      el("div", { className: "kdl-dmv__who" }, [
-        el("div", { className: "kdl-dmv__name" }, [who2.name]),
-        el("div", { className: "kdl-dmv__sub" }, [[who2.serviceLabel, dateOf(card2)].filter(Boolean).join(" · ")])
-      ])
-    ]);
-    const links = el("div", { className: "kdl-dmv__links" }, [
+    const subText = [who2.serviceLabel, dateOf(card2)].filter(Boolean).join(" · ");
+    const hasMeta = !!(who2.name || subText || who2.service && who2.id);
+    const meta = hasMeta ? el("div", { className: "kdl-dmv__meta" }, [
+      who2.service && who2.id ? avatar(who2.service, who2.id, "kdl-dmv__avatar") : null,
+      who2.name || subText ? el("div", { className: "kdl-dmv__who" }, [
+        who2.name ? el("div", { className: "kdl-dmv__name" }, [who2.name]) : null,
+        subText ? el("div", { className: "kdl-dmv__sub" }, [subText]) : null
+      ]) : null
+    ]) : null;
+    const links = who2.href || who2.remote ? el("div", { className: "kdl-dmv__links" }, [
       who2.href ? button({ href: who2.href, label: t("dms.creator"), icon: "external-link", variant: "outline", size: "sm" }) : null,
       who2.remote ? button({ href: who2.remote, target: "_blank", label: who2.serviceLabel || t("dms.original"), icon: "link", variant: "ghost", size: "sm" }) : null
-    ]);
+    ]) : null;
     const text2 = el("div", { className: "kdl-dmv__content" });
     if (content2) {
       text2.append(...Array.from(content2.cloneNode(true).childNodes));
-      text2.querySelectorAll("a[href]").forEach((link) => {
-        link.setAttribute("target", "_blank");
-        link.setAttribute("rel", "noopener noreferrer nofollow");
-      });
+      linkifyCardContent(text2);
     }
-    handle2.body.replaceChildren(meta, links, text2);
+    const showChips = (ctxRef$2 == null ? void 0 : ctxRef$2.settings.get("linkChips")) !== false;
+    const extracted = showChips ? extractLinksFrom(text2) : [];
+    const chips = extracted.length > 0 ? el("div", { className: "kdl-dmv__chips" }, extracted.map(buildLinkChip)) : null;
+    handle2.body.replaceChildren(...[meta, links, chips, text2].filter(Boolean));
     handle2.body.scrollTop = 0;
-    const [prev, counter2, next, copy] = Array.from(handle2.footer.children);
+    const footerChildren = Array.from(handle2.footer.children);
+    const [prev, counter2, next, translateBtn, copy] = footerChildren;
     prev.disabled = index === 0;
     next.disabled = index >= cards2.length - 1;
     counter2.textContent = t("dms.position", { index: index + 1, total: cards2.length });
-    copy.onclick = () => content2 && copyText(plainText(content2));
+    if (translateBtn) {
+      const canTr = isTranslationConfigured(state$1.settings);
+      translateBtn.hidden = !canTr;
+      translateBtn.disabled = false;
+      translateBtn.dataset.state = "idle";
+      translateBtn.replaceChildren(kitIcon("languages"), document.createTextNode(t("kui.translate.translate")));
+      translateBtn.onclick = () => void translateContainer(text2, translateBtn);
+    }
+    copy.onclick = () => content2 && copyText(plainText(text2));
     card2.scrollIntoView({ block: "nearest" });
   }
   function step(delta) {
@@ -34964,11 +35337,12 @@ ${leaving}
     if (!ctx) return;
     ensureKit();
     addKitStyles("kdl-dm-viewer-styles", VIEWER_STYLES);
-    const cards2 = Array.from(document.querySelectorAll(`${CARD}[${MARK$2}]`));
+    const cards2 = Array.from(document.querySelectorAll(`${CARD$1}[${MARK$3}]`));
     const footer = [
       button({ icon: "chevron-left", variant: "outline", size: "icon", ariaLabel: t("dms.prev"), title: t("dms.prev"), onClick: () => step(-1) }),
       el("span", { className: "kdl-dmv__count" }),
       button({ icon: "chevron-right", variant: "outline", size: "icon", ariaLabel: t("dms.next"), title: t("dms.next"), onClick: () => step(1) }),
+      button({ icon: "languages", label: t("kui.translate.translate"), variant: "outline", size: "sm", className: "kdl-dmv__translate" }),
       button({ icon: "copy", label: t("dms.copy"), variant: "secondary", size: "sm", className: "kdl-dmv__copy" })
     ];
     const narrow = window.matchMedia("(max-width: 640px)").matches;
@@ -34997,10 +35371,10 @@ ${leaving}
     event.preventDefault();
     event.stopImmediatePropagation();
   }
-  function onClick(event) {
+  function onClick$1(event) {
     if (event.button !== 0 || event.defaultPrevented) return;
     const target2 = event.target;
-    const card2 = target2 == null ? void 0 : target2.closest(`${CARD}[${MARK$2}]`);
+    const card2 = target2 == null ? void 0 : target2.closest(`${CARD$1}[${MARK$3}]`);
     if (!card2) return;
     if (!(target2 == null ? void 0 : target2.closest(".kdl-dm-read")) && (target2 == null ? void 0 : target2.closest("a, button, input, select, textarea, video, audio"))) return;
     if (String(window.getSelection() || "").trim()) return;
@@ -35011,7 +35385,7 @@ ${leaving}
     var _a, _b;
     if (event.key !== "Enter") return;
     const body2 = (_b = (_a = event.target) == null ? void 0 : _a.closest) == null ? void 0 : _b.call(_a, ".dm-card__body");
-    const card2 = body2 == null ? void 0 : body2.closest(`${CARD}[${MARK$2}]`);
+    const card2 = body2 == null ? void 0 : body2.closest(`${CARD$1}[${MARK$3}]`);
     if (!card2) return;
     event.preventDefault();
     open(card2);
@@ -35019,10 +35393,10 @@ ${leaving}
   function syncLines(ctx) {
     const lines = LINES[ctx.settings.get("preview")] || LINES.normal;
     document.documentElement.style.setProperty("--kdl-dm-lines", lines);
-    measure(Array.from(document.querySelectorAll(`${CARD}[${MARK$2}]`)));
+    measure(Array.from(document.querySelectorAll(`${CARD$1}[${MARK$3}]`)));
   }
-  const STYLES$7 = `
-.card-list__items:has(> ${CARD}[${MARK$2}]) {
+  const STYLES$8 = `
+.card-list__items:has(> ${CARD$1}[${MARK$3}]) {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
   align-items: stretch;
@@ -35030,8 +35404,15 @@ ${leaving}
   width: 100%;
   max-width: none !important;
 }
-.card-list:has(${CARD}[${MARK$2}]) { max-width: none !important; width: 100%; }
-${CARD}[${MARK$2}] {
+.card-list:has(${CARD$1}[${MARK$3}]) { max-width: none !important; width: 100%; }
+.kdl-dm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+${CARD$1}[${MARK$3}] {
   display: flex !important;
   flex-direction: column;
   width: auto !important;
@@ -35040,8 +35421,8 @@ ${CARD}[${MARK$2}] {
   margin: 0 !important;
   cursor: pointer;
 }
-${CARD}[${MARK$2}] > * { padding-left: 16px !important; padding-right: 16px !important; }
-${CARD}[${MARK$2}] .dm-card__header {
+${CARD$1}[${MARK$3}] > * { padding-left: 16px !important; padding-right: 16px !important; }
+${CARD$1}[${MARK$3}] .dm-card__header {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -35050,9 +35431,9 @@ ${CARD}[${MARK$2}] .dm-card__header {
   padding-bottom: 4px !important;
   border: 0 !important;
 }
-${CARD}[${MARK$2}] .dm-card__header a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
-${CARD}[${MARK$2}] .dm-card__user { font-size: 14px; font-weight: 600; }
-${CARD}[${MARK$2}] .dm-card__service { font-size: 12px; opacity: 0.7; }
+${CARD$1}[${MARK$3}] .dm-card__header a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+${CARD$1}[${MARK$3}] .dm-card__user { font-size: 14px; font-weight: 600; }
+${CARD$1}[${MARK$3}] .dm-card__service { font-size: 12px; opacity: 0.7; }
 .kdl-dm-avatar {
   flex: 0 0 auto;
   width: 36px;
@@ -35062,7 +35443,7 @@ ${CARD}[${MARK$2}] .dm-card__service { font-size: 12px; opacity: 0.7; }
   overflow: hidden;
 }
 .kdl-dm-avatar > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-${CARD}[${MARK$2}] .dm-card__body {
+${CARD$1}[${MARK$3}] .dm-card__body {
   flex: 1 1 auto;
   max-height: calc(var(--kdl-dm-lines, 9) * 1.55em + 8px);
   padding-top: 4px !important;
@@ -35072,13 +35453,13 @@ ${CARD}[${MARK$2}] .dm-card__body {
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
-${CARD}[${MARK$2}][${LONG}] .dm-card__body {
+${CARD$1}[${MARK$3}][${LONG}] .dm-card__body {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
 }
-${CARD}[${MARK$2}] .dm-card__body img { max-width: 100%; height: auto; }
-${CARD}[${MARK$2}] .dm-card__content p { margin: 0 0 0.5em; }
-${CARD}[${MARK$2}] .dm-card__footer {
+${CARD$1}[${MARK$3}] .dm-card__body img { max-width: 100%; height: auto; }
+${CARD$1}[${MARK$3}] .dm-card__content p { margin: 0 0 0.5em; }
+${CARD$1}[${MARK$3}] .dm-card__footer {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -35089,8 +35470,16 @@ ${CARD}[${MARK$2}] .dm-card__footer {
   font-size: 12px;
   opacity: 0.85;
 }
-.kdl-dm-read {
+.kdl-dm-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+}
+.kdl-dm-read, .kdl-dm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 10px;
   border: 1px solid var(--kdl-border, rgba(127, 127, 127, 0.4));
   border-radius: calc(var(--kdl-radius, 8px) - 2px);
@@ -35100,13 +35489,16 @@ ${CARD}[${MARK$2}] .dm-card__footer {
   font-weight: 500;
   cursor: pointer;
 }
-.kdl-dm-read:hover { background: var(--kdl-accent, rgba(127, 127, 127, 0.2)); }
-${CARD}[${MARK$2}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
+.kdl-dm-btn { padding: 4px 8px; }
+.kdl-dm-btn svg { width: 13px; height: 13px; }
+.kdl-dm-read:hover, .kdl-dm-btn:hover { background: var(--kdl-accent, rgba(127, 127, 127, 0.2)); }
+${CARD$1}[${MARK$3}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
 `;
   const VIEWER_STYLES = `
 .kdl-ui-sheet.kdl-dmv.kdl-ui-sheet--right { width: min(620px, 100vw); max-width: 620px; }
-.kdl-dmv .kdl-ui-dialog__footer { justify-content: flex-start; align-items: center; }
-.kdl-dmv .kdl-dmv__copy { margin-left: auto; }
+.kdl-dmv .kdl-ui-dialog__footer { justify-content: flex-start; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kdl-dmv .kdl-dmv__translate { margin-left: auto; }
+.kdl-dmv .kdl-dmv__translate[hidden] + .kdl-dmv__copy { margin-left: auto; }
 .kdl-dmv__count { min-width: 5ch; font-size: 13px; color: var(--kdl-muted-foreground); text-align: center; font-variant-numeric: tabular-nums; }
 .kdl-dmv__meta { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .kdl-dmv__avatar { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 9999px; background: var(--kdl-muted); overflow: hidden; }
@@ -35114,7 +35506,18 @@ ${CARD}[${MARK$2}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
 .kdl-dmv__who { min-width: 0; }
 .kdl-dmv__name { font-size: 15px; font-weight: 600; }
 .kdl-dmv__sub { font-size: 12px; color: var(--kdl-muted-foreground); }
-.kdl-dmv__links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.kdl-dmv__links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.kdl-dmv__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.kdl-dmv__chip { max-width: 260px; text-decoration: none; }
+.kdl-dmv__chip img, .kdl-dmv__chip .kui-embed-dot { width: 14px; height: 14px; flex-shrink: 0; border-radius: 3px; object-fit: contain; }
+.kdl-dmv__chip .kui-embed-dot { width: 8px; height: 8px; margin: 0 3px; border-radius: 9999px; background: var(--kui-brand, var(--kdl-muted-foreground)); }
+.kdl-dmv__chip .kui-embed-button-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kdl-dmv__chip .kui-embed-password { max-width: 120px; overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 500; }
+.kdl-dmv__all-links { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+.kdl-dmv__link-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.kdl-dmv__link-row .kdl-dmv__chip { flex-shrink: 0; }
+.kdl-dmv__link-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--kdl-muted-foreground); text-decoration: none; }
+.kdl-dmv__link-url:hover { color: var(--kdl-foreground); text-decoration: underline; }
 .kdl-dmv__content {
   padding: 14px 16px;
   border: 1px solid var(--kdl-border);
@@ -35135,7 +35538,7 @@ ${CARD}[${MARK$2}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
   const dmsViewerModule = {
     id: "dms.viewer",
     name: "Messages as cards",
-    description: "On DM pages: messages become a grid of even cards with an avatar and a short preview; a click opens the whole message in a side panel or a dialog, with previous / next and copy.",
+    description: "On DM and announcement pages: messages become a grid of even cards with an avatar, clickable links, translation, and a short preview; a click opens the whole message in a side panel or a dialog.",
     group: "Lists",
     pages: "any",
     defaultEnabled: true,
@@ -35153,9 +35556,16 @@ ${CARD}[${MARK$2}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
         type: "select",
         default: "sheet",
         options: [{ value: "sheet", label: "Side panel" }, { value: "dialog", label: "Dialog" }]
+      },
+      {
+        key: "linkChips",
+        label: "Show links as chips",
+        hint: "Extract external links as clickable chips at the top of the message while keeping the original text intact.",
+        type: "boolean",
+        default: true
       }
     ],
-    styles: STYLES$7,
+    styles: STYLES$8,
     mount(ctx) {
       ctxRef$2 = ctx;
       if (typeof ResizeObserver === "function") {
@@ -35163,13 +35573,16 @@ ${CARD}[${MARK$2}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
       }
       syncLines(ctx);
       ctx.settings.onChange("preview", () => syncLines(ctx));
-      enhance$1();
-      document.addEventListener("click", onClick);
+      ctx.settings.onChange("linkChips", () => {
+        if (viewer) render$2();
+      });
+      enhance$2();
+      document.addEventListener("click", onClick$1);
       document.addEventListener("keydown", onKeyOpen);
       ctx.onCleanup(() => {
-        document.removeEventListener("click", onClick);
+        document.removeEventListener("click", onClick$1);
         document.removeEventListener("keydown", onKeyOpen);
-        clearTimeout(snapshotTimer$1);
+        clearTimeout(snapshotTimer$2);
         undo$2();
         resizeObserver = null;
         document.documentElement.style.removeProperty("--kdl-dm-lines");
@@ -35177,10 +35590,142 @@ ${CARD}[${MARK$2}]:not([${LONG}]) .kdl-dm-read { opacity: 0.6; }
       });
     },
     update() {
-      enhance$1();
+      enhance$2();
     },
     beforeSnapshot() {
       undo$2();
+      snapshotTimer$2 = window.setTimeout(enhance$2, 0);
+    }
+  };
+  const CARD = "article.fancard-card";
+  const LINK = "a.fancard-card__link";
+  const MARK$2 = "data-kdl-fancard";
+  const OWN$4 = "kdl-fancard-own";
+  let snapshotTimer$1 = 0;
+  function enhance$1() {
+    const links = Array.from(document.querySelectorAll(`${CARD}:not([${MARK$2}]) ${LINK}`));
+    if (!links.length) return;
+    ensureKit();
+    links.forEach((link) => {
+      const card2 = link.closest(CARD);
+      if (!card2 || card2.hasAttribute(MARK$2)) return;
+      card2.setAttribute(MARK$2, "");
+      const body2 = card2.querySelector(".dm-card__body") || card2;
+      const actions = document.createElement("div");
+      actions.className = `kui-thumb-actions kdl-scope ${OWN$4}`;
+      const downloadText = t("kui.media.downloadOriginal");
+      const download2 = tooltip(
+        button({
+          href: link.href,
+          target: "_blank",
+          icon: "download",
+          variant: "secondary",
+          size: "icon",
+          download: true,
+          ariaLabel: downloadText,
+          className: "kui-action-btn"
+        }),
+        { text: downloadText, side: "left" }
+      );
+      const lens = lensSearchButtons({ url: () => link.href, side: "left" });
+      [download2, lens.search, lens.ask].forEach((action) => {
+        action.addEventListener("click", (e) => e.stopPropagation());
+        actions.appendChild(action);
+      });
+      body2.appendChild(actions);
+    });
+  }
+  function strip$2() {
+    document.querySelectorAll(`.${OWN$4}`).forEach((node2) => node2.remove());
+    document.querySelectorAll(`[${MARK$2}]`).forEach((node2) => node2.removeAttribute(MARK$2));
+  }
+  function onClick(event) {
+    if (event.button !== 0 || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target2 = event.target;
+    if (target2 == null ? void 0 : target2.closest(`.${OWN$4}`)) return;
+    const link = target2 == null ? void 0 : target2.closest(`${CARD}[${MARK$2}] ${LINK}`);
+    if (!link) return;
+    event.preventDefault();
+    const links = Array.from(document.querySelectorAll(`${CARD}[${MARK$2}] ${LINK}`));
+    const index = Math.max(0, links.indexOf(link));
+    lightboxModule.open(links, index);
+  }
+  const STYLES$7 = `
+.card-list__items:has(> ${CARD}[${MARK$2}]) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: none !important;
+}
+.card-list:has(${CARD}[${MARK$2}]) { max-width: none !important; width: 100%; }
+${CARD}[${MARK$2}] {
+  display: flex !important;
+  flex-direction: column;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+}
+${CARD}[${MARK$2}] .dm-card__body {
+  position: relative;
+  flex: 1 1 auto;
+  padding: 0 !important;
+  overflow: hidden;
+}
+${CARD}[${MARK$2}] ${LINK} {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+${CARD}[${MARK$2}] ${LINK} img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+${CARD}[${MARK$2}]:hover ${LINK} img {
+  transform: scale(1.02);
+}
+${CARD}[${MARK$2}] .dm-card__body:is(:hover, :focus-within) .kui-thumb-actions {
+  opacity: 1;
+}
+${CARD}[${MARK$2}] .dm-card__footer {
+  padding: 8px 12px !important;
+  border: 0 !important;
+  font-size: 12px;
+  opacity: 0.85;
+}
+@media (hover: none), (pointer: coarse) {
+  ${CARD}[${MARK$2}] .kui-thumb-actions { opacity: 1; }
+}
+`;
+  const fancardsModule = {
+    id: "kui.fancards",
+    name: "Fancards gallery",
+    description: "On creator fancards pages: opens cards in the image viewer with download, Google Lens search and image translation on hover.",
+    group: "Lists",
+    pages: ["creator"],
+    defaultEnabled: true,
+    styles: STYLES$7,
+    mount(ctx) {
+      enhance$1();
+      document.addEventListener("click", onClick);
+      ctx.onCleanup(() => {
+        document.removeEventListener("click", onClick);
+        clearTimeout(snapshotTimer$1);
+        lightboxModule.close();
+        strip$2();
+      });
+    },
+    update() {
+      enhance$1();
+    },
+    beforeSnapshot() {
+      strip$2();
       snapshotTimer$1 = window.setTimeout(enhance$1, 0);
     }
   };
@@ -37625,6 +38170,7 @@ ${ORDER_CONTROLS_STYLE}
     pageTransitionsModule,
     navPrefetchModule,
     dmsViewerModule,
+    fancardsModule,
     hiddenCreatorsModule,
     downloadByTagsModule,
     similarCreatorsModule,

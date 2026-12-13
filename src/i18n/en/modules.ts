@@ -41,6 +41,11 @@ export default {
   'dms.copy': 'Copy text',
   'dms.copied': 'Message copied',
   'dms.position': '{index} / {total}',
+  'dms.copyCardLinks': 'Copy {count, plural, one{# link} other{# links}}',
+  'dms.copyAllLinks': 'Copy all links ({count})',
+  'dms.showAllLinks': 'All links ({count})',
+  'dms.allLinksTitle': 'Links ({count})',
+  'dms.linksCopied': '{count, plural, one{# link copied} other{# links copied}}',
   // creators.xlinks
   'xlinks.pixiv': 'Pixiv',
   'xlinks.ehArtist': 'E-Hentai: {name}',

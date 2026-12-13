@@ -4,6 +4,20 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.17] - 2026-12-13
+
+### Added
+- DMs and announcements: extracted external link chips above the message body (with original text and links kept intact; toggleable in module settings), message translation (both on cards and in the viewer), quick "Copy links" buttons on cards, and a toolbar to copy or browse all links on the page.
+- Fancards (`/{service}/user/{id}/fancards`): opens cards in the script's image lightbox on click and adds download, Google Lens search, and Ask AI buttons on hover.
+
+### Changed
+- Post Downloads section: compact grid with single-line truncated filenames, temporary-file clock indicators (`post__relay-clock`) moved cleanly inside each attachment button, and long lists (> 12 files) collapsed behind a "Show all" toggle with a file count summary.
+- Archive size-limit notice (`.post__missing-stats`) is now grouped inside the Downloads section and styled as a warning callout.
+
+### Fixed
+- Creator grids: single-card search results and incomplete rows shorter than one full row now center properly, and last-row centering runs synchronously before paint without delay.
+- Creator announcements and DM viewer: author avatar, name, and service are now read from the creator page when cards have no header, avoiding an empty gap in the modal; plain-text URLs in announcements are now linkified.
+
 ## [2.2.16] - 2026-12-04
 
 ### Changed
