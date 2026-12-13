@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.21] - 2026-12-13
+
+### Fixed
+- DMs and announcements: fixed link chip text color on cards (no longer overridden by site/visited link colors on dark themes).
+
 ## [2.2.20] - 2026-12-13
 
 ### Fixed

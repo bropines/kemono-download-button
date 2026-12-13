@@ -692,13 +692,16 @@ ${CARD}[${MARK}] .dm-card__footer {
   padding-top: 6px !important;
   padding-bottom: 2px !important;
 }
-.kdl-dm-chips .kdl-dmv__chip {
+.kdl-dm-chips .kdl-dmv__chip,
+.kdl-dm-chips .kdl-dmv__chip:visited {
   height: 26px;
   min-height: 26px;
   max-width: 180px;
   padding: 0 8px;
+  color: var(--kdl-foreground, inherit) !important;
   font-size: 12px;
   gap: 5px;
+  text-decoration: none;
 }
 .kdl-dm-chips .kdl-dmv__chip img, .kdl-dm-chips .kdl-dmv__chip .kui-embed-dot {
   width: 13px;
