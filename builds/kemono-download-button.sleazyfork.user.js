@@ -30,7 +30,7 @@
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
 // @run-at       document-start
-// @require      https://cdn.jsdelivr.net/npm/fflate@0.8.4/umd/index.js
+// @require      https://cdn.jsdelivr.net/npm/fflate@0.8.3/umd/index.js
 // @require      https://cdn.jsdelivr.net/npm/wanakana@5.3.1/wanakana.min.js
 // ==/UserScript==
 
