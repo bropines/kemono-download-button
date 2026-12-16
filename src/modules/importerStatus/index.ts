@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 // Import status page (/importer/status/<id>): the site polls the API and appends plain log lines to
 // <ol class="log-list">, and writes the status as text. This module reads both and adds, on top:
 // - a coloured status badge (data-state on the status cell),
@@ -530,7 +531,7 @@ function enhance(): void {
     const list = section.querySelector('.log-list');
     const reversed = list?.classList.contains('log-list--reversed');
     const target = reversed ? list?.firstElementChild : list?.lastElementChild;
-    (target as HTMLElement | null)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    (target as HTMLElement | null)?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
   }
   lastCount = count;
 }

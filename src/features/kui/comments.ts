@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 import type { IconName } from '../../config/icons';
 import { readStored, writeStored } from '../../state/gmStorage';
 import { SELECTORS } from '../../config/selectors';
@@ -284,7 +285,7 @@ function bindDelegatedListeners(): void {
     }
 
     if (control.dataset.kuiCommentsScroll) {
-      container.scrollBy({ left: Number(control.dataset.kuiCommentsScroll) * container.clientWidth * 0.9, behavior: 'smooth' });
+      container.scrollBy({ left: Number(control.dataset.kuiCommentsScroll) * container.clientWidth * 0.9, behavior: reducedMotion() ? 'instant' : 'smooth' });
       return;
     }
     if (control.dataset.kuiCommentsLayout) {

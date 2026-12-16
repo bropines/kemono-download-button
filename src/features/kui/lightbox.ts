@@ -1,3 +1,4 @@
+import { wheelPager } from './wheelPager';
 // The image viewer: the kit's lightbox (showing, zoom and gestures, paging, keys, focus, page scroll) with this
 // script's toolbar buttons and its Lens translation, shown through setDisplay() and set up in the layer slot.
 import { KUI_STORAGE_KEYS } from '../../config/storage';
@@ -63,10 +64,12 @@ export const lightboxModule = {
     if (this.isActive || !links.length) return;
     this.translateMode = translated && state.settings.showImageTranslateButton;
     addKitStyles('kui-lightbox', lensPanelStyles);
+    const wheel = new AbortController();
     this.box = lightbox<HTMLAnchorElement>({
       // thumb: the post's own preview, already loaded, shows at once while the original comes in
       items: links.map((link) => ({ src: link.dataset.originalPath || link.href, fallback: link.href, thumb: link.querySelector('img')?.currentSrc || undefined, data: link })),
       index,
+      animate: !state.settings.viewerDisableAnimations,
       label: t('kui.lightbox.label'),
       hints: { previous: t('kui.lightbox.previousHint'), next: t('kui.lightbox.nextHint') },
       labels: { retry: () => t('kui.lightbox.retry') },
@@ -78,11 +81,16 @@ export const lightboxModule = {
         // After the original, so the translation is made from the address that actually loaded
         this.requestRender('final');
       },
-      onOpen: () => {
+      onOpen: (box) => {
+        if (state.settings.viewerWheelPaging && links.length > 1) {
+          const page = wheelPager(() => box.prev(), () => box.next());
+          box.view()?.element.addEventListener('wheel', page, { capture: true, passive: false, signal: wheel.signal });
+        }
         if (this.panel) this.setPanelOpen(readStored(KUI_STORAGE_KEYS.LENS_PANEL_OPEN, false));
         this.addListeners();
       },
       onClose: () => {
+        wheel.abort();
         this.removeListeners();
         this.lensSearch?.closeAsk();
         this.wantedRender = null;

@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 // Search across every tab of the Settings dialog.
 //
 // The index is the rendered dialog itself: on the first query every tab is rendered, then each query walks the
@@ -221,7 +222,7 @@ export function createSettingsSearch(options: Options): SettingsSearch {
     const trigger = panel ? triggerOf(panel) : null;
     if (trigger && trigger.getAttribute('aria-selected') !== 'true') trigger.click();
     trigger?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion();
     requestAnimationFrame(() => {
       node.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       flash(node);

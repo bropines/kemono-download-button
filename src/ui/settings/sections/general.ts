@@ -1,3 +1,4 @@
+import { applyMotion } from '../../../core/motion';
 import { clearAllCache, getCacheStats } from '../../../services/cacheService';
 import { clearApiCache, getApiCacheStats } from '../../../api/apiCache';
 import { kuiState, setVerboseDebugMode } from '../../../state/kuiState';
@@ -153,6 +154,9 @@ registerSettingsSection({
   order: 10,
   render(container) {
     container.append(
+      section(t('settings.general.motionSection'), [
+        settingSwitch('disableAnimations', t('settings.general.motion'), t('settings.general.motionHint'), applyMotion),
+      ], { icon: 'settings' }),
       layoutSection(),
       languageSection(),
       section(t('settings.general.sessionSection'), [

@@ -4,6 +4,9 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+- Added optional mouse-wheel paging in the image viewer. Ctrl+wheel still zooms (#1).
+- Added separate switches to disable viewer or site-wide animations. Limited card transitions to the first 24 cards and removed the page exit filter.
+
 ## [2.2.22] - 2026-12-13
 
 ### Added

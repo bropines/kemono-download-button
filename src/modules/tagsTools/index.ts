@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 // Tag cloud tools: search, sort, group by first letter with a jump bar, and a script filter, on
 // /posts/tags (page "list") and /<service>/user/<id>/tags (page "creator").
 //
@@ -352,7 +353,7 @@ function renderJumpBar(letters: Map<string, number> | null): void {
             limit = Infinity;
             apply(false);
           }
-          document.getElementById(headingId(letter))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          document.getElementById(headingId(letter))?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' });
         },
       })
     )

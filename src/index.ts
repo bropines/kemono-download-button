@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.22
+// @version      2.2.23
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -46,10 +46,13 @@ import { isPreloadStyleInstalled } from './ui/components/preloadStyle';
 import { ensureStylesInjected } from './modules/core';
 import { installLanguageRuntime } from './i18n/live';
 
+import { initMotion } from './core/motion';
+
 export { ensureStylesInjected };
 
 ensureStylesInjected();
 migrateLegacyKeys();
+initMotion();
 registerBuiltinModules();
 // The script starts with the document: styles go in before the first paint, the rest waits for the DOM
 bootEarly();

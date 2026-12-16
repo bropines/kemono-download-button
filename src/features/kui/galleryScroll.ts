@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 /** Reveal an active thumbnail without scrolling the document or other ancestor containers. */
 export function revealGalleryThumbnail(list: HTMLElement, thumbnail: HTMLElement): void {
   if (!list.isConnected || !thumbnail.isConnected || !list.clientWidth || !list.clientHeight) return;
@@ -13,5 +14,5 @@ export function revealGalleryThumbnail(list: HTMLElement, thumbnail: HTMLElement
   const dx = list.scrollWidth > list.clientWidth
     ? item.left < left ? item.left - left : item.right > right ? item.right - right : 0
     : 0;
-  if (dx || dy) list.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
+  if (dx || dy) list.scrollBy({ left: dx, top: dy, behavior: reducedMotion() ? 'instant' : 'smooth' });
 }

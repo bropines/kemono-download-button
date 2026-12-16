@@ -5,7 +5,11 @@ const ts = require('typescript');
 
 const source = fs.readFileSync('src/features/kui/galleryScroll.ts', 'utf8');
 const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-const sandbox = { exports: {} };
+let reduce = false;
+const sandbox = { exports: {}, require(name) {
+  assert.equal(name, '../../core/motion');
+  return { reducedMotion: () => reduce };
+} };
 vm.runInNewContext(js, sandbox);
 const { revealGalleryThumbnail } = sandbox.exports;
 const calls = [];
@@ -27,6 +31,9 @@ list.scrollWidth = 300;
 bounds = { top: 1010, bottom: 1090, left: 130, right: 170 };
 revealGalleryThumbnail(list, thumbnail);
 assert.deepEqual(calls.pop(), { left: 50, top: 0, behavior: 'smooth' }, 'mobile moves only the horizontal list');
+reduce = true;
+revealGalleryThumbnail(list, thumbnail);
+assert.equal(calls.pop().behavior, 'instant');
 list.clientWidth = 0;
 revealGalleryThumbnail(list, thumbnail);
 assert.equal(calls.length, 0, 'collapsed list is not scrolled');

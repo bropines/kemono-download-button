@@ -32,6 +32,10 @@ registerSettingsSection({
       },
     });
     container.append(
+      section(t('settings.images.viewer'), [
+        settingSwitch('viewerWheelPaging', t('settings.images.wheel'), t('settings.images.wheelHint')),
+        settingSwitch('viewerDisableAnimations', t('settings.images.static'), t('settings.images.staticHint')),
+      ], { icon: 'image' }),
       section(t('settings.images.section'), [
         settingSwitch(
           'showImageTranslateButton',

@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 import { SELECTORS } from '../../config/selectors';
 import { isCloaked } from '../../core/cloak';
 import { t } from '../../i18n';
@@ -70,7 +71,6 @@ interface ClampState {
 
 let current: ClampState | null = null;
 
-const reducedMotion = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function openFullText(content: HTMLElement): void {
   addKitStyles('kui-post-text', DIALOG_STYLES);

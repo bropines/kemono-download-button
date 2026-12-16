@@ -337,14 +337,14 @@ async function render(ctx: ModuleContext): Promise<void> {
 
 const STYLES = `
 /* Loading placeholders (see placeholder()) */
-.${OWN}__ph { display: block; flex: 0 0 auto; border-radius: var(--kdl-radius); background: linear-gradient(90deg, var(--kdl-muted) 0%, color-mix(in srgb, var(--kdl-muted) 55%, var(--kdl-foreground) 8%) 50%, var(--kdl-muted) 100%) 0 0 / 200% 100%; animation: kdl-ov-shimmer 1.4s ease-in-out infinite; }
+.${OWN}__ph { display: block; flex: 0 0 auto; border-radius: var(--kdl-radius); background: var(--kdl-muted); animation: kdl-ov-shimmer 1.4s ease-in-out infinite; }
 .${OWN}__ph-title { width: 110px; height: 14px; margin-right: auto; border-radius: 4px; }
 .${OWN}__ph-toggle { flex: 0 0 auto; width: 36px; height: 36px; margin: -8px 0 -8px 4px; }
 /* A card with its text at the 3-line clamp (most announcements are longer) */
 .${OWN}__ph-card { height: 102px; }
 .${OWN}__ph-pill { width: 92px; height: 1.875rem; border-radius: 9999px; }
 .${OWN}__ph-chip { width: 200px; height: 50px; }
-@keyframes kdl-ov-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes kdl-ov-shimmer { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .${OWN}__ph { animation: none; } }
 .${OWN} { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 12px; min-width: 0; max-width: 100%; contain: inline-size; }
 .${OWN}__head { display: flex; align-items: center; margin-bottom: 6px; }

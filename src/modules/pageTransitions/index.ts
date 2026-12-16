@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../core/motion';
 // Page transitions: navigating between pages (creator tabs, post list pages, into a post and back) animates.
 // While the next page loads, the current one dims and leans towards where the next comes from; the loading
 // skeleton then dissolves as the new page slides in from that side, its card grid cascading in.
@@ -32,8 +33,6 @@ const BLOCKS = 6;
 // The cascade only moves them (kdl-card-in has no opacity): they fade in with their block, in step with the
 // skeleton dissolving under them. A fade of their own, held back by its delay, kept the first 12 transparent
 // after the skeleton had gone while the cards after them were already in: the first rows blinked out and back.
-// Every card rises, so none just pops in next to moving ones (cascading only the first 12 made the cards after them
-// look like they blinked); the first CARDS step in one after another, the rest come with the last of those.
 const CARDS = 24;
 const CARD_MS = 520;
 const CARD_DELAY_MS = 0;
@@ -153,6 +152,7 @@ function stopLeaving(): void {
 }
 
 function leave(direction: Direction): void {
+  if (reducedMotion()) return;
   pending = direction;
   markStill();
   html().setAttribute(LEAVE, direction);
@@ -174,6 +174,11 @@ function enter(): void {
   const direction = pending ?? 'in';
   pending = null;
   clearTimeout(enterTimer);
+  if (reducedMotion()) {
+    stopLeaving();
+    stillMarked = false;
+    return;
+  }
   if (!stillMarked) markStill();
   stillMarked = false;
   // From here on only attribute changes, no style read in between: one style pass for the whole reveal
@@ -226,14 +231,13 @@ ${keyframes}
 @keyframes kdl-card-in { from { transform: translate3d(0, 10px, 0); } }
 ${blocks}
 ${stagger}
-${grid} > * { animation: kdl-card-in ${CARD_MS}ms ${EASE} backwards; }
+${grid} > :nth-child(-n+${CARDS}) { animation: kdl-card-in ${CARD_MS}ms ${EASE} backwards; }
 ${cards}
-${grid} > :nth-child(n+${CARDS + 1}) { animation-delay: ${CARD_DELAY_MS + (CARDS - 1) * CARD_STAGGER_MS}ms; }
 /* Fixed elements (the home page's full-screen background) fade on their own: see markStill */
 html[${ENTER}] #main [${FIXED}] { animation: kdl-page-fade ${ENTER_MS}ms ease-out backwards; }
 html[${LEAVE}] #main [${FIXED}] { opacity: 0.4; transition: opacity 220ms ease; }
 @keyframes kdl-page-fade { from { opacity: 0; } }
-html[${LEAVE}] ${MOVED} { opacity: 0.4; filter: saturate(0.6); transition: opacity 220ms ease, transform 320ms ${EASE}, filter 220ms ease; }
+html[${LEAVE}] ${MOVED} { opacity: 0.4; transition: opacity 220ms ease, transform 320ms ${EASE}; }
 ${leaving}
 }
 `;
@@ -278,6 +282,7 @@ export const pageTransitionsModule: KdlModule = {
       stopLeaving();
     });
     onBeforeReveal(() => {
+      if (reducedMotion()) return;
       markStill();
       stillMarked = true;
     });

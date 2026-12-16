@@ -18,6 +18,9 @@ export interface DownloaderSettings {
   showCopyLinksButton: boolean;
   showShareButton: boolean;
   showTranslateButton: boolean;
+  disableAnimations: boolean;
+  viewerWheelPaging: boolean;
+  viewerDisableAnimations: boolean;
   showImageTranslateButton: boolean;
   /** Post videos play in the script's player; off leaves the site's own player */
   replaceVideoPlayer: boolean;

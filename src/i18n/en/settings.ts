@@ -247,6 +247,14 @@ export default {
   'settings.translation.tierFree': 'Free',
 
   // Images
+  'settings.general.motionSection': 'Animations',
+  'settings.general.motion': 'Disable animations on the site',
+  'settings.general.motionHint': 'Applies to page transitions, the viewer and script controls.',
+  'settings.images.viewer': 'Image viewer',
+  'settings.images.wheel': 'Switch images with the mouse wheel',
+  'settings.images.wheelHint': 'Scroll down for the next image and up for the previous one. Hold Ctrl to zoom.',
+  'settings.images.static': 'Disable viewer animations',
+  'settings.images.staticHint': 'Open, switch and zoom instantly, even when site animations are enabled.',
   'settings.images.section': 'Image translation (Google Lens)',
   'settings.images.showButton': 'Show the Translate button on post images',
   'settings.images.showButtonDescription':

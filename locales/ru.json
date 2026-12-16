@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 49,
+  "version": 50,
   "ui": {
     "common.close": "Закрыть",
     "common.dismiss": "Скрыть",
@@ -252,6 +252,14 @@
     "settings.translation.deeplKey": "Ключ API DeepL",
     "settings.translation.deeplTier": "Тариф API",
     "settings.translation.tierFree": "Бесплатный",
+    "settings.general.motionSection": "Анимации",
+    "settings.general.motion": "Отключить анимации на сайте",
+    "settings.general.motionHint": "Включая переходы между страницами, просмотрщик и элементы управления скрипта.",
+    "settings.images.viewer": "Просмотр изображений",
+    "settings.images.wheel": "Листать изображения колёсиком мыши",
+    "settings.images.wheelHint": "Вниз — следующее изображение, вверх — предыдущее. Для масштабирования удерживайте Ctrl.",
+    "settings.images.static": "Отключить анимации просмотрщика",
+    "settings.images.staticHint": "Мгновенное открытие, листание и масштабирование, даже если на сайте включены анимации.",
     "settings.images.section": "Перевод изображений (Google Lens)",
     "settings.images.showButton": "Кнопка «Перевести» на изображениях постов",
     "settings.images.showButtonDescription": "Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».",
