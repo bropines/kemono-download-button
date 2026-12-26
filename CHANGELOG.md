@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.26] - 2026-12-27
+
 - Check for updates in the background every six hours or manually under General → About. Review release notes, update from the original mirror, snooze or skip a version.
 
 ## [2.2.25] - 2026-12-26
