@@ -1,6 +1,6 @@
 import type { KdlModule } from '../core/types';
 import { getSettings, appState } from '../state/store';
-import { getApiAdapter } from '../api';
+import { loadFavoritesOnce } from '../api';
 import { el } from '../utils/dom';
 import { checkbox, ensureKit, kitScope } from '../ui/kit';
 import { debugLog } from '../utils/helpers';
@@ -276,14 +276,6 @@ export const downloaderListModule: KdlModule = {
 // ---- favorites.quick ----
 
 let favoritesActive = false;
-let favoritesLoad: Promise<boolean> | null = null;
-
-// One favorites request per page load: a failed (e.g. 401) fetch is not retried and does not re-toast
-function loadFavoritesOnce(): Promise<boolean> {
-  if (!favoritesLoad) favoritesLoad = getApiAdapter().fetchUserFavorites().catch(() => false);
-  return favoritesLoad;
-}
-
 // Its own marker: the download modules mark the same post cards with PROCESSED_ATTR (on a creator's page too)
 const FAV_ATTR = 'data-kdl-fav';
 const NO_FAV = `:not([${FAV_ATTR}])`;

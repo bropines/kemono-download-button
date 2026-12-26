@@ -146,6 +146,21 @@ const count = (url) => calls.filter((c) => c === url).length;
   assert.equal((await api.apiGet(`${A}/profile`)).name, 'renamed', 'refreshed entry is served');
   assert.equal(count(`${A}/profile`), 2);
 
+  const mixed = A + '/profile?mixed=1';
+  await api.apiGet(mixed);
+  now += 6 * HOUR + 1;
+  reply = () => ({ response: { name: 'fresh' } });
+  const notices = [];
+  const [strict, tolerant] = await Promise.all([
+    api.apiGet(mixed, { allowStale: false, onUpdate: () => notices.push('strict') }),
+    api.apiGet(mixed, { onUpdate: data => notices.push(data.name) }),
+  ]);
+  assert.equal(strict.name, 'fresh');
+  assert.equal(tolerant.name, 'renamed');
+  assert.deepEqual(notices, ['fresh']);
+  assert.equal(count(mixed), 2);
+  reply = () => ({ response: { id: '1', name: 'renamed' } });
+
   // Same answer on refresh: no notification
   now += 6 * HOUR + 1;
   const quiet = [];
@@ -262,9 +277,12 @@ const count = (url) => calls.filter((c) => c === url).length;
   const late = api.apiGet(`${A}/post/6`);
   await flush();
   await api.invalidateApiCache((url) => url.includes('/post/6'));
+  reply = () => ({ response: { id: '1', title: 'new' } });
+  const fresh = api.apiGet(`${A}/post/6`);
+  await flush();
   releaseLate();
   await late;
-  reply = () => ({ response: { id: '1', title: 'new' } });
+  assert.equal((await fresh).title, 'new', 'a new visit never joins an invalidated request');
   assert.equal((await api.apiGet(`${A}/post/6`)).title, 'new', 'in-flight answer from before the invalidation is dropped');
 
   // Clear: generation guard, stats

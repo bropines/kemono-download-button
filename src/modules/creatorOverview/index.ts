@@ -15,7 +15,7 @@ import { t } from '../../i18n';
 import { ORDER_CONTROLS_STYLE, normalizeOrder, orderOptions, orderOverviewSections, settingOrder, type OverviewSection } from './order';
 import { collapseToggle, COLLAPSED_ATTR, isCollapsed } from './collapse';
 import { getModuleSetting, isModuleEnabled } from '../../core/registry';
-import { holdCloak, isCloaked } from '../../core/cloak';
+import { isCloaked } from '../../core/cloak';
 import { originalText } from '../../i18n/site';
 import { getSettings, state } from '../../state/store';
 import { isTranslationConfigured } from '../../services/translators';
@@ -58,7 +58,6 @@ function plain(html: string): string {
 
 // The three requests run side by side; each is shared with an earlier identical one (document-start prefetch)
 async function load(who: Who): Promise<Overview> {
-  const want = (key: string) => getModuleSetting<boolean>(MODULE_ID, key) !== false;
   let failed = false;
   const fail = <T>(fallback: T) => (): T => { failed = true; return fallback; };
   const [ann, tags, links] = await Promise.all([
@@ -213,10 +212,11 @@ function placeholder(): HTMLElement | null {
     sections.set(id, node);
   };
   if (isModuleEnabled('creator.blockOrder') && getModuleSetting<boolean>('creator.blockOrder', 'hideOverview') === true) return null;
-  if (want('announcements') && tabCount('announcements') !== null && tabCount('announcements') !== 0) {
+  const announcements = tabCount('announcements');
+  if (want('announcements') && announcements) {
     add('announcements', () => bar(`${OWN}__ph-card`));
   }
-  if (want('tags') && tabCount('tags') !== null && tabCount('tags') !== 0) {
+  if (want('tags') && tabCount('tags')) {
     add('tags', () => el('div', { className: `${OWN}__scroll` }, Array.from({ length: 10 }, () => bar(`${OWN}__ph-pill`))));
   }
   const links = tabCount('links');
@@ -238,12 +238,12 @@ function collapse(ph: HTMLElement): void {
 
 function place(): void {
   if (!node) return;
-  const where = document.querySelector('.kdl-sim') || document.querySelector('.kdl-sk-tabs-row') || document.querySelector('header.user-header');
-  if (!where) return;
   // An existing node may have been moved by the page block editor. Only place it again if it
   // is detached or precedes the fixed tabs/header anchor.
   const anchor = document.querySelector('.kdl-sk-tabs-row') || document.querySelector('header.user-header');
   if (node.isConnected && anchor && node.parentElement === anchor.parentElement && (anchor.compareDocumentPosition(node) & 4)) return;
+  const where = document.querySelector('.kdl-sim') || anchor;
+  if (!where) return;
   where.after(node);
   document.dispatchEvent(new Event('kdl:creator-sections-changed'));
 }
@@ -267,12 +267,36 @@ const RETRY_MS = 30_000;
 // page's first frame. It used to wait for the requests every time, and a part the site has no cached answer
 // for meant a network round trip: the block landed on a page already shown and pushed the posts down.
 const REMEMBERED = 30;
-const remembered = new Map<string, Overview>();
+const REUSE_MS = 180_000;
+const remembered = new Map<string, { data: Overview; until: number }>();
+
+function recall(id: string): Overview | undefined {
+  const entry = remembered.get(id);
+  if (!entry) return;
+  if (entry.until > Date.now()) return entry.data;
+  remembered.delete(id);
+}
 
 function remember(id: string, data: Overview): void {
   remembered.delete(id);
-  remembered.set(id, data);
+  remembered.set(id, { data, until: Date.now() + REUSE_MS });
   if (remembered.size > REMEMBERED) remembered.delete(remembered.keys().next().value as string);
+}
+
+// Share the parsed overview too: early() and mount() often run in the same turn.
+// Clearing inFlight on a settings change also invalidates late replies for the old section selection.
+const inFlight = new Map<string, Promise<Overview>>();
+function requestOverview(who: Who, id: string): Promise<Overview> {
+  const running = inFlight.get(id);
+  if (running) return running;
+  const task = load(who).then((data) => {
+    if (inFlight.get(id) === task) remember(id, data);
+    return data;
+  }).finally(() => {
+    if (inFlight.get(id) === task) inFlight.delete(id);
+  });
+  inFlight.set(id, task);
+  return task;
 }
 
 const same = (a: Overview, b: Overview): boolean => JSON.stringify({ ...a, failed: false }) === JSON.stringify({ ...b, failed: false });
@@ -288,7 +312,7 @@ async function render(ctx: ModuleContext): Promise<void> {
   if (key === current && !node) return;
   remove();
   current = key;
-  const known = remembered.get(id);
+  const known = recall(id);
   if (known) {
     node = build(who, known);
     place();
@@ -306,8 +330,7 @@ async function render(ctx: ModuleContext): Promise<void> {
   // First visit, or a part failed last time: ask (again); the block is only rebuilt when the answer differs
   pending = key;
   const request = generation;
-  const data = await load(who);
-  remember(id, data);
+  const data = await requestOverview(who, id);
   if (request !== generation) return;
   pending = '';
   if (ph && ph.isConnected) {
@@ -333,6 +356,11 @@ async function render(ctx: ModuleContext): Promise<void> {
   place();
   // A request failed and nothing could be shown: allow another try a little later instead of never
   if (!node && data.failed) setTimeout(() => { if (current === key && !node) current = ''; }, RETRY_MS);
+}
+
+// Local placeholders reserve space while the posts are already usable.
+function run(ctx: ModuleContext): void {
+  void render(ctx).catch((error) => ctx.log('creator overview failed', error));
 }
 
 const STYLES = `
@@ -448,13 +476,18 @@ export const creatorOverviewModule: KdlModule = {
   // The URL already names the creator: the requests start while the page is still loading
   early() {
     const who = creatorFromPath();
-    if (who) void getSettings().then(() => load(who)).catch(() => undefined);
+    if (!who) return;
+    const id = `${who.service}/${who.id}`;
+    void getSettings().then(() => {
+      if (!recall(id)) return requestOverview(who, id);
+    }).catch(() => undefined);
   },
   mount(ctx) {
     const rerender = () => {
+      inFlight.clear();
       remembered.clear();
       remove();
-      void render(ctx);
+      run(ctx);
     };
     SECTIONS.forEach((key) => ctx.settings.onChange(key, rerender));
     // Chosen in the settings: the block is rebuilt in the new order. A move on the page itself stored the order
@@ -465,17 +498,15 @@ export const creatorOverviewModule: KdlModule = {
       // Rebuilt from what the API said (remembered), without asking again
       if (shown.join('|') !== wanted.join('|')) {
         remove();
-        void render(ctx);
+        run(ctx);
       }
     });
     // The similar creators strip goes right after the tabs, so it lands above this block whenever it arrives
-    holdCloak(render(ctx));
+    run(ctx);
     ctx.onCleanup(remove);
   },
   update(ctx) {
-    // A page change keeps the page under its skeleton a moment longer (capped by the cloak) so the overview
-    // lands before the reveal instead of pushing the posts down after it
-    holdCloak(render(ctx));
+    run(ctx);
   },
   beforeSnapshot() {
     remove();

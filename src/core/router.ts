@@ -1,3 +1,4 @@
+import { state } from '../state/store';
 import { PageInfo } from './types';
 import { detectPage, detectSite, keepOwnHeadNodes, pageFromDom, pageFromUrl, resolveRoot, writePageAttributes } from './page';
 import { attachRuntime, bootEarlyFor, isModuleEnabled, snapshotMounted, syncModules, unmountPageScoped, updateMounted } from './registry';
@@ -75,6 +76,10 @@ function historyLoadDone(): void {
 
 function reconcile(): void {
   if (awaitingHistory) return;
+  // The full pass below covers mutations from the swap. Keep later mutations (including async site widgets).
+  if (mutationTimer !== null) clearTimeout(mutationTimer);
+  mutationTimer = null;
+  mutationEpoch++;
   refreshRoot();
   const path = window.location.pathname;
   if (path !== lastPath) {
@@ -201,7 +206,38 @@ function writeEarlyPageAttributes(event: Event): boolean {
   return true;
 }
 
+// Debug only. Correlate by XHR so background requests never skew a page timing.
+// No URLs, API results or session details are logged.
+function installNavigationTiming(): void {
+  const starts = new WeakMap<XMLHttpRequest, number>();
+  let page: { start: number; response: number; swapped?: number } | undefined;
+  document.addEventListener('htmx:beforeRequest', (event) => {
+    const detail = (event as CustomEvent).detail;
+    if (state.settings.enableDebugLogging && detail?.boosted && detail.xhr) starts.set(detail.xhr, performance.now());
+  }, true);
+  document.addEventListener('htmx:beforeSwap', (event) => {
+    const xhr = (event as CustomEvent).detail?.xhr;
+    const start = starts.get(xhr);
+    if (start !== undefined && swapReplacesPage(event)) page = { start, response: performance.now() };
+  }, true);
+  document.addEventListener('htmx:afterSwap', (event) => {
+    if (page && starts.get((event as CustomEvent).detail?.xhr) === page.start) page.swapped ??= performance.now();
+  }, true);
+  onReveal(() => {
+    const sample = page;
+    page = undefined;
+    if (!sample?.swapped || !state.settings.enableDebugLogging) return;
+    const ready = performance.now();
+    console.debug('[KDL] navigation', {
+      page: current.type, responseMs: Math.round(sample.response - sample.start),
+      swapMs: Math.round(sample.swapped - sample.response),
+      setupMs: Math.round(ready - sample.swapped), totalMs: Math.round(ready - sample.start),
+    });
+  });
+}
+
 function installNavigationHooks(): void {
+  installNavigationTiming();
   installLinkBoost();
   document.addEventListener('htmx:beforeHistorySave', () => snapshotMounted());
   // Capture on window runs before the site's own beforeSwap listener on document (see keepOwnHeadNodes)
@@ -297,8 +333,9 @@ const isOwnNode = (node: Node): boolean => (node instanceof Element ? node.match
 function isOwnMutation(mutation: MutationRecord): boolean {
   const target = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
   if (target?.closest(OWN_ANCESTOR)) return true;
-  const changed = [...Array.from(mutation.addedNodes), ...Array.from(mutation.removedNodes)];
-  return changed.length > 0 && changed.every(isOwnNode);
+  for (const node of mutation.addedNodes) if (!isOwnNode(node)) return false;
+  for (const node of mutation.removedNodes) if (!isOwnNode(node)) return false;
+  return mutation.addedNodes.length + mutation.removedNodes.length > 0;
 }
 
 // Content changes inside the root count; outside it only top-level ones (an htmx body swap, a replaced #main)
@@ -313,6 +350,7 @@ const DEBOUNCE_MS = 120;
 const MAX_WAIT_MS = 600;
 let mutationTimer: ReturnType<typeof setTimeout> | null = null;
 let firstPendingAt = 0;
+let mutationEpoch = 0;
 
 // rAF never fires in a background tab: a timer stands in so tabs opened in the background still get set up
 function nextFrame(fn: () => void): void {
@@ -327,7 +365,9 @@ function nextFrame(fn: () => void): void {
 }
 
 function flushMutations(): void {
+  const epoch = mutationEpoch;
   nextFrame(() => {
+    if (epoch !== mutationEpoch) return;
     refreshRoot();
     if (window.location.pathname !== lastPath) {
       reconcile();

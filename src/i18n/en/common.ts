@@ -1,5 +1,7 @@
 // English source strings (shared: kit, API messages, language settings). See src/i18n/README.md.
 export default {
+  'creator.headerToggle': 'Toggle creator profile',
+
   // Kit
   'common.close': 'Close',
   'common.dismiss': 'Dismiss',

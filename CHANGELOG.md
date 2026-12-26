@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+- Start loading a creator’s page in the background while reading a post. Turn this off in Faster navigation. Eligible page responses stay in this tab only.
+- Show posts without waiting for the creator overview or similar creators. Share API requests, avoid repeated processing and discard invalidated responses.
+- Added optional Auto-hide creator header on the Posts tab. Hover over the tabs or use the arrow to show the profile.
+- Debug logging now includes response, swap and setup times for boosted page transitions with the redesign enabled.
+
 ## [2.2.23] - 2026-12-16
 
 - Added optional mouse-wheel paging in the image viewer. Ctrl+wheel still zooms (#1).

@@ -2,11 +2,10 @@
 // /api/v1/{svc}/user/{id}/recommended (with a score); Pawchive has no such API but serves the same list as the
 // HTML tab /{svc}/user/{id}/recommended, whose creator cards are read instead (also the fallback when the API
 // fails). Requested at document start (the URL names the creator), kept in the API cache (src/api/apiCache.ts),
-// and holding the page cloak briefly so it is there in the first frame; a failure renders nothing. One node of ours (.kdl-sim) after the skin's tabs row or the header; removed on unmount and
-// before htmx snapshots.
+// and rendered into its own placeholder without delaying the post grid. Removed on unmount and before snapshots.
 
 import type { KdlModule, ModuleContext } from '../../core/types';
-import { getApiAdapter } from '../../api';
+import { getApiAdapter, loadFavoritesOnce } from '../../api';
 import { appState, getSettings } from '../../state/store';
 import { gmXmlhttpRequestWithRetries, isAbortError } from '../../utils/http';
 import { getApiUrl } from '../../utils/helpers';
@@ -15,7 +14,7 @@ import { button, collapseAway, ensureKit, kitScope, skeleton, swapIn } from '../
 import { collapseToggle, COLLAPSED_ATTR, isCollapsed } from '../creatorOverview/collapse';
 import { t } from '../../i18n';
 import { cached, normalizeJson } from '../../api/apiCache';
-import { holdCloak, isCloaked } from '../../core/cloak';
+import { isCloaked } from '../../core/cloak';
 import { getModuleSetting, isModuleEnabled } from '../../core/registry';
 
 const OWN = 'kdl-sim';
@@ -129,8 +128,9 @@ function anchor(): Element | null {
 }
 
 function place(): void {
+  if (!strip) return;
   const where = anchor();
-  if (!strip || !where) return;
+  if (!where) return;
   if (strip.isConnected && strip.parentElement === where.parentElement && (where.compareDocumentPosition(strip) & 4)) return;
   where.after(strip);
   document.dispatchEvent(new Event('kdl:creator-sections-changed'));
@@ -208,7 +208,7 @@ async function start(ctx: ModuleContext): Promise<void> {
     if (controller.signal.aborted) return;
     if (!items.length || !anchor()) return drop();
     // Favourites only when there is a strip to star; they fail quietly without a session
-    const favourites = getApiAdapter().fetchUserFavorites().catch(() => false);
+    const favourites = loadFavoritesOnce();
     const built = build(items, limit, favourites);
     if (ph && strip === ph && ph.isConnected) {
       // Filled in place: the chips take the placeholder's room
@@ -226,7 +226,7 @@ async function start(ctx: ModuleContext): Promise<void> {
 }
 
 function run(ctx: ModuleContext): void {
-  holdCloak(start(ctx));
+  void start(ctx).catch((error) => ctx.log('similar creators failed', error));
 }
 
 const STYLES = `
@@ -289,11 +289,7 @@ export const similarCreatorsModule: KdlModule = {
     });
   },
   update(ctx) {
-    // Idempotent: re-places the strip (the skin may lift the tabs row later) or restarts after a snapshot strip
-    const who = creatorFromPath();
-    if (!who) return;
-    if (current === `${who.service}/${who.id}`) place();
-    else run(ctx);
+    run(ctx);
   },
   beforeSnapshot() {
     // Only taken out of the page: the same strip goes back in with update() when this creator's page comes in

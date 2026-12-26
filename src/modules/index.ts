@@ -1,3 +1,4 @@
+import { creatorAutoHideModule } from './creatorAutoHide';
 import type { KdlModule } from '../core/types';
 import { registerModule } from '../core/registry';
 import { coreModule } from './core';
@@ -70,6 +71,7 @@ export const BUILTIN_MODULES: KdlModule[] = [
   // Before restyle, so user themes keep the last word
   shadcnSiteModule,
   ...shadcnSiteParts,
+  creatorAutoHideModule,
   restyleModule
 ];
 

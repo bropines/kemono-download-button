@@ -184,6 +184,7 @@ export async function toggleFavorite(
   try {
     if (state.settings.sessionCookie) await gmXmlhttpRequestWithRetries({ method, url: getApiUrl(apiUrl) });
     else await pageAccountRequest(method, apiUrl);
+    document.dispatchEvent(new Event('kdl:account-change'));
     // Answers that may reflect the old favourite state: account lists, the creator's profile, the post
     const creatorPath = `/${service}/user/${creatorId}`;
     void invalidateApiCache((url) => url.includes('/favorites') || url.includes(`${creatorPath}/profile`) ||

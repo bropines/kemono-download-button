@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.23
+// @version      2.2.24
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -43,6 +43,379 @@ var KemonoDownloadButton = function(exports, fflate2, wanakana2) {
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 
+  const PROJECT_REPO_URL = "https://github.com/bropines/kemono-download-button";
+  const CREATOR_LINKS_REPO_URL = "https://github.com/bropines/creator-links";
+  const DONATE_LINKS = [
+    { label: "Boosty", url: "https://boosty.to/pinus", icon: "heart" }
+  ];
+  const DEFAULT_PRESET_TEMPLATES = [
+    { name: "Default (Date + Author + Title)", template: "{post_date}_{author_name}_{post_title}_{post_id}/{file_index}_{file_name}" },
+    { name: "Author Folder (Author/Date_Title/File)", template: "{author_name}/{post_date}_{post_title}/{file_name}" },
+    { name: "Flat with Index (Author - Title/Index_File)", template: "{author_name} - {post_title}/{file_index}_{file_name}" },
+    { name: "Service & Author ([Service] Author/Date_Title/Index_File)", template: "[{service}] {author_name}/{post_date}_{post_title}/{file_index}_{file_name}" },
+    { name: "Global Index (Author/GlobalIndex_File)", template: "{author_name}/{global_file_index}_{file_name}" }
+  ];
+  const DEFAULT_SETTINGS = {
+    savePostTags: true,
+    savePostComments: false,
+    sessionCookie: "",
+    enableAPIFetch: true,
+    enableDebugLogging: false,
+    savePostContentAsText: true,
+    maxConcurrentFileDownloadsInZip: 5,
+    maxConcurrentOperations: 1,
+    showZipButton: true,
+    showImagesButton: true,
+    showFilesButton: true,
+    showCopyLinksButton: true,
+    showShareButton: true,
+    showTranslateButton: true,
+    disableAnimations: false,
+    viewerWheelPaging: false,
+    viewerDisableAnimations: false,
+    showImageTranslateButton: true,
+    replaceVideoPlayer: true,
+    imageTranslateManga: false,
+    imageTranslateErase: "patch",
+    imageTranslateMinPx: 12,
+    imageTranslateSharpness: 2,
+    imageTranslateReflow: false,
+    imageTranslateFitToBox: true,
+    imageTranslateLineSpacing: 1.25,
+    imageTranslatePersist: true,
+    imageTranslateDrawBackground: true,
+    imageTranslateHullPadding: 0.45,
+    imageTranslateOutline: 1,
+    imageTranslateAlign: "auto",
+    imageTranslateVertical: "auto",
+    imageTranslateMangaGrowth: 1.45,
+    imageTranslateFont: "",
+    translationProvider: "google",
+    translationFallback: false,
+    translationFallbackOrder: "google,yandex,lara,deeplfree",
+    translationLanguage: "auto",
+    imageTranslateLanguage: "auto",
+    geminiApiKey: "",
+    translationModelName: "gemini-2.5-flash",
+    openaiBaseUrl: "https://api.openai.com/v1",
+    openaiApiKey: "",
+    openaiModel: "gpt-4o-mini",
+    deeplApiKey: "",
+    deeplApiTier: "free",
+    maxConcurrentIndividualDownloads: 4,
+    downloadPanelPosition: "bottom-right",
+    downloadPanelAutoOpen: true,
+    downloadPanelAutoClear: false,
+    enableDownloadRetries: true,
+    downloadRetryCount: 2,
+    downloadRetryDelay: 2e3,
+    zipFileDownloadTimeout: 3e5,
+    zipCompressionLevel: 0,
+    addMetadataFile: true,
+    addHtmlIndexInZip: true,
+    fileNameTemplate: "{post_date}_{author_name}_{post_title}_{post_id}/{file_index}_{file_name}",
+    bulkDownloadMode: "single",
+    bulkSingleSystemPathTemplate: "{author_name}/[Kemono] {author_name} - {post_count} posts.zip",
+    bulkSingleInternalPathTemplate: "{post_date}_{post_title}/{file_index}_{file_name}",
+    cacheDurationHours: 24,
+    apiCacheLifetime: "normal",
+    bulkMultipleSystemPathTemplate: "{author_name}/{post_date}_{post_title}.zip",
+    savedFileNameTemplates: DEFAULT_PRESET_TEMPLATES,
+    ignoredFileExtensions: [],
+    skipDownloadedFiles: false
+  };
+  const isPrimitive = (value) => typeof value === "string" || typeof value === "number" || typeof value === "boolean";
+  function readStored(key, fallback) {
+    if (typeof GM_getValue !== "function") return fallback;
+    const raw = GM_getValue(key, fallback);
+    if (typeof raw === "string" && !isPrimitive(fallback)) {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return fallback;
+      }
+    }
+    return raw;
+  }
+  function writeStored(key, value) {
+    if (typeof GM_setValue !== "function") return;
+    GM_setValue(key, value !== null && typeof value === "object" ? JSON.stringify(value) : value);
+  }
+  function debugLog(...args) {
+    if (state$1.settings.enableDebugLogging) {
+      console.log("[Kemono DL Debug]", ...args);
+    }
+  }
+  function getFullUrl(path) {
+    return path.startsWith("/") ? window.location.origin + path : path;
+  }
+  function resolveMediaUrl(path, originalFileName, server) {
+    if (!path) return "";
+    if (path.startsWith("http://") || path.startsWith("https://")) {
+      return path;
+    }
+    const cleanPath = path.startsWith("/data/") ? path : path.startsWith("data/") ? "/" + path : path.startsWith("/") ? "/data" + path : "/data/" + path;
+    const hostname = window.location.hostname;
+    const parts = hostname.split(".");
+    const baseDomain = parts.length >= 2 ? parts.slice(-2).join(".") : hostname;
+    let querySuffix = "";
+    if (originalFileName && !cleanPath.includes("?f=")) {
+      querySuffix = `?f=${encodeURIComponent(originalFileName)}`;
+    }
+    const node2 = siteNode(server, baseDomain);
+    if (node2) return `${node2}${cleanPath}${querySuffix}`;
+    if (hostname.match(/^(c\d+|file)\./)) {
+      return `${window.location.origin}${cleanPath}${querySuffix}`;
+    }
+    if (baseDomain.includes("pawchive")) {
+      return `https://file.${baseDomain}${cleanPath}${querySuffix}`;
+    }
+    return `https://${baseDomain}${cleanPath}${querySuffix}`;
+  }
+  function siteNode(server, baseDomain) {
+    if (!server) return null;
+    try {
+      const url = new URL(server);
+      const own = url.hostname === baseDomain || url.hostname.endsWith(`.${baseDomain}`);
+      return url.protocol === "https:" && own ? url.origin : null;
+    } catch {
+      return null;
+    }
+  }
+  function getApiUrl(path) {
+    const cleanPath = path.startsWith("/") ? path : "/" + path;
+    return `${window.location.origin}${cleanPath}`;
+  }
+  function getThumbnailUrl(path) {
+    if (!path) return "";
+    let cleanPath = path.startsWith("/") ? path : "/" + path;
+    if (!cleanPath.startsWith("/data/")) {
+      cleanPath = "/data" + cleanPath;
+    }
+    const hostname = window.location.hostname;
+    const parts = hostname.split(".");
+    const baseDomain = parts.length >= 2 ? parts.slice(-2).join(".") : hostname;
+    return `https://img.${baseDomain}/thumbnail${cleanPath}`;
+  }
+  const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
+  const MAX_FILENAME_LENGTH = 180;
+  function sanitizeFilename(filename) {
+    var _a;
+    let name = String(filename || "untitled").replace(/[\\/:*?"<>|\x00-\x1f]/g, "").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
+    if (WINDOWS_RESERVED_NAME.test(name)) name = `_${name}`;
+    if (name.length > MAX_FILENAME_LENGTH) {
+      const ext = ((_a = name.match(/\.[A-Za-z0-9]{1,8}$/)) == null ? void 0 : _a[0]) || "";
+      name = name.slice(0, MAX_FILENAME_LENGTH - ext.length).trimEnd() + ext;
+    }
+    return name || "untitled";
+  }
+  const MEDIA_EXTENSIONS = /* @__PURE__ */ new Set([
+    "jpg",
+    "jpeg",
+    "png",
+    "gif",
+    "webp",
+    "bmp",
+    "svg",
+    "avif",
+    "jxl",
+    "heic",
+    "heif",
+    "apng",
+    "mp4",
+    "webm",
+    "mkv",
+    "mov",
+    "avi",
+    "wmv",
+    "m4v",
+    "mp3",
+    "wav",
+    "flac",
+    "ogg",
+    "m4a",
+    "aac"
+  ]);
+  function isMediaFile(filename) {
+    var _a;
+    if (!filename) return false;
+    const ext = ((_a = filename.split(".").pop()) == null ? void 0 : _a.toLowerCase()) || "";
+    return MEDIA_EXTENSIONS.has(ext);
+  }
+  function isFileExtensionIgnored(filename, ignoredExts) {
+    var _a;
+    if (!ignoredExts || ignoredExts.length === 0 || !filename) return false;
+    const ext = ((_a = filename.split(".").pop()) == null ? void 0 : _a.toLowerCase()) || "";
+    return ignoredExts.some((ignored) => ignored.toLowerCase().replace(/^\./, "").trim() === ext);
+  }
+  function generateRandomId(length2) {
+    let result = "";
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const charactersLength = characters.length;
+    for (let i2 = 0; i2 < length2; i2++) {
+      result += characters.charAt(Math.floor(Math.random() * charactersLength));
+    }
+    return result;
+  }
+  function htmlToFormattedText(html2) {
+    if (!html2) return "";
+    const processedHtml = html2.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<\/div>/gi, "\n").replace(/<[^>]+>/g, "").replace(/\n\s*\n/g, "\n\n");
+    const textarea2 = document.createElement("textarea");
+    textarea2.innerHTML = processedHtml;
+    return textarea2.value.trim();
+  }
+  function formatPostTagsText(tags) {
+    const list = Array.isArray(tags) ? tags : typeof tags === "string" ? tags.replace(/^\{|\}$/g, "").split(/[,\n]/) : [];
+    const lines = [...new Set(list.map((tag) => String(tag ?? "").trim()).filter(Boolean))];
+    return lines.length ? lines.join("\n") + "\n" : null;
+  }
+  function formatPostCommentsText(comments) {
+    if (!Array.isArray(comments) || comments.length === 0) return null;
+    const blocks = comments.map((comment) => {
+      const author = (comment == null ? void 0 : comment.commenter_name) || (comment == null ? void 0 : comment.commenter) || "Anonymous";
+      const date = (comment == null ? void 0 : comment.published) ? ` (${comment.published})` : "";
+      const reply = (comment == null ? void 0 : comment.parent_id) ? ` [reply to ${comment.parent_id}]` : "";
+      const body2 = htmlToFormattedText(String((comment == null ? void 0 : comment.content) ?? "")).trim();
+      return `${author}${date}${reply}:
+${body2}`;
+    });
+    return blocks.join("\n\n---\n\n") + "\n";
+  }
+  function saveBlobViaAnchor(blob, name) {
+    debugLog("[download]", "browser-save-triggered", { transport: "anchor", bytes: blob.size });
+    const blobUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = name;
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3e4);
+  }
+  function saveBlob(blob, name, saveAs = false) {
+    if (typeof GM_download !== "function") {
+      debugLog("[download]", "save-fallback", { reason: "gm-download-unavailable", bytes: blob.size });
+      saveBlobViaAnchor(blob, name);
+      return;
+    }
+    const blobUrl = URL.createObjectURL(blob);
+    const revoke = () => setTimeout(() => URL.revokeObjectURL(blobUrl), 1e4);
+    let settled2 = false;
+    const fallBack = (reason) => {
+      if (settled2) return;
+      settled2 = true;
+      console.warn("[Kemono DL] GM_download failed, saving through the browser instead.");
+      debugLog("[download]", "save-fallback", { reason, bytes: blob.size });
+      revoke();
+      saveBlobViaAnchor(blob, name);
+    };
+    try {
+      debugLog("[download]", "save-start", { transport: "GM_download", bytes: blob.size, saveAs });
+      GM_download({
+        url: blobUrl,
+        name,
+        saveAs,
+        onload: () => {
+          if (settled2) return;
+          settled2 = true;
+          debugLog("[download]", "save-complete", { transport: "GM_download", bytes: blob.size });
+          revoke();
+        },
+        onerror: (error) => {
+          if (/cancel/i.test(JSON.stringify(error ?? ""))) {
+            settled2 = true;
+            debugLog("[download]", "save-cancelled", { transport: "GM_download" });
+            revoke();
+            return;
+          }
+          fallBack("error");
+        },
+        ontimeout: () => fallBack("timeout")
+      });
+    } catch {
+      fallBack("exception");
+    }
+  }
+  const KUI_STORAGE_KEYS = {
+    POSTS: "kemono_viewed_posts",
+    GRID_SIZE: "kemono_grid_size",
+    DEBUG_MODE: "kui_debug_mode",
+    EMBED_RULES: "kui_embed_rules",
+    VERBOSE_DEBUG: "kui_verbose_debug",
+    SESSION_KEY: "kui_session_key",
+    PRELOAD_IMAGES: "kui_preload_images",
+    HIDE_EMPTY_SECTIONS: "kui_hide_empty_sections",
+    COMMENTS_LAYOUT: "kui_comments_layout",
+    COMMENTS_LIMIT: "kui_comments_limit",
+    COMMENTS_LIST_LIMIT: "kui_comments_list_limit",
+    LENS_PANEL_OPEN: "kui_lens_panel_open"
+  };
+  const modKey = (id, key) => `mod.${id}.${key}`;
+  const MIGRATED_KEY = "mod.migrated.v1";
+  const UNSET = "\0kdl-unset";
+  const clampGrid = (value) => Math.max(120, Math.min(400, Number(value) || 180));
+  const LEGACY_KEYS = [
+    ["kui_hide_ads", modKey("adblock", "enabled"), Boolean],
+    ["kemono_grid_size", modKey("gridSize", "size"), clampGrid],
+    ["kui_preload_images", modKey("kui.post", "preloadImages"), Boolean],
+    ["kui_hide_empty_sections", modKey("kui.post", "hideEmptySections"), Boolean]
+  ];
+  let migrationChecked = false;
+  function migrateLegacyKeys() {
+    if (migrationChecked) return;
+    migrationChecked = true;
+    if (typeof GM_getValue !== "function" || readStored(MIGRATED_KEY, false)) return;
+    for (const [oldKey, newKey, convert] of LEGACY_KEYS) {
+      const value = readStored(oldKey, UNSET);
+      if (value === UNSET || value === void 0 || value === null) continue;
+      if (readStored(newKey, UNSET) !== UNSET) continue;
+      writeStored(newKey, convert(value));
+    }
+    writeStored(MIGRATED_KEY, true);
+  }
+  function readModuleValue(id, key, fallback) {
+    migrateLegacyKeys();
+    return readStored(modKey(id, key), fallback);
+  }
+  function writeModuleValue(id, key, value) {
+    migrateLegacyKeys();
+    writeStored(modKey(id, key), value);
+  }
+  const kuiState = {
+    isDebugModeEnabled: readStored(KUI_STORAGE_KEYS.DEBUG_MODE, false),
+    isVerboseDebugEnabled: readStored(KUI_STORAGE_KEYS.VERBOSE_DEBUG, false),
+    // Owned by the kui.post module (migrated from kui_preload_images / kui_hide_empty_sections)
+    isPreloadEnabled: readModuleValue("kui.post", "preloadImages", false),
+    isHideEmptySectionsEnabled: readModuleValue("kui.post", "hideEmptySections", true),
+    isPostPageModuleActive: false,
+    embedRules: readStored(KUI_STORAGE_KEYS.EMBED_RULES, {}),
+    sessionKey: readStored(KUI_STORAGE_KEYS.SESSION_KEY, "")
+  };
+  function setDebugMode(enabled2) {
+    kuiState.isDebugModeEnabled = enabled2;
+    writeStored(KUI_STORAGE_KEYS.DEBUG_MODE, enabled2);
+  }
+  function setVerboseDebugMode(enabled2) {
+    kuiState.isVerboseDebugEnabled = enabled2;
+    writeStored(KUI_STORAGE_KEYS.VERBOSE_DEBUG, enabled2);
+  }
+  function setPreloadImages(enabled2) {
+    kuiState.isPreloadEnabled = enabled2;
+    writeModuleValue("kui.post", "preloadImages", enabled2);
+  }
+  function setHideEmptySections(enabled2) {
+    kuiState.isHideEmptySectionsEnabled = enabled2;
+    writeModuleValue("kui.post", "hideEmptySections", enabled2);
+  }
+  function setEmbedRules(rules2) {
+    kuiState.embedRules = rules2;
+    writeStored(KUI_STORAGE_KEYS.EMBED_RULES, rules2);
+  }
+  function setSessionKey(key) {
+    kuiState.sessionKey = key;
+    writeStored(KUI_STORAGE_KEYS.SESSION_KEY, key);
+  }
   function detectSite(hostname = window.location.hostname) {
     if (hostname.includes("coomer")) return "coomer";
     if (hostname.includes("pawchive")) return "pawchive";
@@ -86,54 +459,6 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     document.querySelectorAll(OWN_HEAD_NODES).forEach((node2) => {
       if (!node2.hasAttribute(KEEP_ATTR)) keepInHead(node2);
     });
-  }
-  const isPrimitive = (value) => typeof value === "string" || typeof value === "number" || typeof value === "boolean";
-  function readStored(key, fallback) {
-    if (typeof GM_getValue !== "function") return fallback;
-    const raw = GM_getValue(key, fallback);
-    if (typeof raw === "string" && !isPrimitive(fallback)) {
-      try {
-        return JSON.parse(raw);
-      } catch {
-        return fallback;
-      }
-    }
-    return raw;
-  }
-  function writeStored(key, value) {
-    if (typeof GM_setValue !== "function") return;
-    GM_setValue(key, value !== null && typeof value === "object" ? JSON.stringify(value) : value);
-  }
-  const modKey = (id, key) => `mod.${id}.${key}`;
-  const MIGRATED_KEY = "mod.migrated.v1";
-  const UNSET = "\0kdl-unset";
-  const clampGrid = (value) => Math.max(120, Math.min(400, Number(value) || 180));
-  const LEGACY_KEYS = [
-    ["kui_hide_ads", modKey("adblock", "enabled"), Boolean],
-    ["kemono_grid_size", modKey("gridSize", "size"), clampGrid],
-    ["kui_preload_images", modKey("kui.post", "preloadImages"), Boolean],
-    ["kui_hide_empty_sections", modKey("kui.post", "hideEmptySections"), Boolean]
-  ];
-  let migrationChecked = false;
-  function migrateLegacyKeys() {
-    if (migrationChecked) return;
-    migrationChecked = true;
-    if (typeof GM_getValue !== "function" || readStored(MIGRATED_KEY, false)) return;
-    for (const [oldKey, newKey, convert] of LEGACY_KEYS) {
-      const value = readStored(oldKey, UNSET);
-      if (value === UNSET || value === void 0 || value === null) continue;
-      if (readStored(newKey, UNSET) !== UNSET) continue;
-      writeStored(newKey, convert(value));
-    }
-    writeStored(MIGRATED_KEY, true);
-  }
-  function readModuleValue(id, key, fallback) {
-    migrateLegacyKeys();
-    return readStored(modKey(id, key), fallback);
-  }
-  function writeModuleValue(id, key, value) {
-    migrateLegacyKeys();
-    writeStored(modKey(id, key), value);
   }
   const records$1 = /* @__PURE__ */ new Map();
   const settingListeners = /* @__PURE__ */ new Map();
@@ -404,6 +729,2431 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
         console.error(`[KDL] early setup of ${def.id} failed:`, error);
       }
     });
+  }
+  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":51,"ui":{"creator.headerToggle":"Показать или скрыть профиль автора","mod.creator.autoHide.name":"Автоматически скрывать шапку автора","mod.creator.autoHide.description":"На вкладке постов наведите указатель на верхнюю часть страницы или панель вкладок либо нажмите стрелку, чтобы открыть профиль.","common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.general.motionSection":"Анимации","settings.general.motion":"Отключить анимации на сайте","settings.general.motionHint":"Включая переходы между страницами, просмотрщик и элементы управления скрипта.","settings.images.viewer":"Просмотр изображений","settings.images.wheel":"Листать изображения колёсиком мыши","settings.images.wheelHint":"Вниз — следующее изображение, вверх — предыдущее. Для масштабирования удерживайте Ctrl.","settings.images.static":"Отключить анимации просмотрщика","settings.images.staticHint":"Мгновенное открытие, листание и масштабирование, даже если на сайте включены анимации.","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","dms.copyCardLinks":"Скопировать {count, plural, one{# ссылку} few{# ссылки} many{# ссылок} other{# ссылки}}","dms.copyAllLinks":"Скопировать все ссылки ({count})","dms.showAllLinks":"Все ссылки на странице ({count})","dms.allLinksTitle":"Ссылки на странице ({count})","dms.linksCopied":"{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}","dms.openLink":"Открыть ссылку","dms.openLinks":"Открыть {count} ссылки","dms.openLinksBatch":"Открыть {from}–{to} из {total}","dms.openedPartial":"Открыты первые {opened} из {total} ссылок","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","importer.empty.search":"В этом виде ничего не найдено по «{query}».","importer.empty.problems":"Проблем нет: в логе ни ошибок, ни предупреждений.","importer.empty.creators":"В логе нет авторов.","importer.empty.log":"Лог пуст.","importer.empty.running":"Пока пусто: импорт ещё идёт.","importer.empty.postsRunning":"Посты пока не выгружены: импорт ещё идёт.","importer.empty.postsError":"Посты не выгружены. Импорт остановился на ошибке: {reason}","importer.empty.postsNothingNew":"Посты не выгружены: нового нет. {reason}.","importer.empty.skipped":"{count, plural, one{# пост уже есть} few{# поста уже есть} many{# постов уже есть} other{# поста уже есть}} в архиве без изменений","importer.empty.flagged":"{count, plural, one{# пост отправлен} few{# поста отправлены} many{# постов отправлены} other{# поста отправлены}} на проверку","importer.empty.postsNoCreators":"Посты не выгружены: импорт не нашёл ни одного автора. Проверьте, что ключ действителен и у него есть подписки.","importer.empty.posts":"Посты не выгружены: импорт не нашёл постов, которые можно добавить.","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lightbox.retry":"Повторить","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.cast":"Воспроизвести на другом устройстве","kui.player.quality":"Качество","kui.player.auto":"Авто","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.temporaryFile":"Доступен временно (превышен лимит размера)","kui.embeds.filesSummary":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}","kui.embeds.filesSummaryTemp":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} ({temp} врем.)","kui.embeds.showAllFiles":"Показать все ({count})","kui.embeds.showLessFiles":"Свернуть","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.dms.viewer.setting.linkChips":"Ссылки чипсами сверху","mod.dms.viewer.setting.linkChips.hint":"Выносить внешние ссылки в виде чипсов над текстом сообщения, сохраняя сам текст и ссылки внутри него без изменений.","mod.kui.fancards.name":"Галерея фан-карт","mod.kui.fancards.description":"На странице фан-карт автора: открывает карточки во встроенном просмотрщике и добавляет кнопки скачивания, поиска и перевода при наведении.","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Начинает загрузку при нажатии на ссылку. Ненадолго сохраняет страницы авторов в памяти вкладки, если это разрешено сервером.","mod.nav.prefetch.setting.warmCreator":"Загружать страницу автора во время чтения поста","mod.nav.prefetch.setting.warmCreator.hint":"Возможен один дополнительный запрос на пост. Отключается при экономии трафика и на медленном соединении.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.hidePreview":"Свернуть","settings.appearance.showPreview":"Развернуть","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
+  const common = {
+    "creator.headerToggle": "Toggle creator profile",
+    // Kit
+    "common.close": "Close",
+    "common.dismiss": "Dismiss",
+    "common.notifications": "Notifications",
+    // API (src/api)
+    "common.api.fetchingPage": "{count, plural, one{Fetching page {page}... Found # post.} other{Fetching page {page}... Found # posts.}}",
+    "common.api.fetchListFailed": "Error fetching full post list.",
+    "common.api.fetchPostsError": "Error fetching posts: {error}",
+    "common.api.fetchComplete": "{count, plural, one{Complete! Found # post.} other{Complete! Found # posts.}}",
+    "common.api.favAuthFailed": "Favorites: not signed in. Log in on the site, or check the session cookie in the settings.",
+    "common.api.favNeedsSession": "Log in on the site (or add a session cookie in the settings) to manage favorites.",
+    "common.api.favAdded": "Successfully added to favorites!",
+    "common.api.favRemoved": "Successfully removed from favorites!",
+    "common.api.favFailed": "Failed to update favorites.",
+    // Language (General tab)
+    "common.lang.section": "Language",
+    "common.lang.label": "Interface language",
+    "common.lang.description": "For the script and, with the switch below, the site itself.",
+    "common.lang.auto": "Automatic ({name})",
+    "common.lang.site.label": "Translate the site",
+    "common.lang.site.description": "Menus, headings, buttons and pagination of the site. Posts, comments, names and tags stay as written.",
+    "common.lang.update": "Update translations",
+    "common.lang.status.english": "English is built in.",
+    "common.lang.status.bundled": "{name}, version {version}: built-in copy.",
+    "common.lang.status.downloaded": "{name}, version {version}: downloaded and checked ✓",
+    "common.lang.status.missing": "{name}: not downloaded yet.",
+    "common.lang.status.never": "Never checked for updates.",
+    "common.lang.status.checked": "Last check: {time}.",
+    "common.lang.status.rejected": "Last update was an invalid file ✗: {error}",
+    "common.lang.status.dropped": "{count, plural, one{# entry was invalid and shows in English.} other{# entries were invalid and show in English.}}",
+    "common.lang.status.failed": "Last update failed: {error}",
+    "common.lang.result.updated": "Translations updated",
+    "common.lang.result.current": "Translations are up to date",
+    "common.lang.result.rejected": "Downloaded translation is invalid: {error}",
+    "common.lang.result.failed": "Could not update translations: {error}"
+  };
+  const settings = {
+    // Dialog
+    "settings.dialog.title": "Settings",
+    "settings.dialog.description": "Changes are saved as you make them.",
+    "settings.dialog.sectionsAria": "Settings sections",
+    "settings.search.label": "Search all settings",
+    "settings.search.placeholder": "Search settings…",
+    "settings.search.count": "{count, plural, one{# match. Click a name to open it in its tab.} other{# matches. Click a name to open it in its tab.}}",
+    "settings.search.empty": "Nothing found for “{query}”",
+    "settings.search.emptyHint": "Try another word, or a shorter one.",
+    "settings.general.layoutSection": "Page layout",
+    "settings.general.layout.button": "Layout button on pages",
+    "settings.general.layout.buttonDescription": "An icon button in the creator and post page headers that turns editing on and off.",
+    "settings.saved": "Saved",
+    "settings.common.cancel": "Cancel",
+    "settings.footer.export": "Export",
+    "settings.footer.import": "Import",
+    "settings.footer.reset": "Reset",
+    "settings.footer.done": "Done",
+    "settings.reset.title": "Reset settings?",
+    "settings.reset.description": "Every downloader and interface setting goes back to its default, saved templates included. Your session cookie and embed rules are kept.",
+    "settings.reset.confirm": "Reset",
+    "settings.reset.done": "Settings reset to defaults",
+    "settings.import.done": "{count, plural, one{Imported # setting} other{Imported # settings}}",
+    "settings.import.failed": "Import failed: {error}",
+    "settings.import.notSettings": "not a settings object",
+    "settings.import.notJson": "not a JSON file",
+    "settings.import.newerVersion": "the file comes from a newer version of the script; update it first",
+    "settings.import.skipped": "{count, plural, one{Skipped # invalid or unknown key} other{Skipped # invalid or unknown keys}}: {keys}",
+    "settings.export.title": "Export settings",
+    "settings.export.description": "Save a backup, a copy you can share, or part of the settings for a chat AI to edit.",
+    "settings.export.backupSection": "Backup",
+    "settings.export.full": "Full backup",
+    "settings.export.fullHint": "Everything, including your session cookie and API keys. Keep the file private.",
+    "settings.export.safe": "Without secrets",
+    "settings.export.safeHint": "Everything except the session cookie and API keys. Safe to share; importing it keeps your keys.",
+    "settings.export.aiSection": "For AI",
+    "settings.export.aiHint": "Part of the settings with instructions for a chat AI (ChatGPT, Claude, Gemini…). Copy or save it, paste it into the chat, describe what you want in any language, then import the answer.",
+    "settings.restore.title": "Restore settings?",
+    "settings.restore.full": "Full backup",
+    "settings.restore.safe": "Settings without secrets",
+    "settings.restore.legacy": "Settings file from an older version",
+    "settings.restore.count": "{count, plural, one{# setting will be restored.} other{# settings will be restored.}}",
+    "settings.restore.from": "Saved by version {version} on {date}.",
+    "settings.restore.secrets": "{count, plural, one{It contains # private key} other{It contains # private keys}} (session cookie, API keys): they replace the ones set here.",
+    "settings.restore.keepsSecrets": "It has no session cookie or API keys: the ones set here are kept.",
+    "settings.restore.replace": "Settings in the file replace the current ones; settings it does not have stay as they are.",
+    "settings.restore.confirm": "Restore",
+    // "For AI" packs (state/aiPack.ts, ui/settings/transfer.ts)
+    "ai.pack.packaging": "Packaging rules",
+    "ai.pack.themes": "Themes",
+    "ai.pack.embedRules": "Embed link rules",
+    "ai.pack.searchSites": "Search sites",
+    "ai.pack.imageTranslation": "Image translation display",
+    "ai.actions.title": "Ask an AI",
+    "ai.actions.hint": "Copy these settings with instructions into any chat AI, describe what you want, and import its answer.",
+    "ai.copy": "Copy for AI",
+    "ai.save": "Save for AI as a file",
+    "ai.import": "Import AI answer",
+    "ai.copied": "Copied. Paste it into a chat AI and describe what you want",
+    "ai.copyFailed": "Could not copy to the clipboard",
+    "ai.import.title": "Import AI answer",
+    "ai.import.titleFor": "Import AI answer: {title}",
+    "ai.import.description": "Paste the AI’s reply (the JSON, a code block or the whole message) or choose a saved file. Only the settings of the part it names change.",
+    "ai.import.descriptionFor": "Paste the AI’s reply (the JSON, a code block or the whole message) or choose a saved file. Only the “{title}” settings change.",
+    "ai.import.placeholder": "Paste the answer here",
+    "ai.import.file": "Choose file",
+    "ai.import.apply": "Apply",
+    "ai.import.empty": "Paste the answer first",
+    "ai.import.done": "{title}: {count, plural, one{# setting applied} other{# settings applied}}",
+    "ai.import.nothing": "{title}: nothing applied, the answer has no valid settings",
+    "ai.import.failed": "Could not use the answer: {error}",
+    "ai.error.noJson": "no JSON object found in it",
+    "ai.error.notObject": "it is not a JSON object",
+    "ai.error.unknownPack": "unknown part of the settings “{pack}”",
+    "ai.error.noPack": "it does not say which settings it is for; use the import button next to those settings",
+    "ai.error.otherPack": "it is for “{title}”; import it there or from the Import button",
+    "ai.error.version": "made for a newer version of the script ({version})",
+    "ai.error.noSettings": "it has no “settings” object",
+    "settings.nav.title": "Kemono DL settings",
+    "settings.nav.label": "Settings",
+    // General
+    "settings.general.sessionSection": "Session & API",
+    "settings.general.session.label": "Session",
+    "settings.general.session.placeholder": "Session key or full cookie string",
+    "settings.general.session.description": "Needed for restricted or paywalled posts, and a fallback when automatic file fetching fails. Paste the 'session' cookie value (saved as session=<key>) or a full cookie string.",
+    "settings.general.api.label": "Use the site API",
+    "settings.general.api.description": "Fetch posts through the fast REST API instead of parsing HTML pages.",
+    "settings.general.cacheSection": "Cache",
+    "settings.general.cache.duration": "Download and creator list cache (hours)",
+    "settings.general.cache.durationDescription": "0 disables caching.",
+    "settings.general.cache.loading": "Cached data: loading…",
+    "settings.general.cache.stats": "{count, plural, one{Cached data: # entry ({size} MB)} other{Cached data: # entries ({size} MB)}}",
+    "settings.general.cache.clear": "Clear cache",
+    "settings.general.cache.cleared": "Entire cache has been cleared",
+    "settings.general.apiCache.lifetime": "API cache lifetime",
+    "settings.general.apiCache.lifetimeDescription": "How long creator profiles, tags, posts and other site answers are reused before asking the site again. Account data such as favorites is never cached.",
+    "settings.general.apiCache.off": "Off",
+    "settings.general.apiCache.short": "Short (a quarter of the default)",
+    "settings.general.apiCache.normal": "Normal",
+    "settings.general.apiCache.long": "Long (four times the default)",
+    "settings.general.apiCache.loading": "API cache: loading…",
+    "settings.general.apiCache.stats": "{count, plural, one{API cache: # entry ({size} MB)} other{API cache: # entries ({size} MB)}}",
+    "settings.general.apiCache.clear": "Clear API cache",
+    "settings.general.apiCache.cleared": "API cache has been cleared",
+    "settings.general.debugSection": "Debug",
+    "settings.general.debug.label": "Debug mode",
+    "settings.general.debug.description": "Logs to the browser console and shows the on-page debugger.",
+    "settings.general.debug.verbose": "Verbose",
+    "settings.general.debug.verboseDescription": "Also logs every API request and response in the F12 console.",
+    // About card at the end of the General tab
+    "settings.about.section": "About",
+    "settings.about.name": "Kemono & Pawchive Download Button",
+    "settings.about.description": "Downloads posts, files and whole creators from Kemono, Coomer and Pawchive, and redesigns the site. Free and open source.",
+    "settings.about.whatsNew": "What’s new in {version}",
+    "settings.about.link.github": "GitHub",
+    "settings.about.link.releases": "Releases",
+    "settings.about.link.changelog": "Changelog",
+    "settings.about.link.bug": "Report a bug",
+    "settings.about.link.translations": "Translations",
+    "settings.about.link.creatorLinks": "Creator links dataset",
+    "settings.about.donate.title": "Support the project",
+    "settings.about.donate.description": "The script is free. If it saves you time, you can support its development.",
+    // Downloads
+    "settings.downloads.panelSection": "Downloads panel",
+    "settings.downloads.panelPosition": "Position",
+    "settings.downloads.panelPositionDescription": "Where the downloads panel and its button sit. On phones the bottom positions join the bar above the selection toolbar.",
+    "settings.downloads.panelPosition.bottomRight": "Bottom right",
+    "settings.downloads.panelPosition.bottomLeft": "Bottom left",
+    "settings.downloads.panelPosition.topRight": "Top right",
+    "settings.downloads.panelPosition.topLeft": "Top left",
+    "settings.downloads.panelPosition.bottomCenter": "Bottom centre (above the selection bar)",
+    "settings.downloads.panelAutoOpen": "Open when a download starts",
+    "settings.downloads.panelAutoOpenDescription": "Otherwise only the button shows the progress; click it to open the list.",
+    "settings.downloads.panelAutoClear": "Remove finished downloads",
+    "settings.downloads.panelAutoClearDescription": "Completed and cancelled downloads leave the list after a few seconds. Failed ones stay until you clear them.",
+    "settings.downloads.namingSection": "File naming",
+    "settings.downloads.templateTags": "Tags: {tags}",
+    "settings.downloads.template": "Template for individual downloads",
+    "settings.downloads.resetTemplate": "Reset to default",
+    "settings.downloads.savedTemplates": "Saved templates",
+    "settings.downloads.savedTemplatesDescription": "Pick one to use it, or save the current template under a name.",
+    "settings.downloads.loadTemplate": "-- Load a saved template --",
+    "settings.downloads.templateName": "Template name",
+    "settings.downloads.templateNamePlaceholder": "New template name…",
+    "settings.downloads.savePreset": "Save as preset",
+    "settings.downloads.delete": "Delete",
+    "settings.downloads.needNameAndTemplate": "Please provide a name and a template pattern.",
+    "settings.downloads.templateSaved": 'Template "{name}" saved',
+    "settings.downloads.selectToDelete": "Select a saved template to delete.",
+    "settings.downloads.templateDeleted": 'Template "{name}" deleted',
+    "settings.downloads.folder": "Folder",
+    "settings.downloads.folderTitle": "Select system folder…",
+    "settings.downloads.bulkSection": "Bulk downloads",
+    "settings.downloads.bulkMode": "Bulk download mode",
+    "settings.downloads.bulkModeDescription": "One big ZIP for all selected posts, or one ZIP per post.",
+    "settings.downloads.bulkSingle": "One big archive",
+    "settings.downloads.bulkMultiple": "Multiple archives (one per post)",
+    "settings.downloads.singlePath": "Path of the big archive",
+    "settings.downloads.singlePathDescription": "Where the single ZIP is saved, relative to your downloads folder.",
+    "settings.downloads.singleInternal": "Structure inside the big archive",
+    "settings.downloads.singleInternalDescription": "Folder hierarchy of each file inside the ZIP.",
+    "settings.downloads.multiplePath": "Path of each post archive",
+    "settings.downloads.multiplePathDescription": "Where every per-post ZIP is saved.",
+    "settings.downloads.performanceSection": "Performance",
+    "settings.downloads.concurrent": "Concurrent downloads",
+    "settings.downloads.concurrentDescription": "Parallel file downloads (1-10).",
+    "settings.downloads.concurrentZip": "Concurrent files per ZIP",
+    "settings.downloads.concurrentZipDescription": "Files of one archive fetched at once (1-10).",
+    "settings.downloads.concurrentJobs": "Concurrent queue jobs",
+    "settings.downloads.concurrentJobsDescription": "Posts or archives processed at once (1-5).",
+    "settings.downloads.timeout": "File timeout (ms)",
+    "settings.downloads.timeoutDescription": "Maximum time without download progress before retrying a file.",
+    "settings.downloads.retry": "Retry failed downloads",
+    "settings.downloads.retryDescription": "Retries automatically on network errors.",
+    "settings.downloads.retries": "Retries",
+    "settings.downloads.retriesDescription": "Attempts after the first failure (0-5).",
+    "settings.downloads.retryDelay": "Retry delay (ms)",
+    "settings.downloads.retryDelayDescription": "Wait between attempts.",
+    "settings.downloads.historySection": "Download history",
+    "settings.downloads.skipDownloaded": "Skip already downloaded files",
+    "settings.downloads.skipDownloadedDescription": "Files whose content was downloaded before (by hash, whatever the post or name) are left out of downloads and ZIP archives. Downloaded files are marked in the file picker and on post pages.",
+    "settings.downloads.history.stats": "{count, plural, one{# file} other{# files}} remembered",
+    "settings.downloads.history.loading": "Loading...",
+    "settings.downloads.history.clear": "Clear download history",
+    "settings.downloads.history.cleared": "Download history cleared.",
+    "settings.downloads.zipSection": "ZIP archives",
+    "settings.downloads.compression": "Compression level",
+    "settings.downloads.compressionDescription": "0 stores files as they are: instant and best for images and video.",
+    "settings.downloads.compression0": "0 - Store (instant, recommended)",
+    "settings.downloads.compression1": "1 - Fast",
+    "settings.downloads.compression4": "4 - Normal",
+    "settings.downloads.compression6": "6 - Standard",
+    "settings.downloads.compression9": "9 - Maximum",
+    "settings.downloads.saveContent": "Save post content as .txt",
+    "settings.downloads.addMetadata": "Add metadata.json",
+    "settings.downloads.addIndex": "Add _index.html to bulk archives",
+    "settings.downloads.addTags": "Add tags.txt",
+    "settings.downloads.addComments": "Add comments.txt",
+    "settings.downloads.ignored": "Ignored extensions",
+    "settings.downloads.ignoredDescription": "Files with these extensions are left out of ZIP archives. Case-insensitive.",
+    "settings.downloads.extensionPlaceholder": "Type an extension (e.g. psd) and press Enter",
+    "settings.downloads.removeExtension": "Remove {ext}",
+    // Translation
+    "settings.translation.providerSection": "Provider",
+    "settings.translation.provider": "Translation provider",
+    "settings.translation.providerDescription": "Service that translates post titles, content and comments.",
+    "settings.translation.providerNone": "None",
+    "settings.translation.providerGoogle": "Google Translate (free, no key)",
+    "settings.translation.providerYandex": "Yandex Translate (free, no key)",
+    "settings.translation.providerLara": "Lara Translate (free, no key)",
+    "settings.translation.providerDeeplFree": "DeepL (free, no key)",
+    "settings.translation.providerDeepl": "DeepL API (with a key)",
+    "settings.translation.fallback": "If it fails, try other providers",
+    "settings.translation.fallbackDescription": "When the provider above returns an error or does not answer, the text is sent to the next one in the list.",
+    "settings.translation.fallbackNote": "Tried from top to bottom until one works. Each one that is tried receives the text, so leave out any you do not want to send it to.",
+    "settings.translation.fallbackNotReady": "(not set up, skipped)",
+    "settings.translation.fallbackUp": "Move {provider} up",
+    "settings.translation.fallbackDown": "Move {provider} down",
+    "settings.translation.providerOpenai": "OpenAI-compatible LLM (GPT, Gemini, OpenRouter, local…)",
+    "settings.translation.providerGemini": "Gemini AI (native API)",
+    "settings.translation.target": "Target language",
+    "settings.translation.targetDescription": "For titles, posts and comments. Images have their own, in the Images section.",
+    "settings.translation.freeNote": "No API key needed: uses the public web translator, which may rate-limit very heavy use.",
+    "settings.translation.preset": "Preset",
+    "settings.translation.presetDescription": "Fills in the base URL and a default model for a known provider.",
+    "settings.translation.presetPlaceholder": "-- Fill from preset --",
+    "settings.translation.baseUrl": "Base URL",
+    "settings.translation.baseUrlDescription": "API root; /chat/completions is appended.",
+    "settings.translation.apiKey": "API key",
+    "settings.translation.apiKeyDescription": "Not needed for local servers.",
+    "settings.translation.model": "Model",
+    "settings.translation.geminiKey": "Gemini API key",
+    "settings.translation.deeplKey": "DeepL API key",
+    "settings.translation.deeplTier": "API tier",
+    "settings.translation.tierFree": "Free",
+    // Images
+    "settings.general.motionSection": "Animations",
+    "settings.general.motion": "Disable animations on the site",
+    "settings.general.motionHint": "Applies to page transitions, the viewer and script controls.",
+    "settings.images.viewer": "Image viewer",
+    "settings.images.wheel": "Switch images with the mouse wheel",
+    "settings.images.wheelHint": "Scroll down for the next image and up for the previous one. Hold Ctrl to zoom.",
+    "settings.images.static": "Disable viewer animations",
+    "settings.images.staticHint": "Open, switch and zoom instantly, even when site animations are enabled.",
+    "settings.images.section": "Image translation (Google Lens)",
+    "settings.images.showButton": "Show the Translate button on post images",
+    "settings.images.showButtonDescription": "Translates text drawn inside an image, in the gallery and the lightbox. Needs no key; uses the target language from the Translation tab.",
+    "settings.images.target": "Image target language",
+    "settings.images.targetDescription": "For text inside images. Posts and comments have their own, in the Translation section.",
+    "settings.images.persist": "Remember across reloads",
+    "settings.images.persistDescription": "Recognises a picture by its pixels, so reopening a post asks Lens nothing. Kept by this browser, per site.",
+    "settings.images.note": "Display settings (manga mode, erasing, outline, spacing…) live in the image viewer: open an image and press the sliders button next to Translate.",
+    "settings.images.clearCache": "Clear image translation cache",
+    "settings.images.cleared": "Image translation cache cleared",
+    "settings.images.forgot": "{count, plural, one{Forgot # image translation} other{Forgot # image translations}}",
+    // Interface
+    "settings.interface.redesignSection": "Loading and welcome",
+    "settings.interface.redesign": "New site design",
+    "settings.interface.redesignDescription": "Restyles the site and adds similar creators, the creator overview, info badges, the creator links menu, block ordering and the import status page. Switching it off turns all of them off and brings back the site as it is.",
+    "settings.interface.listsSection": "Post lists",
+    "settings.interface.cardSize": "Post card size",
+    "settings.interface.cardSizeDescription": "Width of post cards in post lists.",
+    "settings.interface.viewed.note": "Posts you opened are dimmed in lists.",
+    "settings.interface.viewed.count": "Viewed posts remembered: {count}",
+    "settings.interface.viewed.clear": "Clear history",
+    "settings.interface.viewed.cleared": "Viewed posts history cleared",
+    "settings.interface.postSection": "Post pages",
+    "settings.interface.hideEmpty": "Hide empty post sections",
+    "settings.interface.hideEmptyDescription": "Hides sections like Content or Comments when they have no text, links or comments.",
+    "settings.interface.preload": "Preload gallery images",
+    "settings.interface.preloadDescription": "Loads every image of a post in the background when its gallery opens. Can use a lot of traffic.",
+    "settings.interface.embed.label": "Embed link rules",
+    "settings.interface.embed.description": "Links to matching domains in post content become buttons or are hidden. Click a rule’s action to switch it.",
+    "settings.interface.embed.domain": "Domain",
+    "settings.interface.embed.domainPlaceholder": "e.g. *.mega.nz",
+    "settings.interface.embed.action": "Action",
+    "settings.interface.embed.toButton": "Convert to button",
+    "settings.interface.embed.hideLink": "Hide link",
+    "settings.interface.embed.add": "Add",
+    "settings.interface.embed.toggleTitle": "Switch between button and hide",
+    "settings.interface.embed.button": "Button",
+    "settings.interface.embed.hide": "Hide",
+    "settings.interface.embed.removeRule": "Remove rule for {domain}",
+    "settings.interface.siteSection": "Site",
+    "settings.interface.hideAds": "Hide site ads",
+    "settings.interface.hideAdsDescription": "Hides banner, native and interstitial ad slots, and keeps the Pawchive popunder from loading on later page loads.",
+    "settings.interface.buttonsSection": "Visible buttons",
+    "settings.interface.buttons.zip": "ZIP download",
+    "settings.interface.buttons.images": "Images",
+    "settings.interface.buttons.files": "Attachments",
+    "settings.interface.buttons.copyLinks": "Copy links",
+    "settings.interface.buttons.share": "Share links",
+    "settings.interface.buttons.translate": "Translate",
+    "settings.interface.buttons.translateDescription": "Title, content and comments.",
+    // Modules tab
+    "settings.modules.page.any": "All pages",
+    "settings.modules.page.post": "Post",
+    "settings.modules.page.creator": "Creator",
+    "settings.modules.page.list": "Post lists",
+    "settings.modules.page.artists": "Artists",
+    "settings.modules.page.search": "Search",
+    "settings.modules.page.other": "Other pages",
+    "settings.modules.alwaysOn": "Always on",
+    "settings.modules.enable": "Enable {name}",
+    "settings.modules.needs": "Needs {names} to be on.",
+    "settings.modules.needsInactive": "Needs {names} to be on; inactive until then.",
+    "settings.modules.moreSettings": "More settings",
+    "settings.modules.none": "No modules registered",
+    "settings.modules.noMatch": "No matching modules",
+    "settings.modules.search": "Search modules",
+    "settings.modules.searchPlaceholder": "Search modules…",
+    "settings.modules.related": "Related modules and their settings",
+    "settings.modules.openAppearance": "Colours, theme and layout: Appearance tab",
+    // Appearance tab (sections/appearance.ts)
+    "settings.appearance.skin": "Site skin",
+    "settings.appearance.skinDescription": "Restyles the site like a shadcn/ui app in the look chosen below. Off: the site keeps its own look; the script's panels still follow the theme.",
+    "settings.appearance.preview": "Preview",
+    "settings.appearance.hidePreview": "Hide",
+    "settings.appearance.showPreview": "Show",
+    "settings.appearance.colours": "Theme and colours",
+    "settings.appearance.surface": "Surfaces and corners",
+    "settings.appearance.backdrop": "Backdrop",
+    "settings.appearance.layout": "Layout",
+    "settings.appearance.own": "Your own themes",
+    "settings.appearance.ownDescription": "CSS themes and presets you write or import go on top of all this, per site and page type.",
+    "settings.appearance.openThemes": "Open Themes",
+    "settings.appearance.mock.search": "Search",
+    "settings.appearance.mock.posts": "Posts",
+    "settings.appearance.mock.about": "About",
+    "settings.appearance.mock.download": "Download",
+    "settings.appearance.mock.files": "Files",
+    "settings.appearance.mock.link": "a link",
+    // shadcn skin colour swatches (Modules tab)
+    "settings.swatches.accent": "Accent",
+    "settings.swatches.base": "Base tone",
+    // Themes: list
+    "themes.own.title": "Your themes",
+    "themes.own.description": "CSS, colours and layout transforms applied on top of the site. Later themes win over earlier ones.",
+    "themes.presets.title": "Presets",
+    "themes.presets.description": "Built-in looks. Turn on as many as you like, or duplicate one to change it.",
+    "themes.scripts.title": "Scripts",
+    "themes.scripts.warning": "Scripts run with full access to the page. They may not run at all where the site’s CSP forbids eval, or under AdGuard.",
+    "themes.new": "New theme",
+    "themes.defaultName": "My theme",
+    "themes.copyName": "{name} (copy)",
+    "themes.import": "Import",
+    "themes.import.done": "{count, plural, one{Imported # theme} other{Imported # themes}}",
+    "themes.import.disabled": "Imported themes start disabled.",
+    "themes.exportAll": "Export all",
+    "themes.empty.title": "No themes yet",
+    "themes.empty.description": "Create one, import a file, or duplicate a preset.",
+    "themes.scope.allSites": "all sites",
+    "themes.scope.allPages": "all pages",
+    "themes.badge.preset": "Preset",
+    "themes.badge.imported": "Imported",
+    "themes.badge.script": "Script",
+    "themes.action.edit": "Edit",
+    "themes.action.editNamed": "Edit {name}",
+    "themes.action.duplicate": "Duplicate",
+    "themes.action.duplicateToEdit": "Duplicate to edit",
+    "themes.action.duplicateNamed": "Duplicate {name}",
+    "themes.action.export": "Export",
+    "themes.action.exportNamed": "Export {name}",
+    "themes.action.delete": "Delete",
+    "themes.action.deleteNamed": "Delete {name}",
+    "themes.action.enableNamed": "Enable {name}",
+    "themes.delete.confirm": 'Delete the theme "{name}"? This cannot be undone.',
+    "themes.error": "Theme error",
+    "themes.error.tooBig": '"{name}" is {size} KB; a theme can be at most {max} KB. Trim its CSS or script.',
+    "themes.error.readOnly": "Built-in themes are read-only; duplicate one to change it.",
+    "themes.error.fileTooLarge": "The file is too large to be a theme export.",
+    "themes.error.invalidJson": "The file is not valid JSON.",
+    "themes.error.notTheme": 'Not a kdl-theme file (missing "format": "kdl-theme").',
+    "themes.error.version": "Unsupported theme file version {version}.",
+    "themes.error.noThemes": "The file contains no themes.",
+    // Themes: previews
+    "themes.peek.label": "Hold to preview {name} on this page",
+    "themes.peek.title": "Hold to preview on this page (CSS, colours, hide/sticky; other transforms are not previewed)",
+    "themes.peek.notHere": "This theme does not apply to the current page",
+    "themes.peek.hint": "Previewing “{name}” · release to go back",
+    "themes.preview.note": "Sketch of the page with this theme’s colours, radius and card gap. Only pages listed under Pages are drawn as a post or creator page.",
+    "themes.preview.caption.denseGrid": "More, smaller cards",
+    "themes.preview.caption.clutterOff": "Icon rail, no banners or footer",
+    "themes.preview.caption.compactHeader": "Thin sticky top bar",
+    "themes.preview.caption.reader": "Centred reading column",
+    "themes.preview.caption.compactCreator": "Slim header, pill tabs",
+    "themes.preview.caption.dimViewed": "Viewed posts fade out",
+    // Themes: editor
+    "themes.back": "Back to themes",
+    "themes.size": "{size} KB of {max} KB",
+    "themes.editor.title": "Theme",
+    "themes.editor.name": "Name",
+    "themes.editor.enabled": "Enabled",
+    "themes.editor.sites": "Sites",
+    "themes.editor.sites.hint": "None checked: every site.",
+    "themes.editor.pages": "Pages",
+    "themes.editor.pages.hint": "None checked: every page.",
+    "themes.editor.vars": "Variables",
+    "themes.editor.vars.hint": "Site-wide values; colours also recolour the script’s own panels. Leave empty to keep the site default.",
+    "themes.editor.css.note": "Every selector is scoped to the theme’s sites and pages automatically (`:root`/`html` included). Changes preview as you type.",
+    "themes.editor.transforms": "Transforms",
+    "themes.editor.transforms.hint": "hide and sticky become CSS; the rest change the page and are undone when the theme turns off.",
+    "themes.editor.script": "Script",
+    "themes.editor.script.off": 'Scripts are off: turn on "Allow theme scripts" in the theme list.',
+    "themes.editor.script.note": "Runs as new Function(kdl) with kdl = { page, site, theme, root, onCleanup(fn) }, once per page. May fail under a strict CSP or AdGuard. Never exported.",
+    "themes.var.unset": "unset",
+    "themes.var.colourOf": "{name} colour",
+    "themes.var.bg": "Background",
+    "themes.var.surface": "Surface (sidebar, header, cards)",
+    "themes.var.text": "Text",
+    "themes.var.muted": "Muted text",
+    "themes.var.accent": "Accent (links, buttons)",
+    "themes.var.radius": "Corner radius",
+    "themes.var.contentWidth": "Content width",
+    "themes.var.gridGap": "Card gap",
+    "themes.var.font": "Font family",
+    "themes.var.fontSize": "Font size",
+    "themes.transform.selector": "Selector",
+    "themes.transform.selector.placeholder": "CSS selector",
+    "themes.transform.action": "Action",
+    "themes.transform.argument": "Argument",
+    "themes.transform.pages": "Pages, comma separated",
+    "themes.transform.pages.placeholder": "pages (all)",
+    "themes.transform.remove": "Remove transform",
+    "themes.transform.add": "Add transform",
+    "themes.transform.hint.hide": "no argument (CSS display:none)",
+    "themes.transform.hint.remove": "no argument",
+    "themes.transform.hint.addClass": "class names",
+    "themes.transform.hint.setAttr": "name=value",
+    "themes.transform.hint.target": "target selector",
+    "themes.transform.hint.wrap": "wrapper class names",
+    "themes.transform.hint.setText": "text",
+    "themes.transform.hint.sticky": "top offset, e.g. 0 or 3rem"
+  };
+  const modules = {
+    // info.badges
+    "info.posts": "{count} posts",
+    "info.dms": "{count} DMs",
+    "info.shares": "{count} shares",
+    "info.chats": "{count} chats",
+    "info.edited": "Edited",
+    "info.edited.revisions": "Edited · {count} revisions",
+    "info.flagged": "Flagged: missing files",
+    "info.files": "{count} files",
+    "info.prev": "Previous",
+    "info.next": "Next",
+    // tags.tools
+    "tags.filter.placeholder": "Filter tags…",
+    "tags.filter.label": "Filter tags",
+    "tags.sort.label": "Sort tags",
+    "tags.script.label": "Filter by script",
+    "tags.script.all": "All scripts",
+    "tags.script.latin": "Latin",
+    "tags.script.cyrillic": "Cyrillic",
+    "tags.script.cjk": "CJK (Han, Kana, Hangul)",
+    "tags.script.other": "Other",
+    "tags.group.button": "A–Z groups",
+    "tags.group.title": "Group by first letter",
+    "tags.layout.title": "List in columns or cloud",
+    "hash.drop.title": "Drop a file here or click to choose",
+    "hash.drop.hint": "Its SHA-256 is computed in your browser; the file is not uploaded.",
+    "creators.hide.hide": "Hide this creator",
+    "creators.hide.unhide": "Show this creator again",
+    "creators.hide.badge": "hidden",
+    "creators.hide.chip": "{count} hidden · show",
+    "creators.hide.chipOff": "{count} hidden · hide again",
+    "dms.read": "Read",
+    "dms.message": "Message",
+    "dms.creator": "Creator page",
+    "dms.original": "Original profile",
+    "dms.prev": "Previous message (←)",
+    "dms.next": "Next message (→)",
+    "dms.copy": "Copy text",
+    "dms.copied": "Message copied",
+    "dms.position": "{index} / {total}",
+    "dms.copyCardLinks": "Copy {count, plural, one{# link} other{# links}}",
+    "dms.copyAllLinks": "Copy all links ({count})",
+    "dms.showAllLinks": "All links on this page ({count})",
+    "dms.allLinksTitle": "Links on this page ({count})",
+    "dms.linksCopied": "{count, plural, one{# link copied} other{# links copied}}",
+    "dms.openLink": "Open link",
+    "dms.openLinks": "Open {count} links",
+    "dms.openLinksBatch": "Open {from}–{to} of {total}",
+    "dms.openedPartial": "Opened first {opened} of {total} links",
+    // creators.xlinks
+    "xlinks.pixiv": "Pixiv",
+    "xlinks.ehArtist": "E-Hentai: {name}",
+    "xlinks.ehGroup": "E-Hentai group: {name}",
+    "xlinks.menu": "Creator on other sites",
+    "xlinks.profile": "Original profile",
+    "xlinks.known": "Known links",
+    "xlinks.searchBy": "Search “{name}”",
+    "xlinks.suggest": "Suggest a link",
+    "xlinks.suggest.title": "Opens a GitHub form to add a link for this creator to the community dataset",
+    "xlinks.editor.empty": "No search sites. The menu shows none until you add one.",
+    "xlinks.editor.count": "{count, plural, one{# site} other{# sites}}",
+    "xlinks.editor.add": "Add site",
+    "xlinks.editor.addConfirm": "Add",
+    "xlinks.editor.save": "Save",
+    "xlinks.editor.cancel": "Cancel",
+    "xlinks.editor.reset": "Reset to defaults",
+    "xlinks.editor.resetDone": "Search sites reset to defaults",
+    "xlinks.editor.removed": "Removed {label}",
+    "xlinks.editor.undo": "Undo",
+    "xlinks.editor.untitled": "No name",
+    "xlinks.editor.edit": "Edit {label}",
+    "xlinks.editor.remove": "Remove {label}",
+    "xlinks.editor.moveUp": "Move {label} up",
+    "xlinks.editor.moveDown": "Move {label} down",
+    "xlinks.editor.label": "Name",
+    "xlinks.editor.labelPlaceholder": "Danbooru",
+    "xlinks.editor.url": "Search URL",
+    "xlinks.editor.urlPlaceholder": "https://example.com/search?q={name}",
+    "xlinks.editor.insert": "Insert:",
+    "xlinks.editor.nameHint": "The creator name as shown",
+    "xlinks.editor.tagHint": "The name in lower case with underscores (booru tags)",
+    "xlinks.editor.problem.labelMissing": "Give the site a name.",
+    "xlinks.editor.problem.labelPipe": "The name cannot contain “|”.",
+    "xlinks.editor.problem.urlMissing": "Enter the search URL.",
+    "xlinks.editor.problem.urlScheme": "The URL must start with http:// or https://.",
+    "xlinks.editor.problem.urlInvalid": "This is not a valid URL.",
+    "xlinks.editor.problem.placeholderMissing": "Put {name} or {tag} where the creator name goes.",
+    "tags.jump.label": "Jump to letter",
+    "tags.jump.key": "{letter}: {count, plural, one{# tag} other{# tags}}",
+    "tags.count": "{count, plural, one{# tag} other{# tags}}",
+    "tags.countFiltered": "{shown} of {count, plural, one{# tag} other{# tags}}",
+    "tags.empty": "No tags match",
+    // downloader.tags
+    "tagsdl.button": "Tags",
+    "tagsdl.buttonHint": "Download the posts of chosen tags",
+    "tagsdl.title": "Download by tags",
+    "tagsdl.description": "Pick tags of this creator; every post carrying any of them is downloaded once.",
+    "tagsdl.loading": "Loading tags…",
+    "tagsdl.empty": "This creator has no tags",
+    "tagsdl.error": "Could not load the tags",
+    "tagsdl.retry": "Try again",
+    "tagsdl.filter": "Filter tags…",
+    "tagsdl.filterLabel": "Filter tags",
+    "tagsdl.listLabel": "Tags",
+    "tagsdl.shown": "{shown} of {count, plural, one{# tag} other{# tags}}",
+    "tagsdl.selectAll": "Select all",
+    "tagsdl.selectNone": "Select none",
+    "tagsdl.selected": "{count, plural, one{# tag selected} other{# tags selected}}",
+    "tagsdl.download": "Download {count, plural, one{# post} other{# posts}}",
+    "tagsdl.downloadUpTo": "Download up to {count, plural, one{# post} other{# posts}}",
+    "tagsdl.mode": "Bulk mode: {mode}",
+    "tagsdl.collecting": "Collecting posts…",
+    "tagsdl.progress": "Tag “{tag}” ({done}/{total}): {count} posts found",
+    "tagsdl.cancelling": "Cancelling…",
+    "tagsdl.noPosts": "No posts found for these tags",
+    "tagsdl.failed": "Collecting the posts failed",
+    // posts.search
+    "search.noResults": "No results for “{query}”",
+    "search.results": "{count, plural, one{# result} other{# results}}",
+    "search.resultsMore": "{count}+ results",
+    "search.hint": "Enter: full search · Esc: clear",
+    "search.clear": "Clear",
+    "search.loadMore": "Load more",
+    "search.loadingMore": "{results} · loading more…",
+    "search.searching": "Searching…",
+    "search.failed": "Search failed: {error}. Press Enter for the site search.",
+    "search.networkError": "network error",
+    "search.untitled": "Untitled",
+    // lists.infiniteScroll
+    "iscroll.loading": "Loading more…",
+    "iscroll.loadMore": "Load more",
+    "iscroll.end": "End of the list",
+    "iscroll.failed": "Could not load the next page",
+    "iscroll.retry": "Try again",
+    "iscroll.openPage": "Open the next page",
+    "iscroll.range": "Showing {from}–{to} of {total}",
+    "iscroll.rangeNoTotal": "Showing {from}–{to}",
+    "iscroll.waiting": "The site is busy, trying again in {seconds} s…",
+    "mod.lists.infiniteScroll.name": "Infinite scroll",
+    "mod.lists.infiniteScroll.description": "Lists load the next page by themselves as you reach the end (posts, popular, creator posts, DMs, favourites) instead of switching pages. The address stays on the first page; Back returns to where you were.",
+    "mod.lists.infiniteScroll.setting.auto": "Load automatically while scrolling",
+    "mod.lists.infiniteScroll.setting.auto.hint": "Off: a “Load more” button at the end of the list.",
+    "mod.lists.infiniteScroll.setting.delay": "Pause between pages (seconds)",
+    "mod.lists.infiniteScroll.setting.delay.hint": "The next page is requested no sooner than this after the previous one; a busy site gets longer waits by itself.",
+    "mod.lists.infiniteScroll.setting.cacheMb": "Cache of scrolled creators (MB)",
+    "mod.lists.infiniteScroll.setting.cacheMb.hint": "Pages already scrolled on a creator come from the cache, without requests. Compressed: about 1 MB holds 150 pages. 0 = off.",
+    "mod.lists.infiniteScroll.setting.cacheDays": "Keep cached pages (days)",
+    "mod.lists.infiniteScroll.setting.cacheDays.hint": "New posts by the creator drop their cached pages at once.",
+    "mod.lists.infiniteScroll.setting.maxCards": "Ask before loading more than this many cards",
+    "mod.lists.infiniteScroll.setting.maxCards.hint": "Past it, a “Load more” button keeps long sessions light.",
+    // ui.shadcn.pages: FAQ toolbar
+    "faq.filter.placeholder": "Filter questions…",
+    "faq.filter.label": "Filter questions",
+    "faq.expandAll": "Expand all",
+    "faq.collapseAll": "Collapse all",
+    "faq.empty": "No answers match.",
+    "favsearch.placeholder": "Search your favourites: Latin, Cyrillic, Japanese…",
+    "mod.favorites.search.setting.translateNames": "Find Japanese, Korean and Chinese names written in Latin or Cyrillic",
+    "mod.favorites.search.setting.translateNames.hint": "Kana is read as rōmaji on your device. Names with kanji or hangul are sent to Google Translate once to get their English form (only the names), and kept.",
+    "favsearch.loading": "Loading your favourites…",
+    "favsearch.failed": "Could not load your favourites. Are you logged in?",
+    "favsearch.found": "{n} of {total} match",
+    "favsearch.capped": "(showing the first {n})",
+    "favsearch.none": "Nothing among your {total} favourites matches",
+    "keys.empty.import": "Add a key with an import",
+    "home.artView.show": "Hide the interface and view the art",
+    "home.artView.hint": "Tap anywhere or press Esc to return",
+    // ui.shadcn: confirmation before Logout
+    "sidebar.toggleSection": "Show or hide this section",
+    "sidebar.profile": "Profile",
+    "sidebar.resize": "Drag to change the sidebar width, double-click to reset",
+    "sk.logout.title": "Log out of {site}?",
+    "sk.logout.description": "You will need to log in again to see your favorites and imports.",
+    "sk.logout.confirm": "Log out",
+    // Import status page
+    "importer.line.creator": "Checking creator",
+    "importer.line.done": "Done:",
+    "importer.filter.all": "All",
+    "importer.filter.posts": "Posts",
+    "importer.filter.creators": "Creators",
+    "importer.filter.problems": "Problems",
+    "importer.search": "Search the log…",
+    "importer.follow": "Follow",
+    "importer.copy": "Copy log",
+    "importer.copied": "Log copied",
+    "importer.view.label": "Log view",
+    "importer.view.list": "List",
+    "importer.view.compact": "Compact",
+    "importer.view.cards": "Cards with thumbnails",
+    "importer.preview.noImage": "No image in this post",
+    "importer.stat.creators": "creators",
+    "importer.stat.posts": "posts added",
+    "importer.stat.skipped": "unchanged",
+    "importer.stat.flagged": "flagged",
+    "importer.stat.errors": "errors",
+    "importer.empty.search": "Nothing in this view matches “{query}”.",
+    "importer.empty.problems": "No problems: the log has no errors or warnings.",
+    "importer.empty.creators": "The log names no creators.",
+    "importer.empty.log": "The log is empty.",
+    "importer.empty.running": "Nothing here yet: the import is still running.",
+    "importer.empty.postsRunning": "No posts uploaded yet: the import is still running.",
+    "importer.empty.postsError": "No posts were uploaded. The import stopped on an error: {reason}",
+    "importer.empty.postsNothingNew": "No posts were uploaded: nothing new. {reason}.",
+    "importer.empty.skipped": "{count, plural, one{# post is} other{# posts are}} already in the archive and unchanged",
+    "importer.empty.flagged": "{count, plural, one{# post was} other{# posts were}} sent for review",
+    "importer.empty.postsNoCreators": "No posts were uploaded: the import found no creators. Check that the key is valid and has subscriptions.",
+    "importer.empty.posts": "No posts were uploaded: the import found no posts to add.",
+    // creators.similar
+    "similar.title": "Similar creators",
+    "overview.announcements": "{count, plural, one{Announcement} other{Announcements (#)}}",
+    "overview.tags": "Tags",
+    "overview.links": "Linked accounts",
+    "overview.expand": "Click to show the whole announcement",
+    "overview.moveUp": "Move {section} up",
+    "overview.moveDown": "Move {section} down",
+    "overview.drag": "Drag to move {section}",
+    "overview.hideBlock": "Hide {section}",
+    "overview.showBlock": "Show {section}",
+    "overview.creatorBlock": "Creator overview",
+    "overview.postsBlock": "Posts",
+    "mod.creator.blockOrder.name": "Creator page block order",
+    "mod.creator.blockOrder.setting.editMode": "Edit page layout",
+    "mod.creator.blockOrder.setting.editMode.hint": "Show drag handles and move buttons for creator and post blocks.",
+    "mod.creator.blockOrder.description": "Reorder similar creators, the overview and the posts with their pagination.",
+    "mod.layout.editButton.name": "Edit layout button",
+    "mod.layout.editButton.description": 'A button in the creator and post page headers that turns "Edit page layout" on and off, with a Done bar while editing.',
+    "layout.edit.button": "Edit page layout",
+    "layout.edit.short": "Layout",
+    "layout.edit.nav": "Page layout",
+    "layout.edit.buttonHint": "Edit page layout: move and hide blocks",
+    "layout.edit.done": "Done",
+    "layout.edit.doneHint": "Finish editing the layout",
+    "layout.edit.active": "Editing page layout",
+    "layout.edit.activeHint": "Move blocks with the arrows or drag them; the eye hides one.",
+    "mod.post.blockOrder.name": "Post block order",
+    "mod.post.blockOrder.description": "Reorder the post content, downloads, files and video blocks.",
+    "blocks.collapse": "Collapse {section}",
+    "blocks.expand": "Expand {section}",
+    "similar.score": "Similarity {value}",
+    "mod.onboarding.name": "Welcome",
+    "mod.onboarding.description": "Shown once after install: the redesign switch and the optional no-flash style.",
+    "onboarding.title": "Welcome to Kemono Download Button",
+    "onboarding.intro": "Download buttons, a gallery and player, and a new look for the site are on. Worth a look now:",
+    "onboarding.settingsHint": `Everything else is in the settings: "Settings" in the site's sidebar menu, or the userscript manager menu.`,
+    "onboarding.done": "Got it",
+    "onboarding.reopen": "Show the welcome screen",
+    "preload.title": "No flash on page load (optional)",
+    "preload.description": "Userscript managers start scripts after the page is already drawn, so the old layout shows for a moment. A tiny style for a style manager (the Stylus extension, or AdGuard with its userstyles) hides it from the first frame until the new design is ready.",
+    "preload.install": "Install the style",
+    "preload.getStylus": "Get Stylus",
+    "preload.installed": "Style installed",
+    "preload.outdated": "A newer version is out",
+    "preload.update": "Update the style",
+    "preload.updateTitle": "The loading style has an update",
+    "preload.updateDescription": "Your style manager (Stylus or AdGuard) will show the new version: confirm it there."
+  };
+  const downloader = {
+    "dl.queue.status": "Queue: {active} active, {waiting} waiting",
+    "dl.post.copyLinks": "Copy Links",
+    "dl.post.copyLinks.hint": "Left-click: Copy for aria2c/IDM. Right-click: Get .txt for ADM.",
+    "dl.post.shareLinks": "Share Links",
+    "dl.post.downloadImages": "Download Images",
+    "dl.post.downloadAttachments": "Download Attachments",
+    "dl.post.downloadZip": "Download (ZIP)",
+    "dl.post.groupLabel": "Post downloads",
+    "dl.card.info": "Title: {title}\nPublished: {date}\nTotal Files: {total} ({attachments} attachments, {main} main file)",
+    "dl.card.downloadZip": "Download ZIP",
+    "dl.card.pickAttachment": "Pick & Download Attachment",
+    "dl.card.showInfo": "Show post info",
+    "dl.card.infoLabel": "Post info",
+    "dl.common.loading": "Loading...",
+    "dl.card.infoFailed": "Failed to load info.",
+    "dl.card.toggleFavorite": "Toggle Favorite",
+    "dl.links.none": "No download links found for this post.",
+    "dl.links.copied": "Copied {count, plural, one{# link} other{# links}} formatted for aria2c/IDM!",
+    "dl.links.copyFailed": "Could not copy the links to the clipboard.",
+    "dl.links.txtSaved": "Downloaded {count, plural, one{# link} other{# links}} as text file for ADM!",
+    "dl.links.shareText": "Download links for {title} by {author}:",
+    "dl.links.shared": "Links shared successfully!",
+    "dl.links.shareUnsupported": "Web Share API is not supported in this browser.",
+    "dl.queue.queued": "Queued...",
+    "dl.queue.processing": "Processing...",
+    "dl.progress.region": "Downloads",
+    "dl.progress.initializing": "Initializing...",
+    "dl.progress.cancelTask": "Cancel {title}",
+    "dl.common.cancel": "Cancel",
+    "dl.progress.cancelling": "Cancelling...",
+    "dl.panel.open": "Show downloads",
+    "dl.panel.collapse": "Hide downloads",
+    "dl.panel.clear": "Clear finished",
+    "dl.panel.clearHint": "Remove finished downloads from the list",
+    "dl.panel.dismiss": "Remove from the list",
+    "dl.panel.files": "Show files",
+    "dl.panel.active": "{count} active",
+    "dl.panel.finished": "{count} finished",
+    "dl.panel.failed": "{count} with errors",
+    "dl.panel.files.count": "{done}/{total} files",
+    "dl.panel.files.errors": "{count, plural, one{# failed} other{# failed}}",
+    "dl.picker.typeMedia": "MEDIA",
+    "dl.picker.typeFile": "FILE",
+    "dl.picker.loading": "Loading attachments...",
+    "dl.picker.loadingLabel": "Loading attachments",
+    "dl.picker.noneFound": "No attachments found",
+    "dl.picker.nothing": "Nothing to download",
+    "dl.picker.noneInPost": "No attachments or downloadable files available for this post.",
+    "dl.picker.selectOne": "Select a file to download ({count})",
+    "dl.picker.starting": "Starting download for {name}",
+    "dl.picker.attachments": "Attachments",
+    "dl.picker.loadFailed": "Failed to load attachments",
+    "dl.picker.fetchingPosts": "Fetching attachments for {count, plural, one{# post} other{# posts}}...",
+    "dl.picker.fetchingMeta": "Fetching metadata ({loaded}/{total} posts loaded)...",
+    "dl.picker.fetchingLabel": "Fetching attachments",
+    "dl.picker.noneDownloadable": "No downloadable attachments found",
+    "dl.picker.noneInSelection": "None of the selected posts contain downloadable attachments.",
+    "dl.picker.pickTitle": "Pick Attachments ({files, plural, one{# file} other{# files}} in {posts, plural, one{# post} other{# posts}})",
+    "dl.picker.downloadSelected": "Download selected",
+    "dl.picker.selectedCount": "{count} / {total} selected",
+    "dl.picker.selectAllFiles": "Select all files",
+    "dl.picker.selectAllOf": "Select all files of {title}",
+    "dl.picker.selectAtLeastOne": "Please select at least one file to download.",
+    "dl.picker.startingMany": "Starting {count, plural, one{# parallel download} other{# parallel downloads}} with progress tracking...",
+    "dl.picker.bulkTitle": "Bulk Pick ({count, plural, one{# file} other{# files}})",
+    "dl.common.selectAll": "Select all",
+    "dl.picker.byPost": "Attachments by post",
+    "dl.direct.title": "Open files in your browser",
+    "dl.direct.description": "The downloader could not fetch these files. Tap each link to open it with your browser; the browser controls saving and download status.",
+    "dl.direct.files": "Files to open in the browser",
+    "dl.picker.fetchFailed": "Failed to fetch attachments",
+    "dl.bulk.selected": "{count} selected",
+    "dl.bulk.order": "Download order",
+    "dl.bulk.order.selection": "By selection",
+    "dl.bulk.order.oldest": "Oldest first",
+    "dl.bulk.order.newest": "Newest first",
+    "dl.bulk.pick": "Pick attachments",
+    "dl.bulk.download": "Download",
+    "dl.bulk.deselectAll": "Deselect all",
+    "dl.bulk.toolbar": "Selected posts",
+    "dl.manager.sort.titleAsc": "Title (A-Z)",
+    "dl.manager.sort.titleDesc": "Title (Z-A)",
+    "dl.manager.sort.filesDesc": "Most files",
+    "dl.manager.sort.filesAsc": "Fewest files",
+    "dl.manager.selectedCount": "Selected: {count}",
+    "dl.manager.search": "Search by title...",
+    "dl.manager.searchLabel": "Search posts by title",
+    "dl.manager.sortLabel": "Sort posts",
+    "dl.manager.posts": "Posts",
+    "dl.manager.loadingPosts": "Loading posts",
+    "dl.manager.title": "Manage posts",
+    "dl.manager.description": "Search, sort and tick posts, then download them. Shift-click selects a range.",
+    "dl.manager.refreshLabel": "Force refresh",
+    "dl.manager.refresh": "Force Refresh",
+    "dl.manager.selectVisible": "Select visible",
+    "dl.common.close": "Close",
+    "dl.manager.titleLoaded": "Manage {count, plural, one{# post} other{# posts}} by {author}",
+    "dl.manager.titleLoading": "Loading posts for: {author}",
+    "dl.manager.fetching": "Fetching all post data from API...",
+    "dl.manager.titleFailed": "Failed to load posts for {author}",
+    "dl.manager.listFailed": "Could not retrieve post list.",
+    "dl.manager.noDate": "No Date",
+    "dl.manager.openPost": "Open post in new tab",
+    "dl.manager.openPostLabel": "Open {title} in a new tab",
+    "dl.manager.meta": "{date} | Files: {files} | ID: {id}",
+    "dl.manager.button": "Post manager",
+    "dl.manager.buttonHint": "Load all posts from this author into a powerful manager with search and bulk selection.",
+    "dl.task.downloadingDone": "{prefix}Downloading... {done}/{total} done",
+    "dl.task.zipTitle": "ZIP: {title}",
+    "dl.task.fetchingMeta": "Fetching post metadata...",
+    "dl.task.noZipContent": "No content to ZIP (all files filtered or empty).",
+    "dl.task.downloadingFiles": "Downloading {count, plural, one{# file} other{# files}}...",
+    "dl.task.allFailed": "All file downloads failed",
+    "dl.task.pawchiveForbidden": "Pawchive refused file access (HTTP 403). Check site access or try again later.",
+    "dl.task.zipping": "Zipping...",
+    "dl.task.zipEmpty": "Generated ZIP is empty.",
+    "dl.task.complete": "Complete!",
+    "dl.task.completeFails": "Complete! ({count, plural, one{# fail} other{# fails}})",
+    "dl.task.cancelled": "Cancelled",
+    "dl.task.error": "Error: {message}",
+    "dl.task.imagesTitle": "Images: {title}",
+    "dl.task.attachmentsTitle": "Attachments: {title}",
+    "dl.task.noImages": "No images to download.",
+    "dl.task.noAttachments": "No attachments to download.",
+    "dl.task.starting": "Starting download of {count, plural, one{# file} other{# files}}...",
+    "dl.task.downloadedOf": "Downloaded {done}/{total}",
+    "dl.task.allTriggered": "All downloads triggered!",
+    "dl.task.skippedSuffix": "({count} already downloaded, skipped)",
+    "dl.task.allSkipped": "Nothing to download: {count, plural, one{# file was} other{# files were}} already downloaded.",
+    "dl.history.downloaded": "Downloaded",
+    "dl.history.downloadedTitle": "This file is in your download history",
+    "dl.history.findElsewhere": "Find elsewhere",
+    "dl.history.elsewhere": "{count, plural, one{# other post} other{# other posts}}",
+    "dl.history.onlyHere": "Only in this post",
+    "dl.history.failed": "Search failed",
+    "dl.history.elsewhereTitle": "Posts containing this file (by hash)",
+    "dl.task.queuedFiles": "Queued {count, plural, one{# file} other{# files}}...",
+    "dl.task.doneOf": "{done}/{total} done",
+    "dl.task.doneOfFailed": "{done}/{total} done, {failed} failed",
+    "dl.task.allSaved": "All {count, plural, one{# file} other{# files}} saved",
+    "dl.task.doneSummary": "Done: {ok} ok, {failed} failed",
+    "dl.task.noZipContentShort": "No content to ZIP.",
+    "dl.task.bulkArchive": "Bulk Archive ({count, plural, one{# Post} other{# Posts}})",
+    "dl.task.fetchingPost": "{prefix}Fetching: {title}",
+    "dl.task.finalizing": "Finalizing ZIP for {count, plural, one{# post} other{# posts}}...",
+    "dl.task.bulkQueuing": "Bulk Queuing ({count, plural, one{# Post} other{# Posts}})",
+    "dl.task.addingToQueue": "Adding posts to the download queue...",
+    "dl.task.queuedPosts": "Queued {done}/{total} posts...",
+    "dl.task.queueCancelled": "Cancelled: the remaining posts were not queued.",
+    "dl.task.allQueued": "All posts queued! Downloads will start based on concurrency settings.",
+    "dl.bulk.noneSelected": "No posts selected.",
+    "dl.bulk.critical": "A critical error occurred during bulk download.",
+    "dl.bulk.downloadSelected": "Download Selected ({count})",
+    "dl.card.selectPost": "Select post"
+  };
+  const kui = {
+    // Userscript manager menu
+    "kui.menu.downloadSettings": "Download settings",
+    "kui.menu.uiSettings": "UI settings",
+    // Shared media actions (gallery thumbnails, lightbox)
+    "kui.media.downloadOriginal": "Download original",
+    "kui.media.searchLens": "Search with Google Lens",
+    // Search by image and AI Mode (Lens)
+    "kui.lensSearch.ask": "Ask AI about this image",
+    "kui.lensSearch.askPlaceholder": "Who drew this? What is this?",
+    "kui.lensSearch.askSubmit": "Ask",
+    "kui.lensSearch.waiting": "Searching with Google Lens…",
+    "kui.lensSearch.ready": "Google Lens results are ready",
+    "kui.lensSearch.open": "Open",
+    // Image translation (Lens)
+    "kui.lens.translateImage": "Translate the text in this image",
+    "kui.lens.translateToggle": "Translate / show original",
+    "kui.lens.showOriginal": "Show the original",
+    "kui.lens.error": "Lens: {message}",
+    "kui.lens.imageLoadFailed": "Could not load the image",
+    "kui.lens.noTranslation": "Lens read the text but returned no translation (same language?)",
+    "kui.lens.noText": "Lens found no text in this image",
+    // Lightbox
+    "kui.lightbox.label": "Image viewer",
+    "kui.lightbox.copyLink": "Copy link to original",
+    "kui.lightbox.displaySettings": "Translation display settings",
+    "kui.lightbox.previousImage": "Previous image",
+    "kui.lightbox.nextImage": "Next image",
+    "kui.lightbox.previousHint": "Previous (←)",
+    "kui.lightbox.nextHint": "Next (→)",
+    "kui.lightbox.close": "Close (Esc)",
+    "kui.lightbox.loadFailed": "Could not load this image",
+    "kui.lightbox.retry": "Try again",
+    // Translation display panel (lightbox)
+    "kui.lensPanel.title": "Translation display",
+    "kui.lensPanel.reset": "Back to defaults",
+    "kui.lensPanel.close": "Close",
+    "kui.lensPanel.group.paragraphs": "Paragraphs",
+    "kui.lensPanel.group.manga": "Manga & vertical text",
+    "kui.lensPanel.group.erasing": "Erasing the original",
+    "kui.lensPanel.group.text": "Text",
+    "kui.lensPanel.reflow": "Re-wrap horizontal text",
+    "kui.lensPanel.reflow.hint": "Lay each paragraph out as one text area instead of repeating the lines Lens found. The settings below need it for horizontal text",
+    "kui.lensPanel.align": "Alignment",
+    "kui.lensPanel.align.option.auto": "Follow the source",
+    "kui.lensPanel.align.option.left": "Left",
+    "kui.lensPanel.align.option.center": "Center",
+    "kui.lensPanel.align.option.right": "Right",
+    "kui.lensPanel.lineSpacing": "Line spacing",
+    "kui.lensPanel.fitToBox": "Keep text out of the next bubble",
+    "kui.lensPanel.fitToBox.hint": "Shrink a paragraph that outgrows the room between its neighbours, down to the minimum size",
+    "kui.lensPanel.manga": "Manga mode",
+    "kui.lensPanel.manga.hint": "Always re-wrap vertical text, cover it instead of patching, widen its room, raise the minimum size",
+    "kui.lensPanel.mangaGrowth": "Bubble fill",
+    "kui.lensPanel.mangaGrowth.hint": "How far past the detected text a re-wrapped paragraph may spread",
+    "kui.lensPanel.vertical": "Vertical CJK text",
+    "kui.lensPanel.vertical.hint": "Manga mode always re-wraps",
+    "kui.lensPanel.vertical.option.auto": "Vertical for CJK targets only",
+    "kui.lensPanel.vertical.option.keep": "Always vertical",
+    "kui.lensPanel.vertical.option.horizontal": "Always horizontal",
+    "kui.lensPanel.drawBackground": "Erase the original text",
+    "kui.lensPanel.erase": "How",
+    "kui.lensPanel.erase.hint": "Manga mode always covers",
+    "kui.lensPanel.erase.option.patch": "Lens's patches, like Chrome",
+    "kui.lensPanel.erase.option.hull": "Cover the text area with its background",
+    "kui.lensPanel.hullPadding": "Cover margin",
+    "kui.lensPanel.hullPadding.hint": "How far past the text the cover reaches, in line heights",
+    "kui.lensPanel.font": "Font",
+    "kui.lensPanel.font.hint": "A CSS font family; blank uses the system font",
+    "kui.lensPanel.outline": "Outline",
+    "kui.lensPanel.outline.hint": "Thickens the outline in the background colour behind the text; 0 removes it. Lines drawn without erasing have none",
+    "kui.lensPanel.minPx": "Minimum size",
+    "kui.lensPanel.minPx.hint": "The smallest the text may be on screen when the viewer fits the picture; 0 turns it off. Text kept at this size may spill past its bubble",
+    "kui.lensPanel.sharpness": "Sharpness",
+    "kui.lensPanel.sharpness.hint": "Renders at this multiple of the image size, so zooming in stays crisp",
+    // Post gallery and videos
+    "kui.gallery.toggleThumbnails": "Toggle thumbnails",
+    "kui.content.showMore": "Show more",
+    "kui.content.showLess": "Show less",
+    "kui.content.openFull": "Open full text",
+    "kui.content.dialogTitle": "Post text",
+    "kui.video.seekSeconds": "{n} s",
+    "kui.video.untitled": "Video {n}",
+    // The kit video player (features/kui/player.ts) and its Settings rows
+    "kui.player.play": "Play (k)",
+    "kui.player.pause": "Pause (k)",
+    "kui.player.mute": "Mute (m)",
+    "kui.player.unmute": "Unmute (m)",
+    "kui.player.volume": "Volume",
+    "kui.player.seek": "Seek",
+    "kui.player.speed": "Speed",
+    "kui.player.normal": "Normal",
+    "kui.player.loop": "Loop (l)",
+    "kui.player.captions": "Captions (c)",
+    "kui.player.pip": "Picture in picture",
+    "kui.player.fullscreen": "Fullscreen (f)",
+    "kui.player.exitFullscreen": "Exit fullscreen (f)",
+    "kui.player.playlist": "Playlist",
+    "kui.player.player": "Video player",
+    "kui.player.captionsOff": "Off",
+    "kui.player.airplay": "AirPlay",
+    "kui.player.remaining": "Show remaining time",
+    "kui.player.error": "This video cannot be played here.",
+    "kui.player.openFile": "Open the file",
+    "kui.player.cast": "Play on another device",
+    "kui.player.quality": "Quality",
+    "kui.player.auto": "Auto",
+    "kui.player.defaultSpeed": "Default speed",
+    "kui.player.defaultVolume": "Default volume",
+    "kui.player.autoplay": "Play automatically",
+    "kui.player.gestures": "Tap and swipe gestures",
+    "kui.player.gesturesHint": "Tap the middle to play, double tap the sides to seek; in fullscreen swipe up and down for volume and brightness.",
+    "kui.player.seekStep": "Seek step",
+    "kui.player.rememberPosition": "Resume where you left off",
+    "kui.player.seconds": "s",
+    "kui.player.section": "Video player",
+    "kui.player.replace": "Replace the site's video player",
+    "kui.player.replaceDescription": "Post videos play in this script's player, with a playlist, keys and gestures. Off: the site's own player stays. Applies to posts opened afterwards.",
+    // Text translation buttons
+    "kui.translate.translate": "Translate",
+    "kui.translate.translating": "Translating…",
+    "kui.translate.showOriginal": "Show original",
+    "kui.translate.failed": "Translation failed: {message}",
+    "kui.translate.error.unsupported": "Provider {provider} is not supported.",
+    "kui.translate.error.empty": "empty answer",
+    "kui.translate.error.language": "this target language is not supported",
+    "kui.translate.error.deeplKey": "DeepL API key is missing in settings.",
+    "kui.translate.error.geminiKey": "Gemini API key is missing in settings.",
+    "kui.translate.error.openaiUrl": "OpenAI-compatible base URL is missing in settings.",
+    "kui.translate.error.openaiModel": "Model name is missing in settings.",
+    // Comments
+    "kui.comments.layout": "Layout",
+    "kui.comments.layout.list": "List",
+    "kui.comments.layout.grid": "Grid",
+    "kui.comments.layout.carousel": "Carousel",
+    "kui.comments.show": "Show",
+    "kui.comments.limitAll": "All",
+    "kui.comments.previous": "Previous",
+    "kui.comments.next": "Next",
+    "kui.comments.collapse": "Collapse",
+    "kui.comments.expand": "Expand",
+    "kui.comments.expandReplies": "Expand ({count, plural, one{# reply} other{# replies}})",
+    "kui.comments.showingThreads": "Showing {shown} of {count} threads",
+    "kui.comments.showingComments": "Showing {shown} of {count} comments",
+    "kui.comments.total": "{count, plural, one{# comment} other{# comments}}",
+    "kui.comments.totalInThreads": "{count, plural, one{# comment} other{# comments}} in {threads} threads",
+    "kui.comments.showMore": "Show {count} more ({left} left)",
+    // Embedded links
+    "kui.embeds.downloadFile": "Download {name}",
+    "kui.embeds.temporaryFile": "Available temporarily (exceeded file size limit)",
+    "kui.embeds.filesSummary": "{total, plural, one{# file} other{# files}}",
+    "kui.embeds.filesSummaryTemp": "{total, plural, one{# file} other{# files}} ({temp} temporary)",
+    "kui.embeds.showAllFiles": "Show all ({count})",
+    "kui.embeds.showLessFiles": "Show less",
+    "kui.embeds.passwordCopied": "Password copied to clipboard",
+    "kui.embeds.passwordCopyFailed": "Could not copy the password",
+    "kui.embeds.passwordTitle": "Password: {password} (copied on click)",
+    // Creator page
+    "kui.user.copyNickname": "Copy nickname",
+    // Viewed posts tag on cards
+    "kui.viewed.tag": "Viewed"
+  };
+  const en = {
+    ...common,
+    ...settings,
+    ...modules,
+    ...downloader,
+    ...kui
+  };
+  const pluralRules = /* @__PURE__ */ new Map();
+  function pluralCategory(locale, n) {
+    let rules2 = pluralRules.get(locale);
+    if (!rules2) {
+      try {
+        rules2 = new Intl.PluralRules(locale);
+      } catch {
+        rules2 = new Intl.PluralRules("en");
+      }
+      pluralRules.set(locale, rules2);
+    }
+    return rules2.select(n);
+  }
+  function matchingBrace(text2, open2) {
+    let depth = 0;
+    for (let i2 = open2; i2 < text2.length; i2++) {
+      if (text2[i2] === "{") depth++;
+      else if (text2[i2] === "}" && --depth === 0) return i2;
+    }
+    return -1;
+  }
+  function pluralOptions(spec) {
+    const options = /* @__PURE__ */ new Map();
+    let i2 = 0;
+    while (i2 < spec.length) {
+      const match = /^\s*(=\d+|[a-z]+)\s*\{/.exec(spec.slice(i2));
+      if (!match) break;
+      const open2 = i2 + match[0].length - 1;
+      const close = matchingBrace(spec, open2);
+      if (close < 0) break;
+      options.set(match[1], spec.slice(open2 + 1, close));
+      i2 = close + 1;
+    }
+    return options;
+  }
+  function formatMessage(message, params, locale) {
+    if (!params || message.indexOf("{") < 0) return message;
+    let out2 = "";
+    let i2 = 0;
+    while (i2 < message.length) {
+      const open2 = message.indexOf("{", i2);
+      if (open2 < 0) {
+        out2 += message.slice(i2);
+        break;
+      }
+      out2 += message.slice(i2, open2);
+      const close = matchingBrace(message, open2);
+      if (close < 0) {
+        out2 += message.slice(open2);
+        break;
+      }
+      const inner = message.slice(open2 + 1, close);
+      const plural = /^\s*(\w+)\s*,\s*plural\s*,([\s\S]*)$/.exec(inner);
+      if (plural && plural[1] in params) {
+        const n = Number(params[plural[1]]);
+        const options = pluralOptions(plural[2]);
+        const body2 = options.get(`=${n}`) ?? options.get(pluralCategory(locale, n)) ?? options.get("other") ?? "";
+        out2 += formatMessage(body2.replace(/#/g, String(params[plural[1]])), params, locale);
+      } else {
+        const name = inner.trim();
+        out2 += name in params ? String(params[name]) : message.slice(open2, close + 1);
+      }
+      i2 = close + 1;
+    }
+    return out2;
+  }
+  const LANG_SETTING_KEY = "i18n.lang";
+  const PACK_KEY_PREFIX = "i18n.pack.";
+  const INDEX_KEY$2 = "i18n.index";
+  const BUNDLED = { ru: ruPack };
+  const BASE_LANGUAGES = [
+    { code: "en", name: "English" },
+    { code: "ru", name: "Русский" }
+  ];
+  let activeCode = "en";
+  let activePack = null;
+  let siteDictionary = null;
+  const listeners$3 = /* @__PURE__ */ new Set();
+  const isPack = (value) => {
+    const pack = value;
+    return !!pack && typeof pack.code === "string" && typeof pack.version === "number" && typeof pack.ui === "object" && typeof pack.site === "object";
+  };
+  function readCachedPack(code) {
+    const raw = readStored(PACK_KEY_PREFIX + code, "");
+    if (!raw) return null;
+    try {
+      const pack = JSON.parse(raw);
+      return isPack(pack) && pack.code === code ? pack : null;
+    } catch {
+      return null;
+    }
+  }
+  function localPack(code) {
+    const cached2 = readCachedPack(code);
+    const bundled = BUNDLED[code] ?? null;
+    if (cached2 && (!bundled || cached2.version >= bundled.version)) return cached2;
+    return bundled;
+  }
+  function readCachedIndex() {
+    const raw = readStored(INDEX_KEY$2, "");
+    if (!raw) return null;
+    try {
+      const index = JSON.parse(raw);
+      return Array.isArray(index == null ? void 0 : index.packs) ? index : null;
+    } catch {
+      return null;
+    }
+  }
+  function getLanguageSetting() {
+    return readStored(LANG_SETTING_KEY, "auto") || "auto";
+  }
+  function availableLanguages() {
+    var _a;
+    const list = [...BASE_LANGUAGES];
+    (_a = readCachedIndex()) == null ? void 0 : _a.packs.forEach((entry) => {
+      if (!list.some((l) => l.code === entry.code)) list.push({ code: entry.code, name: entry.name });
+    });
+    return list;
+  }
+  function resolveLanguage$1(setting = getLanguageSetting()) {
+    var _a;
+    if (setting !== "auto") return setting;
+    const known2 = new Set(availableLanguages().map((l) => l.code));
+    const wanted = (((_a = navigator.languages) == null ? void 0 : _a.length) ? navigator.languages : [navigator.language]).filter(Boolean);
+    for (const tag of wanted) {
+      const lower = tag.toLowerCase();
+      if (known2.has(lower)) return lower;
+      const base = lower.split("-")[0];
+      if (known2.has(base)) return base;
+    }
+    return "en";
+  }
+  function getLanguage() {
+    return activeCode;
+  }
+  function load$2() {
+    const wanted = resolveLanguage$1();
+    const pack = wanted === "en" ? null : localPack(wanted);
+    activeCode = pack ? wanted : "en";
+    activePack = pack;
+    siteDictionary = null;
+  }
+  function reloadLanguage(force = false) {
+    const before = `${activeCode}@${(activePack == null ? void 0 : activePack.version) ?? 0}`;
+    load$2();
+    const after = `${activeCode}@${(activePack == null ? void 0 : activePack.version) ?? 0}`;
+    if (!force && before === after) return;
+    listeners$3.forEach((fn) => {
+      try {
+        fn(activeCode);
+      } catch (error) {
+        console.error("[KDL:i18n] language listener failed:", error);
+      }
+    });
+  }
+  function setLanguageSetting(setting) {
+    writeStored(LANG_SETTING_KEY, setting);
+    reloadLanguage();
+  }
+  function onLanguageChange(fn) {
+    listeners$3.add(fn);
+    return () => listeners$3.delete(fn);
+  }
+  function t(key, params) {
+    return formatMessage((activePack == null ? void 0 : activePack.ui[key]) ?? en[key] ?? key, params, activeCode);
+  }
+  function tx(key, fallback, params) {
+    return formatMessage((activePack == null ? void 0 : activePack.ui[key]) ?? en[key] ?? fallback, params, activeCode);
+  }
+  const normalize$1 = (text2) => text2.replace(/\s+/g, " ").trim();
+  const escapeRegex = (text2) => text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function compileSite(site) {
+    const exact = /* @__PURE__ */ new Map();
+    const patterns = [];
+    Object.entries(site).forEach(([source, message]) => {
+      if (typeof message !== "string" || !message) return;
+      const key = normalize$1(source);
+      if (!/\{\w+\}/.test(key)) {
+        exact.set(key, message);
+        return;
+      }
+      const names = [];
+      const body2 = key.split(/(\{\w+\})/).map((part2) => {
+        const name = /^\{(\w+)\}$/.exec(part2);
+        if (name) {
+          names.push(name[1]);
+          return "(.+?)";
+        }
+        return escapeRegex(part2).replace(/ /g, "\\s+");
+      }).join("");
+      patterns.push({ regex: new RegExp(`^${body2}$`), names, message });
+    });
+    return { exact, patterns };
+  }
+  function getSiteDictionary() {
+    if (!activePack) return null;
+    return siteDictionary ?? (siteDictionary = compileSite(activePack.site ?? {}));
+  }
+  function translateSiteText(text2) {
+    const dict = getSiteDictionary();
+    if (!dict) return null;
+    const key = normalize$1(text2);
+    if (!key) return null;
+    const hit = dict.exact.get(key);
+    if (hit !== void 0) return hit;
+    for (const pattern of dict.patterns) {
+      const match = pattern.regex.exec(key);
+      if (!match) continue;
+      const params = {};
+      pattern.names.forEach((name, i2) => {
+        const raw = match[i2 + 1];
+        const numeric = raw.replace(/[,\s]/g, "");
+        params[name] = /^\d+$/.test(numeric) && pattern.message.includes(`${name}, plural`) ? Number(numeric) : raw;
+      });
+      return formatMessage(pattern.message, params, activeCode);
+    }
+    return null;
+  }
+  load$2();
+  const AI_PACK_FORMAT = "kdl-ai-pack";
+  const AI_PACK_VERSION = 1;
+  class AiPackError extends Error {
+    constructor(code, params = {}) {
+      super(`${code}${Object.keys(params).length ? ` ${JSON.stringify(params)}` : ""}`);
+      this.code = code;
+      this.params = params;
+    }
+  }
+  const packs = /* @__PURE__ */ new Map();
+  function registerAiPack(def) {
+    packs.set(def.id, def);
+    return def;
+  }
+  const getAiPacks = () => [...packs.values()].sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
+  function aiPackValues(def) {
+    return Object.fromEntries(def.fields().map((field2) => [field2.key, JSON.parse(JSON.stringify(field2.get() ?? null))]));
+  }
+  function buildAiPack(def, scriptVersion2) {
+    return {
+      format: AI_PACK_FORMAT,
+      version: AI_PACK_VERSION,
+      pack: def.id,
+      title: def.title(),
+      script: scriptVersion2,
+      systemPrompt: def.systemPrompt(),
+      settings: aiPackValues(def)
+    };
+  }
+  function aiPackText(def, scriptVersion2) {
+    const { systemPrompt, ...file } = buildAiPack(def, scriptVersion2);
+    return `${systemPrompt}
+
+## Current JSON
+
+\`\`\`json
+${JSON.stringify(file, null, 2)}
+\`\`\`
+`;
+  }
+  function composeAiPrompt(def, parts) {
+    const example = parts.example === void 0 ? "" : `
+
+Example of a valid answer:
+
+\`\`\`json
+${JSON.stringify({ format: AI_PACK_FORMAT, pack: def.id, settings: parts.example }, null, 2)}
+\`\`\``;
+    return [
+      `You are helping a user configure the "Kemono & Pawchive Download Button" userscript (a browser add-on for the archive sites kemono, coomer and pawchive). ${parts.role}`,
+      "The user may write in any language; answer in the format below whatever language they use. This prompt is in English only so it stays exact.",
+      parts.body.trim(),
+      [
+        "## How to answer",
+        `- Reply with ONE JSON object of the same shape as the current JSON: {"format": "${AI_PACK_FORMAT}", "pack": "${def.id}", "settings": { ... }}. No other text; a single \`\`\`json code block is accepted too.`,
+        '- Put only the keys described above inside "settings". Keys you leave out keep their current value, so it is fine to return only what changes. Unknown keys and values of the wrong type are skipped on import.',
+        "- Do not invent values outside the allowed lists and limits. If the request cannot be done with these settings, say so in one short sentence instead of returning JSON.",
+        "- Never add passwords, cookies or API keys: this pack has no place for them."
+      ].join("\n")
+    ].join("\n\n") + example;
+  }
+  function parseAiAnswer(text2) {
+    const source = String(text2 ?? "").trim().replace(/^﻿/, "");
+    const attempts = [source];
+    const fenced = /```(?:json|JSON)?\s*\n?([\s\S]*?)```/.exec(source);
+    if (fenced) attempts.push(fenced[1].trim());
+    const first = source.indexOf("{");
+    const last2 = source.lastIndexOf("}");
+    if (first >= 0 && last2 > first) attempts.push(source.slice(first, last2 + 1));
+    for (const attempt of attempts) {
+      try {
+        return JSON.parse(attempt);
+      } catch {
+      }
+    }
+    throw new AiPackError("noJson");
+  }
+  const isObject$2 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  const isAiPackData = (data) => isObject$2(data) && data.format === AI_PACK_FORMAT;
+  async function applyAiPack(data, expected) {
+    var _a;
+    if (!isObject$2(data)) throw new AiPackError("notObject");
+    const named2 = typeof data.pack === "string" ? data.pack : "";
+    const pack = named2 ? packs.get(named2) : expected;
+    if (named2 && !pack) throw new AiPackError("unknownPack", { pack: named2 });
+    if (!pack) throw new AiPackError("noPack");
+    if (expected && pack.id !== expected.id) throw new AiPackError("otherPack", { title: pack.title() });
+    if (data.version !== void 0 && (typeof data.version !== "number" || data.version > AI_PACK_VERSION)) {
+      throw new AiPackError("version", { version: String(data.version) });
+    }
+    const values = isObject$2(data.settings) ? data.settings : named2 || data.format !== void 0 ? null : data;
+    if (!values) throw new AiPackError("noSettings");
+    const fields = new Map(pack.fields().map((field2) => [field2.key, field2]));
+    const applied = [];
+    const skipped = [];
+    for (const [key, value] of Object.entries(values)) {
+      const field2 = fields.get(key);
+      let ok = false;
+      if (field2) {
+        try {
+          ok = await field2.set(value);
+        } catch {
+          ok = false;
+        }
+      }
+      (ok ? applied : skipped).push(key);
+    }
+    if (applied.length) await ((_a = pack.afterApply) == null ? void 0 : _a.call(pack));
+    return { pack, applied, skipped };
+  }
+  const DOMAIN = /^(\*\.)?([a-z0-9-]+\.)+[a-z0-9-]{2,}$/;
+  const MAX_RULES = 500;
+  function parseEmbedRules(value, lenient = false) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const entries2 = Object.entries(value);
+    if (entries2.length > MAX_RULES && !lenient) return null;
+    const rules2 = {};
+    for (const [raw, action] of entries2) {
+      const domain = raw.trim().toLowerCase();
+      const valid2 = (lenient ? domain !== "" : DOMAIN.test(domain)) && (action === "button" || action === "hide");
+      if (valid2) rules2[domain] = action;
+      else if (!lenient) return null;
+    }
+    return rules2;
+  }
+  function prompt$4() {
+    return composeAiPrompt(embedRulesPack, {
+      role: "Your job: edit the embed link rules, which decide what happens to links to other sites inside post text.",
+      body: `
+## How rules work
+- Every link in a post's text is checked against the rules by its host name (a leading "www." is ignored). The first match in this order wins: the exact host, then for each parent domain "*.parent" and "parent". So a rule for "mega.nz" also covers "files.mega.nz".
+- "button": the link is turned into a download-style button (a link inside a sentence keeps its place and gets the button too).
+- "hide": the link is removed from the post text.
+- Without a rule, known file hosts (mega, google drive, dropbox, pixeldrain, gofile, mediafire and similar) become buttons and every other link stays a plain link. Links to kemono, coomer and pawchive themselves are never touched.
+
+## Fields in "settings"
+- \`rules\`: an object mapping a domain to "button" or "hide", e.g. {"mega.nz": "button", "*.linktr.ee": "hide"}. Domains are lower case, without "https://", paths or ports; "*." may prefix a domain. At most ${MAX_RULES} rules. Returning \`rules\` replaces the whole set, so keep the existing rules you do not mean to remove. Default: {}.
+
+## Examples
+- "Hide social links": add "twitter.com", "x.com", "instagram.com", "*.tumblr.com" as "hide".
+- "Buttons for my file hosts": add "pixeldrain.com", "gofile.io" as "button".`,
+      example: { rules: { "mega.nz": "button", "x.com": "hide" } }
+    });
+  }
+  const embedRulesPack = registerAiPack({
+    id: "embedRules",
+    order: 30,
+    title: () => t("ai.pack.embedRules"),
+    fields: () => [{
+      key: "rules",
+      get: () => ({ ...kuiState.embedRules }),
+      set: (value) => {
+        const rules2 = parseEmbedRules(value);
+        if (!rules2) return false;
+        setEmbedRules(rules2);
+        return true;
+      }
+    }],
+    systemPrompt: prompt$4
+  });
+  const preset = (theme) => ({
+    vars: {},
+    transforms: [],
+    ...theme,
+    enabled: false,
+    origin: "builtin"
+  });
+  const LIST_PAGES = ["list", "creator", "search", "artists"];
+  const BUILTIN_THEMES = [
+    preset({
+      id: "builtin-dense-grid",
+      name: "Dense grid",
+      description: "Cards at 80% of the grid size, 4px gaps, slimmer captions clamped to two lines.",
+      sites: "any",
+      pages: LIST_PAGES,
+      css: `
+.card-list { padding: 0.25em 0; }
+.card-list__items { gap: 4px !important; }
+.card-list__items > * { flex-basis: calc(var(--card-size, 180px) * 0.8) !important; }
+.post-card {
+  width: calc(var(--card-size, 180px) * 0.8) !important;
+  height: calc(var(--card-size, 180px) * 0.8) !important;
+  font-size: 70%;
+}
+.post-card__header, .post-card__footer { padding: 2px 4px; }
+.post-card__header {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.post-card__footer > div > img { height: 14px; }
+.post-card:hover > a { top: 0; }
+.paginator { margin: 0.25em 0; }
+`
+    }),
+    preset({
+      id: "builtin-clutter-off",
+      name: "Clutter off",
+      description: "Hides announcements, the footer, DM links/tabs, community and promo boxes; the sidebar collapses to an icon rail that opens on hover.",
+      sites: "any",
+      pages: "any",
+      transforms: [
+        { selector: ".global-footer, .ad-container, .jumbo-welcome, .announcement, .announcements, #announcements, .announcement-banner", action: "hide" },
+        { selector: ".global-sidebar-entry.stuck-bottom, .tooltip__message--register", action: "hide" },
+        { selector: 'a.global-sidebar-entry-item[href="/dms"], a.global-sidebar-entry-item[href$="/review_dms"], .tabs .tab:has(> a[href$="/dms"])', action: "hide" },
+        { selector: ".header-link.register, .header-link.login, .global-sidebar-entry-item.register", action: "hide" }
+      ],
+      css: `
+@media (min-width: 1021px) {
+  .global-sidebar:not(.retracted) {
+    width: 3.25rem;
+    min-width: 0;
+    overflow-x: hidden;
+    z-index: 10;
+    transition: width 0.2s ease, box-shadow 0.2s ease;
+  }
+  .global-sidebar:not(.retracted):hover,
+  .global-sidebar:not(.retracted):focus-within {
+    width: 12rem;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  }
+  .content-wrapper.shifted { margin-left: 3.25rem; }
+  .global-sidebar-entry { margin-left: 0.5rem; margin-right: 0.5rem; }
+  .global-sidebar-entry-item:not(.header):not(.clickable-header) { padding-left: 0.5rem; }
+  .global-sidebar:not(:hover):not(:focus-within) .close-sidebar { display: none; }
+  .global-sidebar:not(:hover):not(:focus-within) .global-sidebar-entry-item.header { color: transparent; }
+}
+`
+    }),
+    preset({
+      id: "builtin-compact-header",
+      name: "Compact sticky header",
+      description: "A thin translucent top bar that stays on screen while scrolling.",
+      sites: "any",
+      pages: "any",
+      transforms: [{ selector: ".content-wrapper > .header", action: "sticky", arg: "0" }],
+      css: `
+.content-wrapper > .header {
+  height: 2rem;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--colour1-secondary, #282a2e) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.content-wrapper > .header #burgor { min-width: 36px; padding: 4px; }
+.content-wrapper > .header .header-link { padding: 4px 8px; }
+`
+    }),
+    preset({
+      id: "builtin-reader",
+      name: "Reader mode",
+      description: "Posts in a centred column with larger type, no banners or borders; comments collapse to a short preview (click the heading to expand).",
+      sites: "any",
+      pages: ["post"],
+      transforms: [
+        { selector: "footer.post__footer > .site-section__subheading", action: "setAttr", arg: "tabindex=0" },
+        { selector: "footer.post__footer > .post__comments", action: "setAttr", arg: "tabindex=-1" },
+        { selector: ".ad-container, .post__user .fancy-image--background", action: "hide" }
+      ],
+      css: `
+#main > .site-section--post { max-width: 760px; margin-inline: auto; }
+.post__header { border: none; border-radius: 0; background: none; }
+.post__title { font-size: 1.9em; line-height: 1.25; }
+.post__body { border: none; padding: 1em 0; }
+.post__content { font-size: 1.15rem; line-height: 1.75; }
+.post__content img, .post__files img { max-width: 100%; height: auto; }
+.post__nav-links { opacity: 0.6; }
+footer.post__footer > .site-section__subheading { cursor: pointer; }
+footer.post__footer > .site-section__subheading::after { content: ' \\25BE'; opacity: 0.6; }
+footer.post__footer:not(:focus-within) > .post__comments {
+  max-height: 9em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+footer.post__footer > .post__comments:focus { outline: none; }
+`
+    }),
+    preset({
+      id: "builtin-compact-creator",
+      name: "Compact creator header",
+      description: "Creator banner hidden, a slim header row with a small avatar, page tabs as pills.",
+      sites: "any",
+      pages: ["creator"],
+      css: `
+.user-header {
+  max-width: none;
+  background-color: var(--colour1-secondary, #2a2d31);
+  border-radius: 10px;
+}
+.user-header__background { display: none; }
+.user-header__avatar { flex: 0 0 3.5em; height: 3.5em; margin: 0.5em; border-radius: 50%; overflow: hidden; }
+.user-header__info { flex-direction: row; align-items: center; justify-content: space-between; padding: 0.5em 1em; text-shadow: none; }
+.user-header__name { margin: 0; font-size: 1.25em; }
+.user-header__actions { font-size: 1em; text-shadow: none; }
+ul.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0.5em 0; }
+ul.tabs .tab { height: auto; line-height: 1.6; padding: 0; }
+ul.tabs .tab a {
+  padding: 0.2em 0.9em;
+  border-radius: 999px;
+  border-bottom: none;
+  background: var(--colour1-secondary, #2a2d31);
+}
+ul.tabs .tab a.active { background: var(--anchour-colour1-primary, #99ddff); color: #000; }
+`
+    }),
+    preset({
+      id: "builtin-dim-viewed",
+      name: "Dim viewed posts",
+      description: 'Posts you already opened turn grey and faint, get a "Viewed" tag and light up on hover.',
+      sites: "any",
+      pages: LIST_PAGES,
+      css: `
+.post-card.kui-viewed { opacity: 0.3; filter: grayscale(1); transition: opacity 0.15s ease, filter 0.15s ease; }
+.post-card.kui-viewed:hover, .post-card.kui-viewed:focus-within { opacity: 1; filter: none; }
+.post-card.kui-viewed .post-card__header::before {
+  content: 'Viewed';
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #000;
+  font-size: 85%;
+  text-shadow: none;
+}
+`
+    })
+  ];
+  const SITE_IDS = ["kemono", "coomer", "pawchive"];
+  const PAGE_TYPES = ["post", "creator", "list", "artists", "search", "other"];
+  const TRANSFORM_ACTIONS = [
+    "hide",
+    "remove",
+    "addClass",
+    "setAttr",
+    "moveBefore",
+    "moveInto",
+    "wrap",
+    "setText",
+    "sticky"
+  ];
+  const CSS_ACTIONS = /* @__PURE__ */ new Set(["hide", "sticky"]);
+  const THEME_VARS = [
+    {
+      name: "--kdl-site-bg",
+      label: "themes.var.bg",
+      kind: "color",
+      site: ["--colour1-primary"],
+      kit: ["--kdl-background", "--kdl-primary-foreground"],
+      rules: [["body", "background-color"]]
+    },
+    {
+      name: "--kdl-site-surface",
+      label: "themes.var.surface",
+      kind: "color",
+      site: ["--colour1-secondary"],
+      kit: ["--kdl-card", "--kdl-popover", "--kdl-secondary", "--kdl-muted", "--kdl-accent"],
+      rules: [
+        [".global-sidebar", "background"],
+        [".content-wrapper > .header", "background"]
+      ]
+    },
+    {
+      name: "--kdl-site-text",
+      label: "themes.var.text",
+      kind: "color",
+      site: ["--colour0-primary"],
+      kit: ["--kdl-foreground", "--kdl-card-foreground", "--kdl-popover-foreground", "--kdl-secondary-foreground", "--kdl-accent-foreground"],
+      rules: [["body", "color"]]
+    },
+    {
+      name: "--kdl-site-muted",
+      label: "themes.var.muted",
+      kind: "color",
+      site: ["--colour0-secondary"],
+      kit: ["--kdl-muted-foreground"],
+      rules: []
+    },
+    {
+      name: "--kdl-site-accent",
+      label: "themes.var.accent",
+      kind: "color",
+      site: [
+        "--anchour-colour1-primary",
+        "--anchour-internal-colour1-primary",
+        "--anchour-local-colour1-primary",
+        "--submit-colour1-primary",
+        "--plyr-color-main"
+      ],
+      kit: ["--kdl-primary", "--kdl-ring"],
+      rules: [[".tabs .tab a.active", "border-bottom-color"]]
+    },
+    {
+      name: "--kdl-radius",
+      label: "themes.var.radius",
+      kind: "length",
+      site: [],
+      kit: ["--kdl-radius"],
+      rules: [
+        [".post-card, .post-card > a, .user-card, .user-header, .comment, .post__thumbnail img, .search-input", "border-radius"],
+        [".post-card, .user-card", "overflow"]
+      ],
+      placeholder: "8px"
+    },
+    {
+      name: "--kdl-content-width",
+      label: "themes.var.contentWidth",
+      kind: "length",
+      site: [],
+      kit: [],
+      rules: [["#main > .site-section", "max-width"]],
+      placeholder: "1200px"
+    },
+    {
+      name: "--kdl-grid-gap",
+      label: "themes.var.gridGap",
+      kind: "length",
+      site: [],
+      kit: [],
+      rules: [[".card-list__items", "gap"]],
+      placeholder: "8px"
+    },
+    {
+      name: "--kdl-font",
+      label: "themes.var.font",
+      kind: "font",
+      site: [],
+      kit: ["--kdl-font"],
+      rules: [["body", "font-family"]],
+      placeholder: "Inter, system-ui, sans-serif"
+    },
+    {
+      name: "--kdl-font-size",
+      label: "themes.var.fontSize",
+      kind: "length",
+      site: [],
+      kit: [],
+      rules: [["body", "font-size"]],
+      placeholder: "16px"
+    }
+  ];
+  const VALID_NAME = /^--[\w-]+$/;
+  const UNSAFE_VALUE = /[{};<>]|\/\*/;
+  function isValidVar(name, value) {
+    return VALID_NAME.test(name) && typeof value === "string" && value.trim() !== "" && !UNSAFE_VALUE.test(value);
+  }
+  function compileVars(vars, scope) {
+    const entries2 = Object.entries(vars).filter(([name, value]) => isValidVar(name, value));
+    if (!entries2.length) return "";
+    const rootDecls = [];
+    const kitDecls = [];
+    const rules2 = [];
+    for (const [name, value] of entries2) {
+      rootDecls.push(`${name}: ${value.trim()};`);
+      const def = THEME_VARS.find((d) => d.name === name);
+      if (!def) continue;
+      def.site.forEach((siteVar) => rootDecls.push(`${siteVar}: var(${name});`));
+      def.kit.forEach((token) => kitDecls.push(`${token}: ${value.trim()};`));
+      def.rules.forEach(([selector, prop]) => {
+        const sel = selector.split(",").map((s) => `${scope} ${s.trim()}`).join(", ");
+        if (prop === "overflow") rules2.push(`${sel} { overflow: hidden; }`);
+        else rules2.push(`${sel} { ${prop}: var(${name}); }`);
+      });
+      if (name === "--kdl-content-width") rules2.push(`${scope} #main > .site-section { margin-inline: auto; }`);
+      if (name === "--kdl-site-bg") rules2.push(`${scope} { --colour1-primary-transparent: color-mix(in srgb, var(${name}) 75%, transparent); }`);
+      if (name === "--kdl-site-surface") rules2.push(`${scope} { --colour1-secondary-transparent: color-mix(in srgb, var(${name}) 50%, transparent); }`);
+    }
+    let out2 = `${scope} { ${rootDecls.join(" ")} }
+`;
+    if (kitDecls.length) out2 += `${scope} .kdl-scope, ${scope} #kdl-root { ${kitDecls.join(" ")} }
+`;
+    return out2 + rules2.join("\n") + "\n";
+  }
+  const INDEX_KEY$1 = "restyle.themes";
+  const BUILTINS_KEY = "restyle.builtins";
+  const themeKey = (id) => `restyle.theme.${id}`;
+  const MAX_THEME_BYTES = 200 * 1024;
+  const EXPORT_FORMAT = "kdl-theme";
+  const EXPORT_VERSION = 1;
+  class ThemeError extends Error {
+  }
+  let userThemes$1 = null;
+  let builtinState = null;
+  const listeners$2 = /* @__PURE__ */ new Set();
+  function onThemesChange(fn) {
+    listeners$2.add(fn);
+    return () => listeners$2.delete(fn);
+  }
+  function emit() {
+    listeners$2.forEach((fn) => {
+      try {
+        fn();
+      } catch (error) {
+        console.error("[KDL:restyle] listener failed:", error);
+      }
+    });
+  }
+  function newThemeId() {
+    return `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  }
+  const asString = (value, max = MAX_THEME_BYTES) => typeof value === "string" ? value.slice(0, max) : "";
+  function asScope(value, allowed) {
+    if (!Array.isArray(value)) return "any";
+    const list = value.filter((v2) => allowed.includes(v2));
+    return list.length ? [...new Set(list)] : "any";
+  }
+  function sanitizeTransform(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const r = raw;
+    const action = TRANSFORM_ACTIONS.find((a) => a === r.action);
+    const selector = asString(r.selector, 2e3).trim();
+    if (!action || !selector) return null;
+    const t2 = { selector, action };
+    if (typeof r.arg === "string" && r.arg !== "") t2.arg = r.arg.slice(0, 5e3);
+    const pages = asScope(r.pages, PAGE_TYPES);
+    if (pages !== "any") t2.pages = pages;
+    return t2;
+  }
+  function sanitizeTheme(raw, fallbackId = newThemeId()) {
+    const r = raw && typeof raw === "object" ? raw : {};
+    const id = typeof r.id === "string" && /^[\w-]{1,64}$/.test(r.id) ? r.id : fallbackId;
+    const vars = {};
+    if (r.vars && typeof r.vars === "object") {
+      for (const [name, value] of Object.entries(r.vars)) {
+        if (typeof value === "string" && isValidVar(name, value)) vars[name] = value.trim();
+      }
+    }
+    const origin = r.origin === "import" || r.origin === "builtin" ? r.origin : "local";
+    const theme = {
+      id,
+      name: asString(r.name, 200).trim() || "Untitled theme",
+      enabled: r.enabled === true,
+      sites: asScope(r.sites, SITE_IDS),
+      pages: asScope(r.pages, PAGE_TYPES),
+      vars,
+      css: asString(r.css),
+      transforms: Array.isArray(r.transforms) ? r.transforms.map(sanitizeTransform).filter((t2) => !!t2).slice(0, 500) : [],
+      origin
+    };
+    if (typeof r.description === "string" && r.description) theme.description = r.description.slice(0, 1e3);
+    if (origin === "local" && typeof r.script === "string" && r.script.trim()) theme.script = r.script.slice(0, MAX_THEME_BYTES);
+    return theme;
+  }
+  function themeSize(theme) {
+    return new Blob([JSON.stringify(theme)]).size;
+  }
+  function assertSize(theme) {
+    const size = themeSize(theme);
+    if (size > MAX_THEME_BYTES) {
+      throw new ThemeError(
+        t("themes.error.tooBig", { name: theme.name, size: Math.ceil(size / 1024), max: MAX_THEME_BYTES / 1024 })
+      );
+    }
+  }
+  function loadUserThemes() {
+    if (userThemes$1) return userThemes$1;
+    const ids = readStored(INDEX_KEY$1, []);
+    userThemes$1 = (Array.isArray(ids) ? ids : []).map((id) => {
+      const raw = readStored(themeKey(id), null);
+      return raw ? sanitizeTheme(raw, id) : null;
+    }).filter((t2) => !!t2 && t2.origin !== "builtin");
+    return userThemes$1;
+  }
+  function loadBuiltinState() {
+    if (builtinState) return builtinState;
+    const raw = readStored(BUILTINS_KEY, {});
+    builtinState = raw && typeof raw === "object" ? raw : {};
+    return builtinState;
+  }
+  function saveIndex() {
+    writeStored(INDEX_KEY$1, loadUserThemes().map((t2) => t2.id));
+  }
+  function isBuiltin(id) {
+    return BUILTIN_THEMES.some((t2) => t2.id === id);
+  }
+  function getThemes() {
+    const state2 = loadBuiltinState();
+    return [...BUILTIN_THEMES.map((t2) => ({ ...t2, enabled: state2[t2.id] === true })), ...loadUserThemes()];
+  }
+  function getTheme(id) {
+    return getThemes().find((t2) => t2.id === id);
+  }
+  function getEnabledThemes() {
+    return getThemes().filter((t2) => t2.enabled);
+  }
+  function setThemeEnabled(id, enabled2) {
+    if (isBuiltin(id)) {
+      const state2 = { ...loadBuiltinState(), [id]: enabled2 };
+      builtinState = state2;
+      writeStored(BUILTINS_KEY, state2);
+      emit();
+      return;
+    }
+    const theme = loadUserThemes().find((t2) => t2.id === id);
+    if (theme) saveTheme({ ...theme, enabled: enabled2 });
+  }
+  function saveTheme(input2) {
+    if (isBuiltin(input2.id)) throw new ThemeError(t("themes.error.readOnly"));
+    const existing = loadUserThemes().find((t2) => t2.id === input2.id);
+    const origin = (existing == null ? void 0 : existing.origin) ?? (input2.origin === "import" ? "import" : "local");
+    const theme = sanitizeTheme({ ...input2, origin }, input2.id);
+    assertSize(theme);
+    writeStored(themeKey(theme.id), theme);
+    const list = loadUserThemes();
+    const index = list.findIndex((t2) => t2.id === theme.id);
+    if (index >= 0) list[index] = theme;
+    else {
+      list.push(theme);
+      saveIndex();
+    }
+    emit();
+    return theme;
+  }
+  function deleteTheme(id) {
+    const list = loadUserThemes();
+    const index = list.findIndex((t2) => t2.id === id);
+    if (index < 0) return;
+    list.splice(index, 1);
+    saveIndex();
+    writeStored(themeKey(id), "");
+    emit();
+  }
+  function createTheme(partial = {}) {
+    return saveTheme(
+      sanitizeTheme({ name: t("themes.defaultName"), enabled: true, sites: "any", pages: "any", vars: {}, css: "", transforms: [], ...partial, id: newThemeId(), origin: "local" })
+    );
+  }
+  function duplicateTheme(id) {
+    const source = getTheme(id);
+    if (!source) return null;
+    const origin = source.origin === "import" ? "import" : "local";
+    return saveTheme(sanitizeTheme({ ...source, id: newThemeId(), name: t("themes.copyName", { name: source.origin === "builtin" ? tx(`themes.preset.${source.id}.name`, source.name) : source.name }), enabled: false, origin }));
+  }
+  function exportable(theme) {
+    const { origin: _origin, script: _script, ...rest2 } = theme;
+    return rest2;
+  }
+  function exportThemeJson(theme) {
+    return JSON.stringify({ format: EXPORT_FORMAT, version: EXPORT_VERSION, theme: exportable(theme) }, null, 2);
+  }
+  function exportAllJson() {
+    return JSON.stringify(
+      { format: EXPORT_FORMAT, version: EXPORT_VERSION, themes: loadUserThemes().map(exportable) },
+      null,
+      2
+    );
+  }
+  function importThemesJson(text2) {
+    if (text2.length > MAX_THEME_BYTES * 50) throw new ThemeError(t("themes.error.fileTooLarge"));
+    let data;
+    try {
+      data = JSON.parse(text2);
+    } catch {
+      throw new ThemeError(t("themes.error.invalidJson"));
+    }
+    const d = data ?? {};
+    if (d.format !== EXPORT_FORMAT) throw new ThemeError(t("themes.error.notTheme"));
+    if (typeof d.version !== "number" || d.version > EXPORT_VERSION) {
+      throw new ThemeError(t("themes.error.version", { version: String(d.version) }));
+    }
+    const raws = Array.isArray(d.themes) ? d.themes : d.theme ? [d.theme] : [];
+    if (!raws.length) throw new ThemeError(t("themes.error.noThemes"));
+    const prepared2 = raws.map((raw) => {
+      const r = { ...raw };
+      delete r.script;
+      const theme = sanitizeTheme({ ...r, id: newThemeId(), origin: "import", enabled: false });
+      assertSize(theme);
+      return theme;
+    });
+    return prepared2.map(saveTheme);
+  }
+  const MAX_THEMES = 50;
+  const isObject$1 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  function shareable(theme) {
+    const { origin: _origin, script: _script, ...rest2 } = theme;
+    return rest2;
+  }
+  const userThemes = () => getThemes().filter((theme) => theme.origin !== "builtin");
+  function prepareThemes(value) {
+    if (!Array.isArray(value) || value.length > MAX_THEMES) return null;
+    const existing = new Map(userThemes().map((theme) => [theme.id, theme]));
+    const prepared2 = [];
+    for (const raw of value) {
+      if (!isObject$1(raw) || typeof raw.name !== "string" || !raw.name.trim()) return null;
+      if (raw.css !== void 0 && typeof raw.css !== "string") return null;
+      if (raw.vars !== void 0 && !isObject$1(raw.vars)) return null;
+      if (raw.transforms !== void 0 && !Array.isArray(raw.transforms)) return null;
+      if (raw.enabled !== void 0 && typeof raw.enabled !== "boolean") return null;
+      const { script: _script, origin: _origin, ...rest2 } = raw;
+      const id = typeof raw.id === "string" && existing.has(raw.id) && !isBuiltin(raw.id) ? raw.id : newThemeId();
+      const before = existing.get(id);
+      const theme = sanitizeTheme(before ? { ...before, ...rest2, id, origin: before.origin, script: before.script } : { ...rest2, id, origin: "import" }, id);
+      if (themeSize(theme) > MAX_THEME_BYTES) return null;
+      prepared2.push(theme);
+    }
+    return prepared2;
+  }
+  function prompt$3() {
+    const vars = THEME_VARS.map((def) => `  - \`${def.name}\` (${def.kind}${def.placeholder ? `, e.g. ${def.placeholder}` : ""}): drives ${[...def.site, ...def.kit].join(", ") || def.rules.map(([selector, prop]) => `${selector} ${prop}`).join("; ")}`).join("\n");
+    const presets = BUILTIN_THEMES.map((theme) => `  - \`${theme.id}\`: ${tx(`themes.preset.${theme.id}.name`, theme.name)}. ${theme.description ?? ""}`).join("\n");
+    return composeAiPrompt(themesPack, {
+      role: `Your job: write or edit user themes (CSS restyling of the site and of the script's own interface) from the user's description, e.g. "dark blue, rounder cards, hide the footer".`,
+      body: `
+## Theme object
+- \`id\`: keep the id of a theme you edit; omit it (or use a new string) for a new theme.
+- \`name\` (required, up to 200 characters) and \`description\` (optional, up to 1000).
+- \`enabled\`: boolean. Themes later in the list win over earlier ones.
+- \`sites\`: "any" or an array of ${SITE_IDS.map((id) => `"${id}"`).join(", ")}.
+- \`pages\`: "any" or an array of ${PAGE_TYPES.map((id) => `"${id}"`).join(", ")} (post page, creator page, post lists, the artists list, search results, anything else).
+- \`vars\`: {"--name": "value"}. Values must not contain { } ; < > or "/*". The known variables map onto the site and the script's UI:
+${vars}
+  Any other custom property is written on <html> as is, for use in your CSS.
+- \`css\`: plain CSS, at most ${MAX_THEME_BYTES / 1024} KB per theme. Every top-level selector is prefixed with the theme's scope (html[data-kdl-site="..."][data-kdl-page="..."]), so write site selectors as they are; :root rules apply to that <html>. Rules inside @media, @supports, @container and @layer are scoped too; @keyframes, @font-face and @property stay global. Plain rules already beat the site's, so use !important only against inline styles.
+- \`transforms\`: array of {"selector", "action", "arg"?, "pages"?}, actions: ${TRANSFORM_ACTIONS.map((a) => `"${a}"`).join(", ")}. hide = display:none; sticky = position:sticky with arg as the top offset ("0", "3rem"); remove = remove the node; addClass = add the classes in arg; setAttr = arg "name=value" (on* attributes and javascript: are refused); moveBefore / moveInto = move the node before / into the first match of the selector in arg; wrap = wrap in div.kdl-restyle-wrap plus the classes in arg; setText = replace the text with arg. Prefer CSS when CSS can do it.
+- Never write a "script" field: scripts are not accepted from this pack.
+
+## Selectors you can rely on
+- Page state on <html>: data-kdl-site (kemono, coomer, pawchive), data-kdl-page (the page types above).
+- Site layout: .global-sidebar, .content-wrapper > .header (top bar), #main > .site-section, .card-list__items > article.post-card (post cards; a.user-card for creators), .user-header (creator banner), ul.tabs, .post__header, .post__title, .post__body, .post__content, .post__files, .post__thumbnail, .post__attachments, footer.post__footer > .post__comments, .comment, #post-tags, .global-footer.
+- The script's controls in the page: #kdl-fixed-controls (floating buttons), .post-card-download-controls (buttons on post cards), .kdl-quick-fav-btn, .kdl-scope (wrapper of every inline widget; set --kdl-* tokens on it).
+- Dialogs, panels and toasts live in a shadow root (#kdl-root) that page CSS cannot reach: restyle them only through the variables above, which are passed into it.
+- The script's UI tokens (set by the variables above, or directly on .kdl-scope): --kdl-background, --kdl-foreground, --kdl-card, --kdl-popover, --kdl-primary, --kdl-primary-foreground, --kdl-secondary, --kdl-muted, --kdl-muted-foreground, --kdl-accent, --kdl-border, --kdl-input, --kdl-ring, --kdl-destructive, --kdl-success, --kdl-warning, --kdl-radius, --kdl-font.
+
+## Fields in "settings"
+- \`themes\`: array of theme objects, at most ${MAX_THEMES}. Each one with a known id updates that theme; any other is added as a new theme. Themes you leave out stay as they are (to turn one off, return it with "enabled": false), so return only the themes you create or change.
+- \`presets\`: {"<preset id>": boolean} switches the built-in presets on or off. Presets:
+${presets}`,
+      example: { themes: [{ name: "Midnight blue", enabled: true, sites: "any", pages: "any", vars: { "--kdl-site-bg": "#0b1020", "--kdl-site-surface": "#141a2e", "--kdl-site-accent": "#6ea8ff", "--kdl-radius": "12px" }, css: ".global-footer { display: none; }", transforms: [] }] }
+    });
+  }
+  const themesPack = registerAiPack({
+    id: "themes",
+    order: 20,
+    title: () => t("ai.pack.themes"),
+    fields: () => [
+      {
+        key: "themes",
+        get: () => userThemes().map(shareable),
+        set: (value) => {
+          const themes = prepareThemes(value);
+          if (!themes) return false;
+          themes.forEach((theme) => saveTheme(theme));
+          return true;
+        }
+      },
+      {
+        key: "presets",
+        get: () => Object.fromEntries(getThemes().filter((theme) => theme.origin === "builtin").map((theme) => [theme.id, theme.enabled])),
+        set: (value) => {
+          if (!isObject$1(value)) return false;
+          const entries2 = Object.entries(value);
+          if (!entries2.every(([id, on]) => isBuiltin(id) && typeof on === "boolean")) return false;
+          entries2.forEach(([id, on]) => setThemeEnabled(id, on));
+          return true;
+        }
+      }
+    ],
+    systemPrompt: prompt$3
+  });
+  const COMMENT_LAYOUTS = ["list", "grid", "carousel"];
+  const LANGUAGE = /^(auto|[a-z]{2,3}(-[A-Za-z0-9]{2,8})?)$/;
+  const SIDEBAR_SECTION = "(?:s\\d{1,2}|h:[\\w.!~*'()%-]{1,500})";
+  const SIDEBAR_SECTIONS = new RegExp(`^(?:${SIDEBAR_SECTION}(?: ${SIDEBAR_SECTION}){0,30})?$`);
+  const isCount = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
+  function storedNumber(key, fallback) {
+    return {
+      get: () => readStored(key, fallback),
+      set: (value) => isCount(value) && (writeStored(key, value), true)
+    };
+  }
+  function storedBoolean(key) {
+    return {
+      get: () => readStored(key, false) === true,
+      set: (value) => typeof value === "boolean" && (writeStored(key, value), true)
+    };
+  }
+  const PLAYER_RATE = (v2) => v2 >= 0.25 && v2 <= 4;
+  function playerEntries() {
+    const key = (name) => `kui.player.${name}`;
+    const number = (name, fallback, ok) => ({
+      get: () => readStored(key(name), fallback),
+      set: (value) => typeof value === "number" && Number.isFinite(value) && ok(value) && (writeStored(key(name), value), true)
+    });
+    const entries2 = {
+      [key("volume")]: number("volume", 1, (v2) => v2 >= 0 && v2 <= 1),
+      [key("rate")]: number("rate", 1, PLAYER_RATE),
+      [key("seekStep")]: number("seekStep", 10, (v2) => v2 >= 1 && v2 <= 120)
+    };
+    for (const name of ["muted", "loop", "autoplay", "gestures", "rememberPosition", "captions"]) entries2[key(name)] = storedBoolean(key(name));
+    entries2[key("gestures")].get = () => readStored(key("gestures"), true) !== false;
+    return entries2;
+  }
+  function storedOrder(key, ids) {
+    return {
+      get: () => {
+        const value = readStored(key, []);
+        return Array.isArray(value) ? value : [];
+      },
+      set: (value) => {
+        if (!Array.isArray(value) || value.some((id) => !ids.includes(id)) || new Set(value).size !== value.length) return false;
+        writeStored(key, value);
+        return true;
+      }
+    };
+  }
+  function themesEntry(key) {
+    return {
+      get: () => themesPack.fields().find((f) => f.key === key).get(),
+      set: (value) => themesPack.fields().find((f) => f.key === key).set(value) === true
+    };
+  }
+  function interfaceEntries() {
+    return {
+      [KUI_STORAGE_KEYS.EMBED_RULES]: {
+        get: () => kuiState.embedRules,
+        set: (value) => {
+          const rules2 = parseEmbedRules(value, true);
+          if (!rules2) return false;
+          setEmbedRules(rules2);
+          return true;
+        }
+      },
+      [KUI_STORAGE_KEYS.COMMENTS_LAYOUT]: {
+        get: () => readStored(KUI_STORAGE_KEYS.COMMENTS_LAYOUT, "list"),
+        set: (value) => typeof value === "string" && COMMENT_LAYOUTS.includes(value) && (writeStored(KUI_STORAGE_KEYS.COMMENTS_LAYOUT, value), true)
+      },
+      [KUI_STORAGE_KEYS.COMMENTS_LIMIT]: storedNumber(KUI_STORAGE_KEYS.COMMENTS_LIMIT, 20),
+      [KUI_STORAGE_KEYS.COMMENTS_LIST_LIMIT]: storedNumber(KUI_STORAGE_KEYS.COMMENTS_LIST_LIMIT, 4),
+      [KUI_STORAGE_KEYS.VERBOSE_DEBUG]: {
+        get: () => kuiState.isVerboseDebugEnabled,
+        set: (value) => typeof value === "boolean" && (setVerboseDebugMode(value), true)
+      },
+      [KUI_STORAGE_KEYS.LENS_PANEL_OPEN]: storedBoolean(KUI_STORAGE_KEYS.LENS_PANEL_OPEN),
+      ...playerEntries(),
+      [LANG_SETTING_KEY]: {
+        get: () => readStored(LANG_SETTING_KEY, "auto") || "auto",
+        set: (value) => typeof value === "string" && LANGUAGE.test(value) && (setLanguageSetting(value), true)
+      },
+      // Folded sidebar sections by their first link: "h:%2Faccount h:%2Fimporter" (older files: places, "s1 s3")
+      "ui.sidebar.collapsed": {
+        get: () => String(readStored("ui.sidebar.collapsed", "") || ""),
+        set: (value) => typeof value === "string" && SIDEBAR_SECTIONS.test(value.trim()) && (writeStored("ui.sidebar.collapsed", value.trim()), true)
+      },
+      "ui.sidebar.width": {
+        get: () => readStored("ui.sidebar.width", 192),
+        set: (value) => isCount(value) && value >= 176 && value <= 320 && (writeStored("ui.sidebar.width", value), true)
+      },
+      // Folded blocks on creator pages
+      ...Object.fromEntries(["announcements", "tags", "links"].map((id) => {
+        const key = modKey("creators.overview", `collapsed.${id}`);
+        return [key, storedBoolean(key)];
+      })),
+      [modKey("creators.similar", "collapsed")]: storedBoolean(modKey("creators.similar", "collapsed")),
+      // Post page block order (the creator page orders are module settings); the older creator keys are still
+      // read while their module setting was never touched
+      "postBlocks.order": storedOrder("postBlocks.order", ["downloads", "content", "files", "videos"]),
+      "creatorOverview.order": storedOrder("creatorOverview.order", ["announcements", "tags", "links"]),
+      "creatorBlocks.order": storedOrder("creatorBlocks.order", ["similar", "overview", "posts"]),
+      // Themes. Scripts are never exported; a restored theme keeps the script it already has here
+      "restyle.userThemes": themesEntry("themes"),
+      "restyle.builtins": themesEntry("presets")
+    };
+  }
+  function moduleEntries() {
+    const entries2 = {};
+    getModules().forEach((mod) => {
+      if (!mod.locked) {
+        entries2[modKey(mod.id, "enabled")] = {
+          get: () => isModuleEnabled(mod.id),
+          set: (value) => typeof value === "boolean" && (setModuleEnabled(mod.id, value), true)
+        };
+      }
+      (mod.settings ?? []).forEach((def) => {
+        entries2[modKey(mod.id, def.key)] = {
+          get: () => getModuleSetting(mod.id, def.key),
+          set: (value) => {
+            if (typeof value !== typeof def.default) return false;
+            if (typeof value === "number" && !Number.isFinite(value)) return false;
+            if (def.type === "select" && def.options && !def.options.some((o) => o.value === value)) return false;
+            setModuleSetting(mod.id, def.key, value);
+            return true;
+          }
+        };
+      });
+    });
+    return entries2;
+  }
+  const allEntries = () => ({ ...interfaceEntries(), ...moduleEntries() });
+  function exportExtraSettings() {
+    return Object.fromEntries(Object.entries(allEntries()).map(([key, entry]) => [key, entry.get()]));
+  }
+  function importExtraSettings(data) {
+    const applied = [];
+    Object.entries(allEntries()).forEach(([key, entry]) => {
+      if (!Object.prototype.hasOwnProperty.call(data, key)) return;
+      try {
+        if (entry.set(data[key])) applied.push(key);
+      } catch {
+      }
+    });
+    return applied;
+  }
+  const SECRET_SETTING_KEYS = ["sessionCookie", "geminiApiKey", "openaiApiKey", "deeplApiKey"];
+  const isSecretSetting = (key) => SECRET_SETTING_KEYS.includes(key);
+  const SETTING_CHOICES = {
+    imageTranslateErase: ["patch", "hull"],
+    imageTranslateAlign: ["auto", "left", "center", "right"],
+    imageTranslateVertical: ["auto", "keep", "horizontal"],
+    imageTranslateSharpness: [1, 2, 3],
+    translationProvider: ["none", "gemini", "openai", "deepl", "yandex", "google", "lara", "deeplfree"],
+    deeplApiTier: ["free", "pro"],
+    downloadPanelPosition: ["bottom-right", "bottom-left", "top-right", "top-left", "bottom-center"],
+    bulkDownloadMode: ["single", "multiple"],
+    apiCacheLifetime: ["off", "short", "normal", "long"],
+    zipCompressionLevel: [0, 1, 4, 6, 9]
+  };
+  const SETTING_RANGES = {
+    maxConcurrentFileDownloadsInZip: [1, 10],
+    maxConcurrentOperations: [1, 5],
+    maxConcurrentIndividualDownloads: [1, 10],
+    downloadRetryCount: [0, 5],
+    downloadRetryDelay: [500, Infinity],
+    zipFileDownloadTimeout: [1e4, Infinity],
+    cacheDurationHours: [0, Infinity],
+    imageTranslateMinPx: [0, 32],
+    imageTranslateLineSpacing: [0.8, 2],
+    imageTranslateHullPadding: [0, 2],
+    imageTranslateOutline: [0, 8],
+    imageTranslateMangaGrowth: [1, 2.5]
+  };
+  const MAX_TEMPLATE_LENGTH = 500;
+  const MAX_TEXT_LENGTH = 5e3;
+  const MAX_LIST = 200;
+  const isPlainObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  function isValidSetting(key, value) {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key)) return false;
+    const k = key;
+    const fallback = DEFAULT_SETTINGS[k];
+    const choices = SETTING_CHOICES[k];
+    if (choices) return choices.includes(value);
+    if (k === "savedFileNameTemplates") {
+      return Array.isArray(value) && value.length <= MAX_LIST && new Set(value.map((item2) => isPlainObject(item2) ? item2.name : item2)).size === value.length && value.every((item2) => isPlainObject(item2) && typeof item2.name === "string" && item2.name.trim() !== "" && item2.name.length <= 200 && typeof item2.template === "string" && item2.template.trim() !== "" && item2.template.length <= MAX_TEMPLATE_LENGTH);
+    }
+    if (k === "ignoredFileExtensions") {
+      return Array.isArray(value) && value.length <= MAX_LIST && value.every((item2) => typeof item2 === "string" && /^\.?[A-Za-z0-9]{1,16}$/.test(item2.trim()));
+    }
+    if (typeof fallback === "number") {
+      if (typeof value !== "number" || !Number.isFinite(value)) return false;
+      const range2 = SETTING_RANGES[k];
+      return !range2 || value >= range2[0] && value <= range2[1];
+    }
+    if (typeof fallback === "string") {
+      if (typeof value !== "string") return false;
+      const max = /Template$/.test(k) ? MAX_TEMPLATE_LENGTH : MAX_TEXT_LENGTH;
+      if (value.length > max) return false;
+      return !/Template$/.test(k) || value.trim() !== "";
+    }
+    return typeof value === typeof fallback && Array.isArray(value) === Array.isArray(fallback);
+  }
+  const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
+  function scriptVersion() {
+    return "2.2.24";
+  }
+  const state$1 = {
+    settings: { ...DEFAULT_SETTINGS }
+  };
+  const appState = {
+    globalMediaCounter: 0,
+    cachedPostFiles: null,
+    originalPostContentHTML: null,
+    downloadQueue: [],
+    isQueueProcessing: false,
+    activeOperations: 0,
+    selectedPostIds: /* @__PURE__ */ new Set(),
+    translationCache: {},
+    favoritedArtists: /* @__PURE__ */ new Set(),
+    favoritedPosts: /* @__PURE__ */ new Set(),
+    favoritesFetched: false,
+    queueIndicatorElement: null
+  };
+  let settingsLoadPromise = null;
+  async function _loadSettingsAsync() {
+    const loadedSettings = {};
+    const keys = Object.keys(DEFAULT_SETTINGS);
+    const values = await Promise.all(
+      keys.map((key) => readStored(key, DEFAULT_SETTINGS[key]))
+    );
+    for (let i2 = 0; i2 < keys.length; i2++) {
+      const key = keys[i2];
+      loadedSettings[key] = values[i2];
+    }
+    state$1.settings = { ...DEFAULT_SETTINGS, ...loadedSettings };
+    if (!state$1.settings.fileNameTemplate || !state$1.settings.fileNameTemplate.trim()) {
+      state$1.settings.fileNameTemplate = DEFAULT_SETTINGS.fileNameTemplate;
+    }
+    migrateMergedSettings();
+    debugLog("Settings loaded");
+  }
+  function getSettings() {
+    if (!settingsLoadPromise) {
+      settingsLoadPromise = _loadSettingsAsync();
+    }
+    return settingsLoadPromise;
+  }
+  async function saveSetting(key, value) {
+    writeStored(key, value);
+    state$1.settings[key] = value;
+  }
+  const SETTINGS_FORMAT = "kdl-settings";
+  const SETTINGS_FORMAT_VERSION = 2;
+  async function buildBackup(kind) {
+    await getSettings();
+    const settings2 = JSON.parse(JSON.stringify({ ...state$1.settings, ...exportExtraSettings() }));
+    if (kind === "safe") SECRET_SETTING_KEYS.forEach((key) => delete settings2[key]);
+    const containsSecrets = kind === "full";
+    return {
+      format: SETTINGS_FORMAT,
+      version: SETTINGS_FORMAT_VERSION,
+      kind,
+      script: scriptVersion(),
+      exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      containsSecrets,
+      note: containsSecrets ? "FULL BACKUP: contains your site session cookie and translation API keys. Keep it private; do not share it." : "Shareable: session cookie and API keys are removed. Importing it keeps the keys already set in the browser.",
+      settings: settings2
+    };
+  }
+  async function exportBackup(kind) {
+    const json = JSON.stringify(await buildBackup(kind), null, 2);
+    const name = kind === "full" ? "kemono-downloader-backup-PRIVATE" : "kemono-downloader-settings-shareable";
+    saveBlob(new Blob([json], { type: "application/json;charset=utf-8" }), `${name}-${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.json`, true);
+  }
+  const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
+  function inspectImport(jsonString) {
+    let data;
+    try {
+      data = JSON.parse(jsonString);
+    } catch {
+      throw new Error(t("settings.import.notJson"));
+    }
+    if (!isObject(data)) throw new Error(t("settings.import.notSettings"));
+    const plan = (kind, values = {}) => {
+      const knownKeys = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_SETTINGS), ...Object.keys(exportExtraSettings())]);
+      const known2 = Object.keys(values).filter((key) => knownKeys.has(key));
+      return {
+        kind,
+        data,
+        values,
+        script: typeof data.script === "string" ? data.script : void 0,
+        exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : void 0,
+        known: known2.length,
+        secrets: kind === "safe" ? 0 : known2.filter(isSecretSetting).length
+      };
+    };
+    if (data.format === SETTINGS_FORMAT) {
+      if (typeof data.version !== "number" || data.version > SETTINGS_FORMAT_VERSION) throw new Error(t("settings.import.newerVersion"));
+      if (!isObject(data.settings)) throw new Error(t("settings.import.notSettings"));
+      return plan(data.kind === "safe" ? "safe" : "full", data.settings);
+    }
+    if (isAiPackData(data)) return plan("ai");
+    if (data.format === "kdl-theme") return plan("theme");
+    const legacy2 = plan("legacy", data);
+    if (!legacy2.known) throw new Error(t("settings.import.notSettings"));
+    return legacy2;
+  }
+  async function applyBackup(plan) {
+    if (plan.kind === "ai" || plan.kind === "theme") throw new Error(t("settings.import.notSettings"));
+    await getSettings();
+    const values = "translationLanguage" in plan.values && !("imageTranslateLanguage" in plan.values) ? { ...plan.values, imageTranslateLanguage: plan.values.translationLanguage } : plan.values;
+    const applied = [];
+    for (const key of Object.keys(DEFAULT_SETTINGS)) {
+      if (!Object.prototype.hasOwnProperty.call(values, key)) continue;
+      if (plan.kind === "safe" && isSecretSetting(key)) continue;
+      const value = values[key];
+      if (isValidSetting(key, value) || key === "fileNameTemplate" && value === "") {
+        await saveSetting(key, value);
+        applied.push(key);
+      }
+    }
+    settingsLoadPromise = null;
+    await getSettings();
+    syncSessionKey();
+    setDebugMode(state$1.settings.enableDebugLogging);
+    applied.push(...importExtraSettings(values));
+    const skipped = Object.keys(values).filter((key) => !applied.includes(key) && !(plan.kind === "safe" && isSecretSetting(key)));
+    return { applied, skipped };
+  }
+  const SESSION_MIGRATED_KEY = "kdl_session_key_migrated";
+  function normalizeSessionCookie(raw) {
+    const value = raw.trim();
+    if (!value) return "";
+    return value.includes("=") ? value : `session=${value}`;
+  }
+  function sessionKeyFromCookie(cookie) {
+    var _a, _b;
+    return ((_b = (_a = /(?:^|;\s*)session=([^;]*)/.exec(cookie)) == null ? void 0 : _a[1]) == null ? void 0 : _b.trim()) ?? "";
+  }
+  function syncSessionKey() {
+    const key = sessionKeyFromCookie(state$1.settings.sessionCookie || "");
+    if (kuiState.sessionKey !== key) setSessionKey(key);
+  }
+  async function setSession(raw) {
+    await saveSetting("sessionCookie", normalizeSessionCookie(raw));
+    syncSessionKey();
+  }
+  async function setDebug(enabled2) {
+    await saveSetting("enableDebugLogging", enabled2);
+    setDebugMode(enabled2);
+    if (!enabled2) setVerboseDebugMode(false);
+  }
+  function migrateMergedSettings() {
+    if (!readStored("imageTranslateLanguage", "")) {
+      const shared = readStored("translationLanguage", "") || DEFAULT_SETTINGS.imageTranslateLanguage;
+      state$1.settings.imageTranslateLanguage = shared;
+      writeStored("imageTranslateLanguage", shared);
+    }
+    if (!readStored(SESSION_MIGRATED_KEY, false)) {
+      const oldKey = kuiState.sessionKey.trim();
+      const cookie = (state$1.settings.sessionCookie || "").trim();
+      if (oldKey && !sessionKeyFromCookie(cookie)) {
+        const keyCookie = normalizeSessionCookie(oldKey);
+        state$1.settings.sessionCookie = cookie ? `${cookie}; ${keyCookie}` : keyCookie;
+        writeStored("sessionCookie", state$1.settings.sessionCookie);
+      }
+      writeStored(SESSION_MIGRATED_KEY, true);
+    }
+    syncSessionKey();
+    if (state$1.settings.enableDebugLogging !== kuiState.isDebugModeEnabled) {
+      const enabled2 = state$1.settings.enableDebugLogging || kuiState.isDebugModeEnabled;
+      state$1.settings.enableDebugLogging = enabled2;
+      writeStored("enableDebugLogging", enabled2);
+      setDebugMode(enabled2);
+    }
+  }
+  async function resetSettings() {
+    await getSettings();
+    for (const key of Object.keys(DEFAULT_SETTINGS)) {
+      if (key === "sessionCookie") continue;
+      await saveSetting(key, JSON.parse(JSON.stringify(DEFAULT_SETTINGS[key])));
+    }
+    setDebugMode(false);
+    setVerboseDebugMode(false);
+    kuiState.isPreloadEnabled = false;
+    writeStored(KUI_STORAGE_KEYS.PRELOAD_IMAGES, false);
+    kuiState.isHideEmptySectionsEnabled = true;
+    writeStored(KUI_STORAGE_KEYS.HIDE_EMPTY_SECTIONS, true);
+    writeStored(KUI_STORAGE_KEYS.GRID_SIZE, "180");
   }
   const TEXT = "rgba(128,128,128,0.22)";
   const MEDIA$1 = "rgba(128,128,128,0.16)";
@@ -692,13 +3442,13 @@ ${pseudo} { content: ""; position: absolute; visibility: visible; pointer-events
     const route = skeletonRoute(path);
     const bucket = skeletonBucket();
     const memoKey = `${route}|${bucket}|${builtinOnly ? 1 : 0}`;
-    const known2 = lookups$1.get(memoKey);
+    const known2 = lookups.get(memoKey);
     if (known2 !== void 0) return known2;
     const found = lookUp(route, bucket, builtinOnly);
-    lookups$1.set(memoKey, found);
+    lookups.set(memoKey, found);
     return found;
   }
-  const lookups$1 = /* @__PURE__ */ new Map();
+  const lookups = /* @__PURE__ */ new Map();
   function lookUp(route, bucket, builtinOnly) {
     const candidates = [route, route.startsWith("creator-") ? "creator" : "", "posts"].filter(Boolean);
     for (const name of candidates) {
@@ -725,7 +3475,7 @@ ${pseudo} { content: ""; position: absolute; visibility: visible; pointer-events
           const key = storeKey(skeletonRoute(path), skeletonBucket());
           if (JSON.stringify(readStored(key, null)) !== JSON.stringify(snap)) {
             writeStored(key, snap);
-            lookups$1.clear();
+            lookups.clear();
           }
         } catch {
         }
@@ -818,7 +3568,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const cloakListeners = /* @__PURE__ */ new Set();
   const revealListeners = /* @__PURE__ */ new Set();
   const beforeRevealListeners = /* @__PURE__ */ new Set();
-  const notify$2 = (listeners2) => listeners2.forEach((fn) => {
+  const notify$1 = (listeners2) => listeners2.forEach((fn) => {
     try {
       fn();
     } catch {
@@ -874,7 +3624,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     }
     setTail(tail);
     root2.setAttribute(ATTR$2, "");
-    notify$2(cloakListeners);
+    notify$1(cloakListeners);
     armFailsafe(FAILSAFE_MS);
   }
   function setTail(on) {
@@ -903,7 +3653,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const was = isCloaked();
     document.documentElement.removeAttribute(ATTR$2);
     markReady();
-    if (was) notify$2(revealListeners);
+    if (was) notify$1(revealListeners);
   }
   function holdCloak(task) {
     if (isCloaked()) holds.push(task.catch(() => void 0));
@@ -921,7 +3671,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         uncloak();
       };
       requestAnimationFrame(() => {
-        if (!done2 && current2 === generation$2) notify$2(beforeRevealListeners);
+        if (!done2 && current2 === generation$2) notify$1(beforeRevealListeners);
         requestAnimationFrame(run2);
       });
       setTimeout(run2, document.hidden ? 0 : REVEAL_MAX_MS);
@@ -996,13 +3746,13 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       true
     );
   }
-  const CREATOR = /^\/([^/]+)\/user\/([^/?#]+)(?:\/([^/?#]+))?\/?$/;
+  const CREATOR$1 = /^\/([^/]+)\/user\/([^/?#]+)(?:\/([^/?#]+))?\/?$/;
   const HEADER = ":scope > header.user-header";
   const TABS_ROW = ":scope > .kdl-sk-tabs-row";
   const INCOMING = "main#main > section.site-section--user > :not(header.user-header)";
   function creatorOf$1(path) {
     if (!path) return null;
-    const match = CREATOR.exec(path);
+    const match = CREATOR$1.exec(path);
     if (!match || match[3] === "post") return null;
     try {
       return `${match[1].toLowerCase()}/${decodeURIComponent(match[2])}`;
@@ -1215,6 +3965,9 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   }
   function reconcile() {
     if (awaitingHistory) return;
+    if (mutationTimer !== null) clearTimeout(mutationTimer);
+    mutationTimer = null;
+    mutationEpoch++;
     refreshRoot();
     const path = window.location.pathname;
     if (path !== lastPath$1) {
@@ -1304,7 +4057,39 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     writePageAttributes({ type: fromUrl === "other" ? pageFromDom() : fromUrl, site: detectSite() });
     return true;
   }
+  function installNavigationTiming() {
+    const starts = /* @__PURE__ */ new WeakMap();
+    let page;
+    document.addEventListener("htmx:beforeRequest", (event) => {
+      const detail = event.detail;
+      if (state$1.settings.enableDebugLogging && (detail == null ? void 0 : detail.boosted) && detail.xhr) starts.set(detail.xhr, performance.now());
+    }, true);
+    document.addEventListener("htmx:beforeSwap", (event) => {
+      var _a;
+      const xhr = (_a = event.detail) == null ? void 0 : _a.xhr;
+      const start2 = starts.get(xhr);
+      if (start2 !== void 0 && swapReplacesPage(event)) page = { start: start2, response: performance.now() };
+    }, true);
+    document.addEventListener("htmx:afterSwap", (event) => {
+      var _a;
+      if (page && starts.get((_a = event.detail) == null ? void 0 : _a.xhr) === page.start) page.swapped ?? (page.swapped = performance.now());
+    }, true);
+    onReveal(() => {
+      const sample = page;
+      page = void 0;
+      if (!(sample == null ? void 0 : sample.swapped) || !state$1.settings.enableDebugLogging) return;
+      const ready2 = performance.now();
+      console.debug("[KDL] navigation", {
+        page: current$6.type,
+        responseMs: Math.round(sample.response - sample.start),
+        swapMs: Math.round(sample.swapped - sample.response),
+        setupMs: Math.round(ready2 - sample.swapped),
+        totalMs: Math.round(ready2 - sample.start)
+      });
+    });
+  }
   function installNavigationHooks() {
+    installNavigationTiming();
     installLinkBoost();
     document.addEventListener("htmx:beforeHistorySave", () => snapshotMounted());
     window.addEventListener("htmx:beforeSwap", keepOwnHeadNodes, true);
@@ -1380,8 +4165,9 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   function isOwnMutation(mutation) {
     const target2 = mutation.target instanceof Element ? mutation.target : mutation.target.parentElement;
     if (target2 == null ? void 0 : target2.closest(OWN_ANCESTOR)) return true;
-    const changed = [...Array.from(mutation.addedNodes), ...Array.from(mutation.removedNodes)];
-    return changed.length > 0 && changed.every(isOwnNode);
+    for (const node2 of mutation.addedNodes) if (!isOwnNode(node2)) return false;
+    for (const node2 of mutation.removedNodes) if (!isOwnNode(node2)) return false;
+    return mutation.addedNodes.length + mutation.removedNodes.length > 0;
   }
   function isRelevant(mutation) {
     if (isOwnMutation(mutation)) return false;
@@ -1393,6 +4179,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const MAX_WAIT_MS = 600;
   let mutationTimer = null;
   let firstPendingAt = 0;
+  let mutationEpoch = 0;
   function nextFrame$2(fn) {
     let done2 = false;
     const run2 = () => {
@@ -1404,7 +4191,9 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     setTimeout(run2, 250);
   }
   function flushMutations() {
+    const epoch = mutationEpoch;
     nextFrame$2(() => {
+      if (epoch !== mutationEpoch) return;
       refreshRoot();
       if (window.location.pathname !== lastPath$1) {
         reconcile();
@@ -1443,367 +4232,6 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     syncModules();
     new MutationObserver(onMutations).observe(document.body, { childList: true, subtree: true });
   }
-  function css$1(rules2) {
-    let cssString2 = "";
-    for (const [selector, properties] of Object.entries(rules2)) {
-      if (selector.startsWith("@media") || selector.startsWith("@supports")) {
-        cssString2 += `${selector} {
-`;
-        for (const [subSelector, subProps] of Object.entries(properties)) {
-          cssString2 += `  ${subSelector} {
-`;
-          for (const [prop, value] of Object.entries(subProps)) {
-            const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-            cssString2 += `    ${kebabProp}: ${value};
-`;
-          }
-          cssString2 += `  }
-`;
-        }
-        cssString2 += `}
-`;
-      } else if (selector.startsWith("@keyframes")) {
-        cssString2 += `${selector} {
-`;
-        for (const [step2, stepProps] of Object.entries(properties)) {
-          cssString2 += `  ${step2} {
-`;
-          for (const [prop, value] of Object.entries(stepProps)) {
-            const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-            cssString2 += `    ${kebabProp}: ${value};
-`;
-          }
-          cssString2 += `  }
-`;
-        }
-        cssString2 += `}
-`;
-      } else {
-        cssString2 += `${selector} {
-`;
-        for (const [prop, value] of Object.entries(properties)) {
-          const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
-          cssString2 += `  ${kebabProp}: ${value};
-`;
-        }
-        cssString2 += `}
-`;
-      }
-    }
-    return cssString2;
-  }
-  const postCardStyles = css$1({
-    // The card's width for the sizes of its buttons. Not a size container: 50 containers restyled their contents on
-    // every frame the grid changed width (a window or sidebar being dragged, the sidebar sliding open) and froze the
-    // page. The column width (--card-size) is close enough on screens with a mouse; touch screens, which never drag
-    // a window, keep the container (below) for the row of buttons placed by the thumbnail's height.
-    ".user-card, .post-card": {
-      position: "relative !important",
-      "--kdl-card-w": "var(--card-size, 180px)"
-    },
-    ".user-card": {
-      "--kdl-card-w": "320px"
-    },
-    // Kit icon buttons in a .kdl-scope column, shown on hover
-    ".post-card .kdl-scope.post-card-download-controls": {
-      position: "absolute",
-      top: "6px",
-      right: "6px",
-      zIndex: 10,
-      display: "none",
-      flexDirection: "column",
-      gap: "4px",
-      padding: "4px",
-      border: "1px solid var(--kdl-border)",
-      borderRadius: "var(--kdl-radius)",
-      background: "var(--kdl-popover)",
-      boxShadow: "var(--kdl-shadow)"
-    },
-    // Also while the info popover is open, which stays anchored to its button
-    '.post-card:hover .kdl-scope.post-card-download-controls, .post-card .kdl-scope.post-card-download-controls:focus-within, .post-card .kdl-scope.post-card-download-controls:has([aria-expanded="true"])': {
-      display: "flex"
-    },
-    ".post-card-download-controls .kdl-ui-btn--size-icon": {
-      width: "clamp(26px, calc(var(--kdl-card-w) * 0.16), 32px)",
-      height: "clamp(26px, calc(var(--kdl-card-w) * 0.16), 32px)"
-    },
-    // A labelled (non-icon) button the queue writes "Queued..." / "Processing..." into grows for it; icon buttons keep
-    // their size and show a status icon (services/queueService.ts)
-    ".post-card-download-controls .kdl-ui-btn:not(.kdl-ui-btn--size-icon)[data-is-queued], .post-card-download-controls .kdl-ui-btn:not(.kdl-ui-btn--size-icon)[data-is-downloading]": {
-      width: "auto",
-      padding: "0 8px",
-      fontSize: "12px"
-    },
-    // Kit checkbox in a .kdl-scope; the scope gives it a backdrop so it reads on any thumbnail
-    ".post-card .kdl-scope.kdl-post-checkbox-scope": {
-      position: "absolute",
-      top: "6px",
-      left: "6px",
-      zIndex: 11,
-      display: "flex",
-      padding: "4px",
-      borderRadius: "calc(var(--kdl-radius) - 2px)",
-      background: "color-mix(in srgb, var(--kdl-background) 70%, transparent)",
-      lineHeight: 0
-    },
-    ".kdl-post-checkbox-scope .kdl-ui-checkbox.kdl-post-checkbox": {
-      width: "clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px)",
-      height: "clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px)",
-      backgroundSize: "75%"
-    },
-    // Self-scoped kit icon button (.kdl-scope.kdl-ui-btn)
-    ".kdl-scope.kdl-quick-fav-btn": {
-      position: "absolute",
-      top: "6px",
-      right: "6px",
-      zIndex: 12,
-      width: "clamp(24px, calc(var(--kdl-card-w) * 0.14), 32px)",
-      height: "clamp(24px, calc(var(--kdl-card-w) * 0.14), 32px)",
-      opacity: 0,
-      pointerEvents: "none",
-      transition: "opacity 0.15s, background-color 0.15s"
-    },
-    ".user-card:hover .kdl-scope.kdl-quick-fav-btn, .post-card:hover .kdl-scope.kdl-quick-fav-btn, .kdl-scope.kdl-quick-fav-btn:focus-visible": {
-      opacity: 1,
-      pointerEvents: "auto"
-    },
-    ".kdl-scope.kdl-quick-fav-btn.kdl-favorited": {
-      color: "var(--kdl-warning)"
-    },
-    ".kdl-quick-fav-btn.kdl-favorited svg": {
-      fill: "currentColor"
-    },
-    // toggleFavorite swaps in a spinner and disables the button while it works
-    ".kdl-scope.kdl-quick-fav-btn:disabled": {
-      opacity: 1,
-      cursor: "wait"
-    },
-    // List cards carry both the download column (top right) and the star: the star moves to the free corner
-    ".post-card:has(> .post-card-download-controls) > .kdl-scope.kdl-quick-fav-btn": {
-      right: "auto",
-      left: "6px"
-    },
-    // A creator's page also puts the selection checkbox in that corner: the star goes right after it
-    ".post-card:has(> .kdl-post-checkbox-scope) > .kdl-scope.kdl-quick-fav-btn": {
-      left: "calc(6px + clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px) + 8px + 4px)"
-    },
-    // Touch screens have no hover: keep the star and the download buttons visible, as a row
-    "@media (hover: none)": {
-      ".user-card, .post-card": {
-        containerType: "inline-size",
-        "--kdl-card-w": "100cqw"
-      },
-      ".user-card .kdl-scope.kdl-quick-fav-btn, .post-card .kdl-scope.kdl-quick-fav-btn": {
-        opacity: 0.92,
-        pointerEvents: "auto"
-      },
-      // One row along the bottom edge of the thumbnail (100cqw tall when square; the skin's shape setting
-      // gives its height per width), clear of the checkbox and star
-      ".post-card .kdl-scope.post-card-download-controls": {
-        display: "flex",
-        flexDirection: "row",
-        flexWrap: "nowrap",
-        top: "calc(100cqw * var(--kdl-sk-thumb-h, 1) - 40px)",
-        right: "6px",
-        gap: "3px",
-        padding: "3px",
-        // The row sits over the card's tappable thumbnail: only its buttons catch taps, not its padding/gaps
-        pointerEvents: "none"
-      },
-      ".post-card .kdl-scope.post-card-download-controls > *": {
-        pointerEvents: "auto"
-      },
-      ".post-card-download-controls .kdl-ui-btn--size-icon": {
-        width: "28px",
-        height: "28px"
-      }
-    }
-  });
-  const THEME = {
-    colors: {
-      danger: "#f87171",
-      dangerDark: "#dc2626",
-      warning: "#fbbf24",
-      nordBg: "var(--colour1-secondary, #202324)",
-      nordBorder: "rgba(255, 255, 255, 0.15)",
-      borderLight: "rgba(255, 255, 255, 0.25)",
-      buttonGradStart: "var(--colour1-secondary, #202324)"
-    },
-    borderRadius: {
-      sm: "4px"
-    },
-    shadows: {
-      subtle: "0 2px 4px rgba(0, 0, 0, 0.25)"
-    },
-    transitions: {
-      fast: "var(--duration-fast, 0.25s)"
-    },
-    scrollbars: {
-      width: "8px",
-      trackBg: "rgba(0, 0, 0, 0.15)",
-      thumbBg: "rgba(255, 255, 255, 0.18)",
-      thumbHoverBg: "rgba(255, 255, 255, 0.3)"
-    }
-  };
-  const postActionsStyles = css$1({
-    ".post__actions": {
-      display: "flex !important",
-      flexWrap: "wrap !important",
-      gap: "8px !important",
-      alignItems: "center !important",
-      marginTop: "8px !important",
-      padding: "0 !important"
-    },
-    ".post__actions > *": {
-      margin: "0 !important"
-    },
-    ".post__flag, .post__fav": {
-      padding: "6px 14px !important",
-      borderRadius: `${THEME.borderRadius.sm} !important`,
-      fontSize: "0.88em !important",
-      fontWeight: "600 !important",
-      lineHeight: "1.3 !important",
-      cursor: "pointer !important",
-      transition: "all 0.2s ease !important",
-      boxShadow: `${THEME.shadows.subtle} !important`,
-      display: "inline-flex !important",
-      alignItems: "center !important",
-      gap: "6px !important",
-      outline: "none !important",
-      textShadow: "none !important",
-      opacity: "1 !important"
-    },
-    ".post__flag, .post__flag span, .post__flag-icon": {
-      color: "#f1f5f9 !important"
-    },
-    ".post__flag": {
-      backgroundColor: `${THEME.colors.nordBg} !important`,
-      border: `1px solid ${THEME.colors.nordBorder} !important`
-    },
-    ".post__flag .post__flag-icon": {
-      color: `${THEME.colors.danger} !important`
-    },
-    ".post__flag:hover": {
-      backgroundColor: `${THEME.colors.dangerDark} !important`,
-      borderColor: `${THEME.colors.dangerDark} !important`,
-      transform: "translateY(-1px) !important",
-      boxShadow: "0 4px 10px rgba(220, 53, 69, 0.35) !important",
-      outline: "none !important",
-      textShadow: "none !important"
-    },
-    ".post__flag:hover, .post__flag:hover span, .post__flag:hover .post__flag-icon": {
-      color: "#ffffff !important"
-    },
-    ".post__fav, .post__fav span, .post__fav-icon": {
-      color: "#f1f5f9 !important"
-    },
-    ".post__fav": {
-      backgroundColor: `${THEME.colors.nordBg} !important`,
-      border: `1px solid ${THEME.colors.nordBorder} !important`
-    },
-    ".post__fav .post__fav-icon": {
-      color: "#fbbf24 !important"
-    },
-    ".post__fav:hover": {
-      backgroundColor: `${THEME.colors.warning} !important`,
-      borderColor: `${THEME.colors.warning} !important`,
-      transform: "translateY(-1px) !important",
-      boxShadow: "0 4px 10px rgba(255, 193, 7, 0.35) !important",
-      outline: "none !important",
-      textShadow: "none !important"
-    },
-    ".post__fav:hover, .post__fav:hover span, .post__fav:hover .post__fav-icon": {
-      color: "#111827 !important"
-    },
-    ".user-header__manage": {
-      display: "inline-flex !important",
-      alignItems: "center !important",
-      justifyContent: "center !important",
-      gap: "0.4rem !important",
-      background: "transparent !important",
-      border: "none !important",
-      outline: "none !important",
-      padding: "0 !important",
-      margin: "0 !important",
-      fontFamily: "Helvetica, sans-serif !important",
-      fontSize: "1.1rem !important",
-      fontWeight: "700 !important",
-      color: "#f1f5f9 !important",
-      textShadow: "0 1px 4px rgba(0, 0, 0, 0.9), 0 2px 8px rgba(0, 0, 0, 0.8) !important",
-      cursor: "pointer !important",
-      transition: "color 0.2s ease, transform 0.1s ease !important",
-      textDecoration: "none !important",
-      boxShadow: "none !important",
-      borderRadius: "0 !important",
-      height: "auto !important"
-    },
-    ".user-header__manage:hover": {
-      color: "#c084fc !important",
-      textShadow: "0 0 10px rgba(192, 132, 252, 0.8), 0 1px 4px rgba(0, 0, 0, 0.9) !important",
-      transform: "translateY(-1px) !important",
-      background: "transparent !important",
-      border: "none !important",
-      boxShadow: "none !important",
-      outline: "none !important"
-    },
-    ".user-header__manage span": {
-      fontFamily: "Helvetica, sans-serif !important",
-      fontSize: "inherit !important",
-      fontWeight: "700 !important",
-      color: "inherit !important",
-      textShadow: "inherit !important"
-    },
-    /* UserScript 2-Column Action Panel (kit buttons inside a .kdl-scope group) */
-    "@media (min-width: 850px)": {
-      ".post__header": {
-        position: "relative !important"
-      },
-      ".post__info": {
-        paddingRight: "444px !important"
-      },
-      ".kdl-scope.kdl-actions-container": {
-        position: "absolute",
-        // + the 12px top margin below
-        top: "8px",
-        right: "20px",
-        width: "420px"
-      }
-    },
-    ".kdl-scope.kdl-actions-container": {
-      display: "grid",
-      // minmax(0, …): long labels shrink with an ellipsis instead of pushing the grid past the screen
-      gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
-      gap: "8px",
-      marginTop: "12px",
-      boxSizing: "border-box",
-      maxWidth: "100%"
-    },
-    // line-height: the ellipsis clip box would cut descenders (y, g, p) at the kit's tight line height
-    ".kdl-actions-container .kdl-ui-btn > span": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, lineHeight: "1.5" },
-    "@media (max-width: 480px)": {
-      ".kdl-scope.kdl-actions-container": { gridTemplateColumns: "minmax(0, 1fr)" }
-    },
-    "@media (max-width: 849px)": {
-      ".kdl-scope.kdl-actions-container": {
-        width: "100%"
-      }
-    },
-    ".kdl-actions-container .kdl-actions-col": {
-      display: "flex",
-      flexDirection: "column",
-      gap: "8px"
-    },
-    ".kdl-actions-container .kdl-ui-btn": {
-      width: "100%"
-    },
-    // Queued / running: the queue disables the button and writes its status as the label
-    ".kdl-scope .kdl-ui-btn[data-is-queued], .kdl-scope .kdl-ui-btn[data-is-downloading]": {
-      opacity: 0.7
-    },
-    ".post__flag:focus-visible, .post__fav:focus-visible, #kdl-author-manager-btn:focus-visible": {
-      boxShadow: "0 0 0 3px rgba(56, 189, 248, 0.5) !important"
-    }
-  });
   const DEFAULT_STRINGS = {
     close: "Close",
     dismiss: "Dismiss",
@@ -1860,7 +4288,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     return `${out2}${indent}}
 `;
   }
-  function css(rules2) {
+  function css$1(rules2) {
     let out2 = "";
     for (const [selector, properties] of Object.entries(rules2)) {
       if (selector.startsWith("@media") || selector.startsWith("@supports") || selector.startsWith("@keyframes") || selector.startsWith("@container")) {
@@ -2139,7 +4567,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       prefix
     );
   }
-  const tokenStyles = defineStyles("token", 10, css({
+  const tokenStyles = defineStyles("token", 10, css$1({
     ":host, .__P__-scope, .__P__-tokens": {
       ...dark,
       // px, never rem: inside a shadow root rem is the page's root size
@@ -2149,7 +4577,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ':host([data-theme="light"]), :is(.__P__-scope, .__P__-tokens):is([data-theme="light"], .__P__-theme-light)': light,
     ':is(.__P__-scope, .__P__-tokens):is([data-theme="dark"], .__P__-theme-dark)': dark
   }));
-  const themeExtraStyles = defineStyles("theme-extra", 15, css({
+  const themeExtraStyles = defineStyles("theme-extra", 15, css$1({
     ':host([data-theme="dark"])': dark,
     "@media (prefers-color-scheme: light)": {
       ':host([data-theme="system"]), :is(.__P__-scope, .__P__-tokens)[data-theme="system"]': light
@@ -2157,7 +4585,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   }));
   const scoped$1 = (sel) => `:host ${sel}, .__P__-scope ${sel}`;
   const ALL = `${scoped$1("*")}, ${scoped$1("*::before")}, ${scoped$1("*::after")}`;
-  const baseStyles = defineStyles("base", 20, css({
+  const baseStyles = defineStyles("base", 20, css$1({
     ":host": { all: "initial" },
     ":host, .__P__-scope": {
       fontFamily: "var(--__P__-font)",
@@ -2257,7 +4685,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   );
   const CORE_STYLES = [viewportStyles, tokenStyles, themeExtraStyles, baseStyles];
   const mix$2 = (color, pct) => `color-mix(in srgb, var(${color}) ${pct}%, transparent)`;
-  const buttonStyles = defineStyles("button", 100, css({
+  const buttonStyles = defineStyles("button", 100, css$1({
     ".__P__-ui-btn": {
       display: "inline-flex",
       alignItems: "center",
@@ -2340,7 +4768,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     [`${sel}[aria-invalid="true"]`]: { borderColor: "var(--__P__-danger)" },
     [`${sel}[aria-invalid="true"]:focus-visible`]: { boxShadow: "0 0 0 1px var(--__P__-danger)" }
   });
-  const inputStyles = defineStyles("input", 110, css({
+  const inputStyles = defineStyles("input", 110, css$1({
     ".__P__-ui-input": controlBase,
     ...controlStates(".__P__-ui-input"),
     '.__P__-ui-input[type="file"]': { padding: "6px 12px", fontSize: "13px" },
@@ -2352,7 +4780,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       marginRight: "8px"
     }
   }));
-  const textareaStyles = defineStyles("textarea", 120, css({
+  const textareaStyles = defineStyles("textarea", 120, css$1({
     ".__P__-ui-textarea": {
       ...controlBase,
       height: "auto",
@@ -2363,7 +4791,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     },
     ...controlStates(".__P__-ui-textarea")
   }));
-  const selectStyles = defineStyles("select", 130, css({
+  const selectStyles = defineStyles("select", 130, css$1({
     ".__P__-ui-select": {
       ...controlBase,
       appearance: "none",
@@ -2418,7 +4846,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       ".__P__-ui-select option:disabled": { opacity: 0.5, cursor: "default" }
     }
   }));
-  const checkboxStyles = defineStyles("checkbox", 140, css({
+  const checkboxStyles = defineStyles("checkbox", 140, css$1({
     ".__P__-ui-checkbox": {
       appearance: "none",
       WebkitAppearance: "none",
@@ -2446,7 +4874,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ".__P__-ui-checkbox:indeterminate": { backgroundImage: "var(--__P__-dash)" },
     ".__P__-ui-checkbox:disabled": { cursor: "not-allowed", opacity: 0.5 }
   }));
-  const switchStyles = defineStyles("switch", 150, css({
+  const switchStyles = defineStyles("switch", 150, css$1({
     ".__P__-ui-switch": {
       display: "inline-flex",
       alignItems: "center",
@@ -2488,7 +4916,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     boxShadow: "0 1px 3px rgba(0,0,0,0.3)",
     cursor: "pointer"
   };
-  const sliderStyles = defineStyles("slider", 160, css({
+  const sliderStyles = defineStyles("slider", 160, css$1({
     ".__P__-ui-slider": { display: "flex", alignItems: "center", gap: "12px", width: "100%" },
     ".__P__-ui-slider__input": {
       appearance: "none",
@@ -2513,7 +4941,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       color: "var(--__P__-muted-foreground)"
     }
   }));
-  const fieldStyles = defineStyles("field", 170, css({
+  const fieldStyles = defineStyles("field", 170, css$1({
     ".__P__-ui-label": {
       display: "inline-block",
       fontSize: "14px",
@@ -2532,7 +4960,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ".__P__-ui-field__error": { fontSize: "13px", fontWeight: 500, lineHeight: 1.4, color: "var(--__P__-danger)" },
     ".__P__-ui-field__error[hidden]": { display: "none" }
   }));
-  const cardStyles = defineStyles("card", 180, css({
+  const cardStyles = defineStyles("card", 180, css$1({
     ".__P__-ui-card": {
       display: "flex",
       flexDirection: "column",
@@ -2561,7 +4989,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     color: `var(${color})`,
     borderColor: `color-mix(in srgb, var(${color}) 30%, transparent)`
   });
-  const badgeStyles = defineStyles("badge", 190, css({
+  const badgeStyles = defineStyles("badge", 190, css$1({
     ".__P__-ui-badge": {
       display: "inline-flex",
       alignItems: "center",
@@ -2585,12 +5013,12 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ".__P__-ui-badge--success": tint$1("--__P__-success"),
     ".__P__-ui-badge--warning": tint$1("--__P__-warning")
   }));
-  const separatorStyles = defineStyles("separator", 200, css({
+  const separatorStyles = defineStyles("separator", 200, css$1({
     ".__P__-ui-separator": { flexShrink: 0, background: "var(--__P__-border)" },
     ".__P__-ui-separator--horizontal": { width: "100%", height: "1px" },
     ".__P__-ui-separator--vertical": { width: "1px", alignSelf: "stretch", minHeight: "16px" }
   }));
-  const tabsStyles = defineStyles("tabs", 210, css({
+  const tabsStyles = defineStyles("tabs", 210, css$1({
     ".__P__-ui-tabs": { display: "flex", flexDirection: "column", gap: "8px" },
     ".__P__-ui-tabs__list": {
       display: "inline-flex",
@@ -2635,7 +5063,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     toast: 200,
     tooltip: 300
   };
-  const dialogStyles = defineStyles("dialog", 220, css({
+  const dialogStyles = defineStyles("dialog", 220, css$1({
     ".__P__-ui-overlay": {
       position: "fixed",
       inset: 0,
@@ -2697,7 +5125,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const slide = (name, from) => ({
     [`@keyframes ${name}`]: { from: { transform: from }, to: { transform: "none" } }
   });
-  const sheetStyles = defineStyles("sheet", 230, css({
+  const sheetStyles = defineStyles("sheet", 230, css$1({
     ".__P__-ui-sheet": {
       position: "fixed",
       zIndex: LAYERS.modal,
@@ -2732,14 +5160,14 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ...slide("__P__-ui-sheet-top", "translateY(-100%)"),
     ...slide("__P__-ui-sheet-bottom", "translateY(100%)")
   }));
-  const sheetMobileStyles = defineStyles("sheet-mobile", 235, css({
+  const sheetMobileStyles = defineStyles("sheet-mobile", 235, css$1({
     ".__P__-ui-sheet--bottom": {
       bottom: "var(--__P__-kb, 0px)",
       maxHeight: "calc(85 * var(--__P__-vh, 1vh) - var(--__P__-kb, 0px))",
       paddingBottom: "calc(24px + env(safe-area-inset-bottom, 0px))"
     }
   }));
-  const popoverStyles = defineStyles("popover", 240, css({
+  const popoverStyles = defineStyles("popover", 240, css$1({
     ".__P__-ui-popover": {
       position: "fixed",
       zIndex: LAYERS.popover,
@@ -2757,7 +5185,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       animation: "__P__-ui-pop-in 0.12s ease-out"
     }
   }));
-  const tooltipStyles = defineStyles("tooltip", 250, css({
+  const tooltipStyles = defineStyles("tooltip", 250, css$1({
     ".__P__-ui-tooltip": {
       position: "fixed",
       zIndex: LAYERS.tooltip,
@@ -2773,7 +5201,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       animation: "__P__-ui-fade-in 0.1s ease-out"
     }
   }));
-  const toastStyles = defineStyles("toast", 260, css({
+  const toastStyles = defineStyles("toast", 260, css$1({
     ".__P__-ui-toaster": {
       position: "fixed",
       right: "16px",
@@ -2831,7 +5259,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       ".__P__-ui-toaster": { left: "16px", right: "16px", width: "auto" }
     }
   }));
-  const progressStyles = defineStyles("progress", 270, css({
+  const progressStyles = defineStyles("progress", 270, css$1({
     ".__P__-ui-progress": {
       position: "relative",
       width: "100%",
@@ -2855,7 +5283,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       to: { transform: "translateX(250%)" }
     }
   }));
-  const scrollAreaStyles = defineStyles("scrollArea", 280, css({
+  const scrollAreaStyles = defineStyles("scrollArea", 280, css$1({
     ".__P__-ui-scroll": {
       position: "relative",
       overflow: "hidden",
@@ -2876,7 +5304,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     },
     ".__P__-ui-scroll::-webkit-scrollbar-thumb:hover": { backgroundColor: "var(--__P__-muted-foreground)" }
   }));
-  const kbdStyles = defineStyles("kbd", 290, css({
+  const kbdStyles = defineStyles("kbd", 290, css$1({
     ".__P__-ui-kbd-group": { display: "inline-flex", alignItems: "center", gap: "4px", font: "inherit" },
     ".__P__-ui-kbd": {
       display: "inline-flex",
@@ -2896,7 +5324,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       userSelect: "none"
     }
   }));
-  const emptyStateStyles = defineStyles("emptyState", 300, css({
+  const emptyStateStyles = defineStyles("emptyState", 300, css$1({
     ".__P__-ui-empty": {
       display: "flex",
       flexDirection: "column",
@@ -2924,7 +5352,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     ".__P__-ui-empty__description": { maxWidth: "360px", fontSize: "14px", color: "var(--__P__-muted-foreground)" },
     ".__P__-ui-empty__action": { marginTop: "8px" }
   }));
-  const skeletonStyles = defineStyles("skeleton", 310, css({
+  const skeletonStyles = defineStyles("skeleton", 310, css$1({
     ".__P__-ui-skeleton": {
       display: "block",
       flex: "0 0 auto",
@@ -3540,7 +5968,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     "--__P__-dur-slow": "0s",
     "--__P__-motion": 0
   };
-  const motionTokenStyles = defineStyles("motion-tokens", 19, css({
+  const motionTokenStyles = defineStyles("motion-tokens", 19, css$1({
     [ROOTS]: {
       "--__P__-ease-spring": SPRING_BEZIER,
       "--__P__-ease-out": EASE_OUT,
@@ -3574,7 +6002,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     "@keyframes __P__-ui-m-draw": { to: { strokeDashoffset: 0 } }
   }));
   const live = ':not(:disabled):not([aria-disabled="true"])';
-  const buttonMotionStyles = defineStyles("button-motion", 105, css({
+  const buttonMotionStyles = defineStyles("button-motion", 105, css$1({
     ".__P__-ui-btn": {
       transition: `background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s, box-shadow ${M.fast}, transform ${M.dur} ${M.spring}`,
       WebkitTapHighlightColor: "transparent"
@@ -3838,7 +6266,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       [`${name}[data-side="right"]`]: { transformOrigin: "left center", "--__P__-m-dx": `${-gap}px`, "--__P__-m-dy": "0px" }
     };
   }
-  const popoverMotionStyles = defineStyles("popover-motion", 245, css({
+  const popoverMotionStyles = defineStyles("popover-motion", 245, css$1({
     ...originRules(".__P__-ui-popover", 6),
     ".__P__-ui-popover": { animation: `__P__-ui-m-pop-in ${M.dur} ${M.spring}` },
     '.__P__-ui-popover[data-state="closed"]': { animation: `__P__-ui-m-pop-out ${M.fast} ${M.in} forwards` }
@@ -4042,7 +6470,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     return trigger;
   }
   const layers = "linear-gradient(var(--__P__-primary), var(--__P__-primary)), var(--__P__-check)";
-  const checkboxMotionStyles = defineStyles("checkbox-motion", 145, css({
+  const checkboxMotionStyles = defineStyles("checkbox-motion", 145, css$1({
     ".__P__-ui-checkbox": {
       transition: `background-color 0.15s, transform ${M.dur} ${M.spring}`,
       WebkitTapHighlightColor: "transparent"
@@ -4081,7 +6509,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     return node2;
   }
   const stretch = `scaleX(calc(1 + 0.25 * ${M.k}))`;
-  const switchMotionStyles = defineStyles("switch-motion", 155, css({
+  const switchMotionStyles = defineStyles("switch-motion", 155, css$1({
     ".__P__-ui-switch": { transition: `background-color ${M.dur} ${M.out}`, WebkitTapHighlightColor: "transparent" },
     ".__P__-ui-switch__thumb": {
       transformOrigin: "left center",
@@ -4126,7 +6554,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     boxShadow: "0 0 0 4px color-mix(in srgb, var(--__P__-primary) 20%, transparent), 0 1px 3px rgba(0,0,0,0.3)",
     transitionDuration: `${M.dur}, ${M.fast}`
   };
-  const sliderMotionStyles = defineStyles("slider-motion", 165, css({
+  const sliderMotionStyles = defineStyles("slider-motion", 165, css$1({
     ".__P__-ui-slider__input::-webkit-slider-thumb": rest,
     ".__P__-ui-slider__input::-moz-range-thumb": rest,
     ".__P__-ui-slider__input:active:not(:disabled)::-webkit-slider-thumb": held,
@@ -4270,7 +6698,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     }
     return node2;
   }
-  const tabsMotionStyles = defineStyles("tabs-motion", 215, css({
+  const tabsMotionStyles = defineStyles("tabs-motion", 215, css$1({
     ...pillRules(".__P__-ui-tabs__list", '.__P__-ui-tabs__trigger[aria-selected="true"]'),
     ".__P__-ui-tabs__trigger": { transition: `color 0.15s, transform ${M.dur} ${M.spring}` },
     ".__P__-ui-tabs__trigger:active": { transform: `scale(calc(1 - 0.04 * ${M.k}))` },
@@ -4373,7 +6801,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     if (initial !== void 0) select2(initial, false, false);
     return root2;
   }
-  const dialogMotionStyles = defineStyles("dialog-motion", 225, css({
+  const dialogMotionStyles = defineStyles("dialog-motion", 225, css$1({
     ".__P__-ui-overlay": { animation: `__P__-ui-m-fade-in ${M.dur} ${M.out}` },
     '.__P__-ui-overlay[data-state="closed"]': { animation: `__P__-ui-m-fade-out ${M.fast} ${M.in} forwards` },
     ".__P__-ui-dialog": { "--__P__-m-dy": "12px", animation: `__P__-ui-m-pop-in ${M.slow} ${M.spring}` },
@@ -4419,7 +6847,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     [`.__P__-ui-sheet--${side2}[data-state="closed"]`]: { animationName: `__P__-ui-m-sheet-${side2}-out` },
     [`@keyframes __P__-ui-m-sheet-${side2}-out`]: { to: { transform: to } }
   });
-  const sheetMotionStyles = defineStyles("sheet-motion", 238, css({
+  const sheetMotionStyles = defineStyles("sheet-motion", 238, css$1({
     ".__P__-ui-sheet": { animationDuration: M.slow },
     '.__P__-ui-sheet[data-state="closed"]': {
       animationDuration: M.dur,
@@ -4442,7 +6870,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const { body: body2, footer } = buildPanel(element, options, modal.close);
     return { ...modal, open: exit.open(modal.open), element, body: body2, footer };
   }
-  const tooltipMotionStyles = defineStyles("tooltip-motion", 255, css({
+  const tooltipMotionStyles = defineStyles("tooltip-motion", 255, css$1({
     ...originRules(".__P__-ui-tooltip", 4),
     ".__P__-ui-tooltip": { animation: `__P__-ui-m-pop-in ${M.dur} ${M.spring}` },
     '.__P__-ui-tooltip[data-state="closed"]': { animation: `__P__-ui-m-fade-out ${M.fast} ${M.in} forwards` },
@@ -4547,7 +6975,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const spread = `translateX(${dx}) translateY(calc(var(--__P__-toast-y, 0px) * -1))`;
   const gone = `translateX(calc(${dx} + var(--__P__-toast-out, 16px)))`;
   const open$2 = ".__P__-ui-toaster:is(:hover, :focus-within)";
-  const toastMotionStyles = defineStyles("toast-motion", 265, css({
+  const toastMotionStyles = defineStyles("toast-motion", 265, css$1({
     ".__P__-ui-toaster": { display: "grid", alignItems: "end", gap: 0 },
     ".__P__-ui-toast": {
       gridArea: "1 / 1",
@@ -4728,7 +7156,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       }
     };
   }
-  const progressMotionStyles = defineStyles("progress-motion", 275, css({
+  const progressMotionStyles = defineStyles("progress-motion", 275, css$1({
     ".__P__-ui-progress__indicator": { transition: `transform ${M.slow} ${M.out}` }
   }));
   function progress(options = {}) {
@@ -5458,7 +7886,7 @@ ${v("dim")} ${pm}__card--seen::after { content: ''; position: absolute; left: 2p
   const peekStyles = defineStyles(
     "peek",
     454,
-    css({
+    css$1({
       // While a peek is held the kit's own panels step aside so the page shows
       ":is(.__P__-ui-dialog, .__P__-ui-overlay, .__P__-ui-sheet, .__P__-ui-popover, .__P__-peek-hide)": {
         transition: `opacity ${M.fast} ${M.out}`
@@ -5775,7 +8203,7 @@ ${v("dim")} ${pm}__card--seen::after { content: ''; position: absolute; left: 2p
   const chromeIn = `opacity ${M.dur} ${M.out}, transform ${M.slow} ${M.spring}, background-color 0.15s, color 0.15s, border-color 0.15s`;
   const lift = (px2) => `translateY(calc(${px2}px * ${M.k}))`;
   const side = (px2) => `translate(calc(${px2}px * ${M.k}), -50%)`;
-  const zoomCanvasStyles = defineStyles("zoom-canvas", 460, css({
+  const zoomCanvasStyles = defineStyles("zoom-canvas", 460, css$1({
     ".__P__-ui-zoom": {
       position: "relative",
       overflow: "hidden",
@@ -5795,7 +8223,7 @@ ${v("dim")} ${pm}__card--seen::after { content: ''; position: absolute; left: 2p
       transition: `opacity ${M.dur} linear`
     }
   }));
-  const lightboxStyles = defineStyles("lightbox", 465, css({
+  const lightboxStyles = defineStyles("lightbox", 465, css$1({
     ".__P__-ui-lightbox": {
       position: "fixed",
       inset: 0,
@@ -7861,7 +10289,7 @@ ${v("dim")} ${pm}__card--seen::after { content: ''; position: absolute; left: 2p
     return node2;
   }
   const ON_VIDEO = "#fafafa";
-  const gestureStyles = defineStyles("player-gestures", 470, css({
+  const gestureStyles = defineStyles("player-gestures", 470, css$1({
     ".__P__-ui-gesture-seek": {
       position: "absolute",
       top: 0,
@@ -7952,7 +10380,7 @@ ${v("dim")} ${pm}__card--seen::after { content: ''; position: absolute; left: 2p
       ".__P__-ui-gesture--on .__P__-ui-gesture-seek__arrow, .__P__-ui-gesture-flash.__P__-ui-gesture--on": { animation: "none" }
     }
   }));
-  const playerStyles = defineStyles("player", 475, css({
+  const playerStyles = defineStyles("player", 475, css$1({
     // Laid out by its own width, not the screen's: a player in a narrow card stacks like one on a phone
     ".__P__-ui-player-wrap": { containerType: "inline-size", minWidth: 0 },
     ".__P__-ui-player-layout": { display: "flex", gap: "12px", alignItems: "flex-start", minWidth: 0 },
@@ -9736,1280 +12164,6 @@ ${label2}`;
     CLOSE: iconSvg("x"),
     SUCCESS: iconSvg("check")
   });
-  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":50,"ui":{"common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.general.motionSection":"Анимации","settings.general.motion":"Отключить анимации на сайте","settings.general.motionHint":"Включая переходы между страницами, просмотрщик и элементы управления скрипта.","settings.images.viewer":"Просмотр изображений","settings.images.wheel":"Листать изображения колёсиком мыши","settings.images.wheelHint":"Вниз — следующее изображение, вверх — предыдущее. Для масштабирования удерживайте Ctrl.","settings.images.static":"Отключить анимации просмотрщика","settings.images.staticHint":"Мгновенное открытие, листание и масштабирование, даже если на сайте включены анимации.","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","dms.copyCardLinks":"Скопировать {count, plural, one{# ссылку} few{# ссылки} many{# ссылок} other{# ссылки}}","dms.copyAllLinks":"Скопировать все ссылки ({count})","dms.showAllLinks":"Все ссылки на странице ({count})","dms.allLinksTitle":"Ссылки на странице ({count})","dms.linksCopied":"{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}","dms.openLink":"Открыть ссылку","dms.openLinks":"Открыть {count} ссылки","dms.openLinksBatch":"Открыть {from}–{to} из {total}","dms.openedPartial":"Открыты первые {opened} из {total} ссылок","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","importer.empty.search":"В этом виде ничего не найдено по «{query}».","importer.empty.problems":"Проблем нет: в логе ни ошибок, ни предупреждений.","importer.empty.creators":"В логе нет авторов.","importer.empty.log":"Лог пуст.","importer.empty.running":"Пока пусто: импорт ещё идёт.","importer.empty.postsRunning":"Посты пока не выгружены: импорт ещё идёт.","importer.empty.postsError":"Посты не выгружены. Импорт остановился на ошибке: {reason}","importer.empty.postsNothingNew":"Посты не выгружены: нового нет. {reason}.","importer.empty.skipped":"{count, plural, one{# пост уже есть} few{# поста уже есть} many{# постов уже есть} other{# поста уже есть}} в архиве без изменений","importer.empty.flagged":"{count, plural, one{# пост отправлен} few{# поста отправлены} many{# постов отправлены} other{# поста отправлены}} на проверку","importer.empty.postsNoCreators":"Посты не выгружены: импорт не нашёл ни одного автора. Проверьте, что ключ действителен и у него есть подписки.","importer.empty.posts":"Посты не выгружены: импорт не нашёл постов, которые можно добавить.","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lightbox.retry":"Повторить","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.cast":"Воспроизвести на другом устройстве","kui.player.quality":"Качество","kui.player.auto":"Авто","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.temporaryFile":"Доступен временно (превышен лимит размера)","kui.embeds.filesSummary":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}","kui.embeds.filesSummaryTemp":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} ({temp} врем.)","kui.embeds.showAllFiles":"Показать все ({count})","kui.embeds.showLessFiles":"Свернуть","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.dms.viewer.setting.linkChips":"Ссылки чипсами сверху","mod.dms.viewer.setting.linkChips.hint":"Выносить внешние ссылки в виде чипсов над текстом сообщения, сохраняя сам текст и ссылки внутри него без изменений.","mod.kui.fancards.name":"Галерея фан-карт","mod.kui.fancards.description":"На странице фан-карт автора: открывает карточки во встроенном просмотрщике и добавляет кнопки скачивания, поиска и перевода при наведении.","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Следующая страница начинает загружаться в момент нажатия на ссылку, а не когда кнопку отпускают, и готовый ответ отдаётся сайту, когда он её запросит. Число запросов к сайту не меняется.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.hidePreview":"Свернуть","settings.appearance.showPreview":"Развернуть","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
-  const common = {
-    // Kit
-    "common.close": "Close",
-    "common.dismiss": "Dismiss",
-    "common.notifications": "Notifications",
-    // API (src/api)
-    "common.api.fetchingPage": "{count, plural, one{Fetching page {page}... Found # post.} other{Fetching page {page}... Found # posts.}}",
-    "common.api.fetchListFailed": "Error fetching full post list.",
-    "common.api.fetchPostsError": "Error fetching posts: {error}",
-    "common.api.fetchComplete": "{count, plural, one{Complete! Found # post.} other{Complete! Found # posts.}}",
-    "common.api.favAuthFailed": "Favorites: not signed in. Log in on the site, or check the session cookie in the settings.",
-    "common.api.favNeedsSession": "Log in on the site (or add a session cookie in the settings) to manage favorites.",
-    "common.api.favAdded": "Successfully added to favorites!",
-    "common.api.favRemoved": "Successfully removed from favorites!",
-    "common.api.favFailed": "Failed to update favorites.",
-    // Language (General tab)
-    "common.lang.section": "Language",
-    "common.lang.label": "Interface language",
-    "common.lang.description": "For the script and, with the switch below, the site itself.",
-    "common.lang.auto": "Automatic ({name})",
-    "common.lang.site.label": "Translate the site",
-    "common.lang.site.description": "Menus, headings, buttons and pagination of the site. Posts, comments, names and tags stay as written.",
-    "common.lang.update": "Update translations",
-    "common.lang.status.english": "English is built in.",
-    "common.lang.status.bundled": "{name}, version {version}: built-in copy.",
-    "common.lang.status.downloaded": "{name}, version {version}: downloaded and checked ✓",
-    "common.lang.status.missing": "{name}: not downloaded yet.",
-    "common.lang.status.never": "Never checked for updates.",
-    "common.lang.status.checked": "Last check: {time}.",
-    "common.lang.status.rejected": "Last update was an invalid file ✗: {error}",
-    "common.lang.status.dropped": "{count, plural, one{# entry was invalid and shows in English.} other{# entries were invalid and show in English.}}",
-    "common.lang.status.failed": "Last update failed: {error}",
-    "common.lang.result.updated": "Translations updated",
-    "common.lang.result.current": "Translations are up to date",
-    "common.lang.result.rejected": "Downloaded translation is invalid: {error}",
-    "common.lang.result.failed": "Could not update translations: {error}"
-  };
-  const settings = {
-    // Dialog
-    "settings.dialog.title": "Settings",
-    "settings.dialog.description": "Changes are saved as you make them.",
-    "settings.dialog.sectionsAria": "Settings sections",
-    "settings.search.label": "Search all settings",
-    "settings.search.placeholder": "Search settings…",
-    "settings.search.count": "{count, plural, one{# match. Click a name to open it in its tab.} other{# matches. Click a name to open it in its tab.}}",
-    "settings.search.empty": "Nothing found for “{query}”",
-    "settings.search.emptyHint": "Try another word, or a shorter one.",
-    "settings.general.layoutSection": "Page layout",
-    "settings.general.layout.button": "Layout button on pages",
-    "settings.general.layout.buttonDescription": "An icon button in the creator and post page headers that turns editing on and off.",
-    "settings.saved": "Saved",
-    "settings.common.cancel": "Cancel",
-    "settings.footer.export": "Export",
-    "settings.footer.import": "Import",
-    "settings.footer.reset": "Reset",
-    "settings.footer.done": "Done",
-    "settings.reset.title": "Reset settings?",
-    "settings.reset.description": "Every downloader and interface setting goes back to its default, saved templates included. Your session cookie and embed rules are kept.",
-    "settings.reset.confirm": "Reset",
-    "settings.reset.done": "Settings reset to defaults",
-    "settings.import.done": "{count, plural, one{Imported # setting} other{Imported # settings}}",
-    "settings.import.failed": "Import failed: {error}",
-    "settings.import.notSettings": "not a settings object",
-    "settings.import.notJson": "not a JSON file",
-    "settings.import.newerVersion": "the file comes from a newer version of the script; update it first",
-    "settings.import.skipped": "{count, plural, one{Skipped # invalid or unknown key} other{Skipped # invalid or unknown keys}}: {keys}",
-    "settings.export.title": "Export settings",
-    "settings.export.description": "Save a backup, a copy you can share, or part of the settings for a chat AI to edit.",
-    "settings.export.backupSection": "Backup",
-    "settings.export.full": "Full backup",
-    "settings.export.fullHint": "Everything, including your session cookie and API keys. Keep the file private.",
-    "settings.export.safe": "Without secrets",
-    "settings.export.safeHint": "Everything except the session cookie and API keys. Safe to share; importing it keeps your keys.",
-    "settings.export.aiSection": "For AI",
-    "settings.export.aiHint": "Part of the settings with instructions for a chat AI (ChatGPT, Claude, Gemini…). Copy or save it, paste it into the chat, describe what you want in any language, then import the answer.",
-    "settings.restore.title": "Restore settings?",
-    "settings.restore.full": "Full backup",
-    "settings.restore.safe": "Settings without secrets",
-    "settings.restore.legacy": "Settings file from an older version",
-    "settings.restore.count": "{count, plural, one{# setting will be restored.} other{# settings will be restored.}}",
-    "settings.restore.from": "Saved by version {version} on {date}.",
-    "settings.restore.secrets": "{count, plural, one{It contains # private key} other{It contains # private keys}} (session cookie, API keys): they replace the ones set here.",
-    "settings.restore.keepsSecrets": "It has no session cookie or API keys: the ones set here are kept.",
-    "settings.restore.replace": "Settings in the file replace the current ones; settings it does not have stay as they are.",
-    "settings.restore.confirm": "Restore",
-    // "For AI" packs (state/aiPack.ts, ui/settings/transfer.ts)
-    "ai.pack.packaging": "Packaging rules",
-    "ai.pack.themes": "Themes",
-    "ai.pack.embedRules": "Embed link rules",
-    "ai.pack.searchSites": "Search sites",
-    "ai.pack.imageTranslation": "Image translation display",
-    "ai.actions.title": "Ask an AI",
-    "ai.actions.hint": "Copy these settings with instructions into any chat AI, describe what you want, and import its answer.",
-    "ai.copy": "Copy for AI",
-    "ai.save": "Save for AI as a file",
-    "ai.import": "Import AI answer",
-    "ai.copied": "Copied. Paste it into a chat AI and describe what you want",
-    "ai.copyFailed": "Could not copy to the clipboard",
-    "ai.import.title": "Import AI answer",
-    "ai.import.titleFor": "Import AI answer: {title}",
-    "ai.import.description": "Paste the AI’s reply (the JSON, a code block or the whole message) or choose a saved file. Only the settings of the part it names change.",
-    "ai.import.descriptionFor": "Paste the AI’s reply (the JSON, a code block or the whole message) or choose a saved file. Only the “{title}” settings change.",
-    "ai.import.placeholder": "Paste the answer here",
-    "ai.import.file": "Choose file",
-    "ai.import.apply": "Apply",
-    "ai.import.empty": "Paste the answer first",
-    "ai.import.done": "{title}: {count, plural, one{# setting applied} other{# settings applied}}",
-    "ai.import.nothing": "{title}: nothing applied, the answer has no valid settings",
-    "ai.import.failed": "Could not use the answer: {error}",
-    "ai.error.noJson": "no JSON object found in it",
-    "ai.error.notObject": "it is not a JSON object",
-    "ai.error.unknownPack": "unknown part of the settings “{pack}”",
-    "ai.error.noPack": "it does not say which settings it is for; use the import button next to those settings",
-    "ai.error.otherPack": "it is for “{title}”; import it there or from the Import button",
-    "ai.error.version": "made for a newer version of the script ({version})",
-    "ai.error.noSettings": "it has no “settings” object",
-    "settings.nav.title": "Kemono DL settings",
-    "settings.nav.label": "Settings",
-    // General
-    "settings.general.sessionSection": "Session & API",
-    "settings.general.session.label": "Session",
-    "settings.general.session.placeholder": "Session key or full cookie string",
-    "settings.general.session.description": "Needed for restricted or paywalled posts, and a fallback when automatic file fetching fails. Paste the 'session' cookie value (saved as session=<key>) or a full cookie string.",
-    "settings.general.api.label": "Use the site API",
-    "settings.general.api.description": "Fetch posts through the fast REST API instead of parsing HTML pages.",
-    "settings.general.cacheSection": "Cache",
-    "settings.general.cache.duration": "Download and creator list cache (hours)",
-    "settings.general.cache.durationDescription": "0 disables caching.",
-    "settings.general.cache.loading": "Cached data: loading…",
-    "settings.general.cache.stats": "{count, plural, one{Cached data: # entry ({size} MB)} other{Cached data: # entries ({size} MB)}}",
-    "settings.general.cache.clear": "Clear cache",
-    "settings.general.cache.cleared": "Entire cache has been cleared",
-    "settings.general.apiCache.lifetime": "API cache lifetime",
-    "settings.general.apiCache.lifetimeDescription": "How long creator profiles, tags, posts and other site answers are reused before asking the site again. Account data such as favorites is never cached.",
-    "settings.general.apiCache.off": "Off",
-    "settings.general.apiCache.short": "Short (a quarter of the default)",
-    "settings.general.apiCache.normal": "Normal",
-    "settings.general.apiCache.long": "Long (four times the default)",
-    "settings.general.apiCache.loading": "API cache: loading…",
-    "settings.general.apiCache.stats": "{count, plural, one{API cache: # entry ({size} MB)} other{API cache: # entries ({size} MB)}}",
-    "settings.general.apiCache.clear": "Clear API cache",
-    "settings.general.apiCache.cleared": "API cache has been cleared",
-    "settings.general.debugSection": "Debug",
-    "settings.general.debug.label": "Debug mode",
-    "settings.general.debug.description": "Logs to the browser console and shows the on-page debugger.",
-    "settings.general.debug.verbose": "Verbose",
-    "settings.general.debug.verboseDescription": "Also logs every API request and response in the F12 console.",
-    // About card at the end of the General tab
-    "settings.about.section": "About",
-    "settings.about.name": "Kemono & Pawchive Download Button",
-    "settings.about.description": "Downloads posts, files and whole creators from Kemono, Coomer and Pawchive, and redesigns the site. Free and open source.",
-    "settings.about.whatsNew": "What’s new in {version}",
-    "settings.about.link.github": "GitHub",
-    "settings.about.link.releases": "Releases",
-    "settings.about.link.changelog": "Changelog",
-    "settings.about.link.bug": "Report a bug",
-    "settings.about.link.translations": "Translations",
-    "settings.about.link.creatorLinks": "Creator links dataset",
-    "settings.about.donate.title": "Support the project",
-    "settings.about.donate.description": "The script is free. If it saves you time, you can support its development.",
-    // Downloads
-    "settings.downloads.panelSection": "Downloads panel",
-    "settings.downloads.panelPosition": "Position",
-    "settings.downloads.panelPositionDescription": "Where the downloads panel and its button sit. On phones the bottom positions join the bar above the selection toolbar.",
-    "settings.downloads.panelPosition.bottomRight": "Bottom right",
-    "settings.downloads.panelPosition.bottomLeft": "Bottom left",
-    "settings.downloads.panelPosition.topRight": "Top right",
-    "settings.downloads.panelPosition.topLeft": "Top left",
-    "settings.downloads.panelPosition.bottomCenter": "Bottom centre (above the selection bar)",
-    "settings.downloads.panelAutoOpen": "Open when a download starts",
-    "settings.downloads.panelAutoOpenDescription": "Otherwise only the button shows the progress; click it to open the list.",
-    "settings.downloads.panelAutoClear": "Remove finished downloads",
-    "settings.downloads.panelAutoClearDescription": "Completed and cancelled downloads leave the list after a few seconds. Failed ones stay until you clear them.",
-    "settings.downloads.namingSection": "File naming",
-    "settings.downloads.templateTags": "Tags: {tags}",
-    "settings.downloads.template": "Template for individual downloads",
-    "settings.downloads.resetTemplate": "Reset to default",
-    "settings.downloads.savedTemplates": "Saved templates",
-    "settings.downloads.savedTemplatesDescription": "Pick one to use it, or save the current template under a name.",
-    "settings.downloads.loadTemplate": "-- Load a saved template --",
-    "settings.downloads.templateName": "Template name",
-    "settings.downloads.templateNamePlaceholder": "New template name…",
-    "settings.downloads.savePreset": "Save as preset",
-    "settings.downloads.delete": "Delete",
-    "settings.downloads.needNameAndTemplate": "Please provide a name and a template pattern.",
-    "settings.downloads.templateSaved": 'Template "{name}" saved',
-    "settings.downloads.selectToDelete": "Select a saved template to delete.",
-    "settings.downloads.templateDeleted": 'Template "{name}" deleted',
-    "settings.downloads.folder": "Folder",
-    "settings.downloads.folderTitle": "Select system folder…",
-    "settings.downloads.bulkSection": "Bulk downloads",
-    "settings.downloads.bulkMode": "Bulk download mode",
-    "settings.downloads.bulkModeDescription": "One big ZIP for all selected posts, or one ZIP per post.",
-    "settings.downloads.bulkSingle": "One big archive",
-    "settings.downloads.bulkMultiple": "Multiple archives (one per post)",
-    "settings.downloads.singlePath": "Path of the big archive",
-    "settings.downloads.singlePathDescription": "Where the single ZIP is saved, relative to your downloads folder.",
-    "settings.downloads.singleInternal": "Structure inside the big archive",
-    "settings.downloads.singleInternalDescription": "Folder hierarchy of each file inside the ZIP.",
-    "settings.downloads.multiplePath": "Path of each post archive",
-    "settings.downloads.multiplePathDescription": "Where every per-post ZIP is saved.",
-    "settings.downloads.performanceSection": "Performance",
-    "settings.downloads.concurrent": "Concurrent downloads",
-    "settings.downloads.concurrentDescription": "Parallel file downloads (1-10).",
-    "settings.downloads.concurrentZip": "Concurrent files per ZIP",
-    "settings.downloads.concurrentZipDescription": "Files of one archive fetched at once (1-10).",
-    "settings.downloads.concurrentJobs": "Concurrent queue jobs",
-    "settings.downloads.concurrentJobsDescription": "Posts or archives processed at once (1-5).",
-    "settings.downloads.timeout": "File timeout (ms)",
-    "settings.downloads.timeoutDescription": "Maximum time without download progress before retrying a file.",
-    "settings.downloads.retry": "Retry failed downloads",
-    "settings.downloads.retryDescription": "Retries automatically on network errors.",
-    "settings.downloads.retries": "Retries",
-    "settings.downloads.retriesDescription": "Attempts after the first failure (0-5).",
-    "settings.downloads.retryDelay": "Retry delay (ms)",
-    "settings.downloads.retryDelayDescription": "Wait between attempts.",
-    "settings.downloads.historySection": "Download history",
-    "settings.downloads.skipDownloaded": "Skip already downloaded files",
-    "settings.downloads.skipDownloadedDescription": "Files whose content was downloaded before (by hash, whatever the post or name) are left out of downloads and ZIP archives. Downloaded files are marked in the file picker and on post pages.",
-    "settings.downloads.history.stats": "{count, plural, one{# file} other{# files}} remembered",
-    "settings.downloads.history.loading": "Loading...",
-    "settings.downloads.history.clear": "Clear download history",
-    "settings.downloads.history.cleared": "Download history cleared.",
-    "settings.downloads.zipSection": "ZIP archives",
-    "settings.downloads.compression": "Compression level",
-    "settings.downloads.compressionDescription": "0 stores files as they are: instant and best for images and video.",
-    "settings.downloads.compression0": "0 - Store (instant, recommended)",
-    "settings.downloads.compression1": "1 - Fast",
-    "settings.downloads.compression4": "4 - Normal",
-    "settings.downloads.compression6": "6 - Standard",
-    "settings.downloads.compression9": "9 - Maximum",
-    "settings.downloads.saveContent": "Save post content as .txt",
-    "settings.downloads.addMetadata": "Add metadata.json",
-    "settings.downloads.addIndex": "Add _index.html to bulk archives",
-    "settings.downloads.addTags": "Add tags.txt",
-    "settings.downloads.addComments": "Add comments.txt",
-    "settings.downloads.ignored": "Ignored extensions",
-    "settings.downloads.ignoredDescription": "Files with these extensions are left out of ZIP archives. Case-insensitive.",
-    "settings.downloads.extensionPlaceholder": "Type an extension (e.g. psd) and press Enter",
-    "settings.downloads.removeExtension": "Remove {ext}",
-    // Translation
-    "settings.translation.providerSection": "Provider",
-    "settings.translation.provider": "Translation provider",
-    "settings.translation.providerDescription": "Service that translates post titles, content and comments.",
-    "settings.translation.providerNone": "None",
-    "settings.translation.providerGoogle": "Google Translate (free, no key)",
-    "settings.translation.providerYandex": "Yandex Translate (free, no key)",
-    "settings.translation.providerLara": "Lara Translate (free, no key)",
-    "settings.translation.providerDeeplFree": "DeepL (free, no key)",
-    "settings.translation.providerDeepl": "DeepL API (with a key)",
-    "settings.translation.fallback": "If it fails, try other providers",
-    "settings.translation.fallbackDescription": "When the provider above returns an error or does not answer, the text is sent to the next one in the list.",
-    "settings.translation.fallbackNote": "Tried from top to bottom until one works. Each one that is tried receives the text, so leave out any you do not want to send it to.",
-    "settings.translation.fallbackNotReady": "(not set up, skipped)",
-    "settings.translation.fallbackUp": "Move {provider} up",
-    "settings.translation.fallbackDown": "Move {provider} down",
-    "settings.translation.providerOpenai": "OpenAI-compatible LLM (GPT, Gemini, OpenRouter, local…)",
-    "settings.translation.providerGemini": "Gemini AI (native API)",
-    "settings.translation.target": "Target language",
-    "settings.translation.targetDescription": "For titles, posts and comments. Images have their own, in the Images section.",
-    "settings.translation.freeNote": "No API key needed: uses the public web translator, which may rate-limit very heavy use.",
-    "settings.translation.preset": "Preset",
-    "settings.translation.presetDescription": "Fills in the base URL and a default model for a known provider.",
-    "settings.translation.presetPlaceholder": "-- Fill from preset --",
-    "settings.translation.baseUrl": "Base URL",
-    "settings.translation.baseUrlDescription": "API root; /chat/completions is appended.",
-    "settings.translation.apiKey": "API key",
-    "settings.translation.apiKeyDescription": "Not needed for local servers.",
-    "settings.translation.model": "Model",
-    "settings.translation.geminiKey": "Gemini API key",
-    "settings.translation.deeplKey": "DeepL API key",
-    "settings.translation.deeplTier": "API tier",
-    "settings.translation.tierFree": "Free",
-    // Images
-    "settings.general.motionSection": "Animations",
-    "settings.general.motion": "Disable animations on the site",
-    "settings.general.motionHint": "Applies to page transitions, the viewer and script controls.",
-    "settings.images.viewer": "Image viewer",
-    "settings.images.wheel": "Switch images with the mouse wheel",
-    "settings.images.wheelHint": "Scroll down for the next image and up for the previous one. Hold Ctrl to zoom.",
-    "settings.images.static": "Disable viewer animations",
-    "settings.images.staticHint": "Open, switch and zoom instantly, even when site animations are enabled.",
-    "settings.images.section": "Image translation (Google Lens)",
-    "settings.images.showButton": "Show the Translate button on post images",
-    "settings.images.showButtonDescription": "Translates text drawn inside an image, in the gallery and the lightbox. Needs no key; uses the target language from the Translation tab.",
-    "settings.images.target": "Image target language",
-    "settings.images.targetDescription": "For text inside images. Posts and comments have their own, in the Translation section.",
-    "settings.images.persist": "Remember across reloads",
-    "settings.images.persistDescription": "Recognises a picture by its pixels, so reopening a post asks Lens nothing. Kept by this browser, per site.",
-    "settings.images.note": "Display settings (manga mode, erasing, outline, spacing…) live in the image viewer: open an image and press the sliders button next to Translate.",
-    "settings.images.clearCache": "Clear image translation cache",
-    "settings.images.cleared": "Image translation cache cleared",
-    "settings.images.forgot": "{count, plural, one{Forgot # image translation} other{Forgot # image translations}}",
-    // Interface
-    "settings.interface.redesignSection": "Loading and welcome",
-    "settings.interface.redesign": "New site design",
-    "settings.interface.redesignDescription": "Restyles the site and adds similar creators, the creator overview, info badges, the creator links menu, block ordering and the import status page. Switching it off turns all of them off and brings back the site as it is.",
-    "settings.interface.listsSection": "Post lists",
-    "settings.interface.cardSize": "Post card size",
-    "settings.interface.cardSizeDescription": "Width of post cards in post lists.",
-    "settings.interface.viewed.note": "Posts you opened are dimmed in lists.",
-    "settings.interface.viewed.count": "Viewed posts remembered: {count}",
-    "settings.interface.viewed.clear": "Clear history",
-    "settings.interface.viewed.cleared": "Viewed posts history cleared",
-    "settings.interface.postSection": "Post pages",
-    "settings.interface.hideEmpty": "Hide empty post sections",
-    "settings.interface.hideEmptyDescription": "Hides sections like Content or Comments when they have no text, links or comments.",
-    "settings.interface.preload": "Preload gallery images",
-    "settings.interface.preloadDescription": "Loads every image of a post in the background when its gallery opens. Can use a lot of traffic.",
-    "settings.interface.embed.label": "Embed link rules",
-    "settings.interface.embed.description": "Links to matching domains in post content become buttons or are hidden. Click a rule’s action to switch it.",
-    "settings.interface.embed.domain": "Domain",
-    "settings.interface.embed.domainPlaceholder": "e.g. *.mega.nz",
-    "settings.interface.embed.action": "Action",
-    "settings.interface.embed.toButton": "Convert to button",
-    "settings.interface.embed.hideLink": "Hide link",
-    "settings.interface.embed.add": "Add",
-    "settings.interface.embed.toggleTitle": "Switch between button and hide",
-    "settings.interface.embed.button": "Button",
-    "settings.interface.embed.hide": "Hide",
-    "settings.interface.embed.removeRule": "Remove rule for {domain}",
-    "settings.interface.siteSection": "Site",
-    "settings.interface.hideAds": "Hide site ads",
-    "settings.interface.hideAdsDescription": "Hides banner, native and interstitial ad slots, and keeps the Pawchive popunder from loading on later page loads.",
-    "settings.interface.buttonsSection": "Visible buttons",
-    "settings.interface.buttons.zip": "ZIP download",
-    "settings.interface.buttons.images": "Images",
-    "settings.interface.buttons.files": "Attachments",
-    "settings.interface.buttons.copyLinks": "Copy links",
-    "settings.interface.buttons.share": "Share links",
-    "settings.interface.buttons.translate": "Translate",
-    "settings.interface.buttons.translateDescription": "Title, content and comments.",
-    // Modules tab
-    "settings.modules.page.any": "All pages",
-    "settings.modules.page.post": "Post",
-    "settings.modules.page.creator": "Creator",
-    "settings.modules.page.list": "Post lists",
-    "settings.modules.page.artists": "Artists",
-    "settings.modules.page.search": "Search",
-    "settings.modules.page.other": "Other pages",
-    "settings.modules.alwaysOn": "Always on",
-    "settings.modules.enable": "Enable {name}",
-    "settings.modules.needs": "Needs {names} to be on.",
-    "settings.modules.needsInactive": "Needs {names} to be on; inactive until then.",
-    "settings.modules.moreSettings": "More settings",
-    "settings.modules.none": "No modules registered",
-    "settings.modules.noMatch": "No matching modules",
-    "settings.modules.search": "Search modules",
-    "settings.modules.searchPlaceholder": "Search modules…",
-    "settings.modules.related": "Related modules and their settings",
-    "settings.modules.openAppearance": "Colours, theme and layout: Appearance tab",
-    // Appearance tab (sections/appearance.ts)
-    "settings.appearance.skin": "Site skin",
-    "settings.appearance.skinDescription": "Restyles the site like a shadcn/ui app in the look chosen below. Off: the site keeps its own look; the script's panels still follow the theme.",
-    "settings.appearance.preview": "Preview",
-    "settings.appearance.hidePreview": "Hide",
-    "settings.appearance.showPreview": "Show",
-    "settings.appearance.colours": "Theme and colours",
-    "settings.appearance.surface": "Surfaces and corners",
-    "settings.appearance.backdrop": "Backdrop",
-    "settings.appearance.layout": "Layout",
-    "settings.appearance.own": "Your own themes",
-    "settings.appearance.ownDescription": "CSS themes and presets you write or import go on top of all this, per site and page type.",
-    "settings.appearance.openThemes": "Open Themes",
-    "settings.appearance.mock.search": "Search",
-    "settings.appearance.mock.posts": "Posts",
-    "settings.appearance.mock.about": "About",
-    "settings.appearance.mock.download": "Download",
-    "settings.appearance.mock.files": "Files",
-    "settings.appearance.mock.link": "a link",
-    // shadcn skin colour swatches (Modules tab)
-    "settings.swatches.accent": "Accent",
-    "settings.swatches.base": "Base tone",
-    // Themes: list
-    "themes.own.title": "Your themes",
-    "themes.own.description": "CSS, colours and layout transforms applied on top of the site. Later themes win over earlier ones.",
-    "themes.presets.title": "Presets",
-    "themes.presets.description": "Built-in looks. Turn on as many as you like, or duplicate one to change it.",
-    "themes.scripts.title": "Scripts",
-    "themes.scripts.warning": "Scripts run with full access to the page. They may not run at all where the site’s CSP forbids eval, or under AdGuard.",
-    "themes.new": "New theme",
-    "themes.defaultName": "My theme",
-    "themes.copyName": "{name} (copy)",
-    "themes.import": "Import",
-    "themes.import.done": "{count, plural, one{Imported # theme} other{Imported # themes}}",
-    "themes.import.disabled": "Imported themes start disabled.",
-    "themes.exportAll": "Export all",
-    "themes.empty.title": "No themes yet",
-    "themes.empty.description": "Create one, import a file, or duplicate a preset.",
-    "themes.scope.allSites": "all sites",
-    "themes.scope.allPages": "all pages",
-    "themes.badge.preset": "Preset",
-    "themes.badge.imported": "Imported",
-    "themes.badge.script": "Script",
-    "themes.action.edit": "Edit",
-    "themes.action.editNamed": "Edit {name}",
-    "themes.action.duplicate": "Duplicate",
-    "themes.action.duplicateToEdit": "Duplicate to edit",
-    "themes.action.duplicateNamed": "Duplicate {name}",
-    "themes.action.export": "Export",
-    "themes.action.exportNamed": "Export {name}",
-    "themes.action.delete": "Delete",
-    "themes.action.deleteNamed": "Delete {name}",
-    "themes.action.enableNamed": "Enable {name}",
-    "themes.delete.confirm": 'Delete the theme "{name}"? This cannot be undone.',
-    "themes.error": "Theme error",
-    "themes.error.tooBig": '"{name}" is {size} KB; a theme can be at most {max} KB. Trim its CSS or script.',
-    "themes.error.readOnly": "Built-in themes are read-only; duplicate one to change it.",
-    "themes.error.fileTooLarge": "The file is too large to be a theme export.",
-    "themes.error.invalidJson": "The file is not valid JSON.",
-    "themes.error.notTheme": 'Not a kdl-theme file (missing "format": "kdl-theme").',
-    "themes.error.version": "Unsupported theme file version {version}.",
-    "themes.error.noThemes": "The file contains no themes.",
-    // Themes: previews
-    "themes.peek.label": "Hold to preview {name} on this page",
-    "themes.peek.title": "Hold to preview on this page (CSS, colours, hide/sticky; other transforms are not previewed)",
-    "themes.peek.notHere": "This theme does not apply to the current page",
-    "themes.peek.hint": "Previewing “{name}” · release to go back",
-    "themes.preview.note": "Sketch of the page with this theme’s colours, radius and card gap. Only pages listed under Pages are drawn as a post or creator page.",
-    "themes.preview.caption.denseGrid": "More, smaller cards",
-    "themes.preview.caption.clutterOff": "Icon rail, no banners or footer",
-    "themes.preview.caption.compactHeader": "Thin sticky top bar",
-    "themes.preview.caption.reader": "Centred reading column",
-    "themes.preview.caption.compactCreator": "Slim header, pill tabs",
-    "themes.preview.caption.dimViewed": "Viewed posts fade out",
-    // Themes: editor
-    "themes.back": "Back to themes",
-    "themes.size": "{size} KB of {max} KB",
-    "themes.editor.title": "Theme",
-    "themes.editor.name": "Name",
-    "themes.editor.enabled": "Enabled",
-    "themes.editor.sites": "Sites",
-    "themes.editor.sites.hint": "None checked: every site.",
-    "themes.editor.pages": "Pages",
-    "themes.editor.pages.hint": "None checked: every page.",
-    "themes.editor.vars": "Variables",
-    "themes.editor.vars.hint": "Site-wide values; colours also recolour the script’s own panels. Leave empty to keep the site default.",
-    "themes.editor.css.note": "Every selector is scoped to the theme’s sites and pages automatically (`:root`/`html` included). Changes preview as you type.",
-    "themes.editor.transforms": "Transforms",
-    "themes.editor.transforms.hint": "hide and sticky become CSS; the rest change the page and are undone when the theme turns off.",
-    "themes.editor.script": "Script",
-    "themes.editor.script.off": 'Scripts are off: turn on "Allow theme scripts" in the theme list.',
-    "themes.editor.script.note": "Runs as new Function(kdl) with kdl = { page, site, theme, root, onCleanup(fn) }, once per page. May fail under a strict CSP or AdGuard. Never exported.",
-    "themes.var.unset": "unset",
-    "themes.var.colourOf": "{name} colour",
-    "themes.var.bg": "Background",
-    "themes.var.surface": "Surface (sidebar, header, cards)",
-    "themes.var.text": "Text",
-    "themes.var.muted": "Muted text",
-    "themes.var.accent": "Accent (links, buttons)",
-    "themes.var.radius": "Corner radius",
-    "themes.var.contentWidth": "Content width",
-    "themes.var.gridGap": "Card gap",
-    "themes.var.font": "Font family",
-    "themes.var.fontSize": "Font size",
-    "themes.transform.selector": "Selector",
-    "themes.transform.selector.placeholder": "CSS selector",
-    "themes.transform.action": "Action",
-    "themes.transform.argument": "Argument",
-    "themes.transform.pages": "Pages, comma separated",
-    "themes.transform.pages.placeholder": "pages (all)",
-    "themes.transform.remove": "Remove transform",
-    "themes.transform.add": "Add transform",
-    "themes.transform.hint.hide": "no argument (CSS display:none)",
-    "themes.transform.hint.remove": "no argument",
-    "themes.transform.hint.addClass": "class names",
-    "themes.transform.hint.setAttr": "name=value",
-    "themes.transform.hint.target": "target selector",
-    "themes.transform.hint.wrap": "wrapper class names",
-    "themes.transform.hint.setText": "text",
-    "themes.transform.hint.sticky": "top offset, e.g. 0 or 3rem"
-  };
-  const modules = {
-    // info.badges
-    "info.posts": "{count} posts",
-    "info.dms": "{count} DMs",
-    "info.shares": "{count} shares",
-    "info.chats": "{count} chats",
-    "info.edited": "Edited",
-    "info.edited.revisions": "Edited · {count} revisions",
-    "info.flagged": "Flagged: missing files",
-    "info.files": "{count} files",
-    "info.prev": "Previous",
-    "info.next": "Next",
-    // tags.tools
-    "tags.filter.placeholder": "Filter tags…",
-    "tags.filter.label": "Filter tags",
-    "tags.sort.label": "Sort tags",
-    "tags.script.label": "Filter by script",
-    "tags.script.all": "All scripts",
-    "tags.script.latin": "Latin",
-    "tags.script.cyrillic": "Cyrillic",
-    "tags.script.cjk": "CJK (Han, Kana, Hangul)",
-    "tags.script.other": "Other",
-    "tags.group.button": "A–Z groups",
-    "tags.group.title": "Group by first letter",
-    "tags.layout.title": "List in columns or cloud",
-    "hash.drop.title": "Drop a file here or click to choose",
-    "hash.drop.hint": "Its SHA-256 is computed in your browser; the file is not uploaded.",
-    "creators.hide.hide": "Hide this creator",
-    "creators.hide.unhide": "Show this creator again",
-    "creators.hide.badge": "hidden",
-    "creators.hide.chip": "{count} hidden · show",
-    "creators.hide.chipOff": "{count} hidden · hide again",
-    "dms.read": "Read",
-    "dms.message": "Message",
-    "dms.creator": "Creator page",
-    "dms.original": "Original profile",
-    "dms.prev": "Previous message (←)",
-    "dms.next": "Next message (→)",
-    "dms.copy": "Copy text",
-    "dms.copied": "Message copied",
-    "dms.position": "{index} / {total}",
-    "dms.copyCardLinks": "Copy {count, plural, one{# link} other{# links}}",
-    "dms.copyAllLinks": "Copy all links ({count})",
-    "dms.showAllLinks": "All links on this page ({count})",
-    "dms.allLinksTitle": "Links on this page ({count})",
-    "dms.linksCopied": "{count, plural, one{# link copied} other{# links copied}}",
-    "dms.openLink": "Open link",
-    "dms.openLinks": "Open {count} links",
-    "dms.openLinksBatch": "Open {from}–{to} of {total}",
-    "dms.openedPartial": "Opened first {opened} of {total} links",
-    // creators.xlinks
-    "xlinks.pixiv": "Pixiv",
-    "xlinks.ehArtist": "E-Hentai: {name}",
-    "xlinks.ehGroup": "E-Hentai group: {name}",
-    "xlinks.menu": "Creator on other sites",
-    "xlinks.profile": "Original profile",
-    "xlinks.known": "Known links",
-    "xlinks.searchBy": "Search “{name}”",
-    "xlinks.suggest": "Suggest a link",
-    "xlinks.suggest.title": "Opens a GitHub form to add a link for this creator to the community dataset",
-    "xlinks.editor.empty": "No search sites. The menu shows none until you add one.",
-    "xlinks.editor.count": "{count, plural, one{# site} other{# sites}}",
-    "xlinks.editor.add": "Add site",
-    "xlinks.editor.addConfirm": "Add",
-    "xlinks.editor.save": "Save",
-    "xlinks.editor.cancel": "Cancel",
-    "xlinks.editor.reset": "Reset to defaults",
-    "xlinks.editor.resetDone": "Search sites reset to defaults",
-    "xlinks.editor.removed": "Removed {label}",
-    "xlinks.editor.undo": "Undo",
-    "xlinks.editor.untitled": "No name",
-    "xlinks.editor.edit": "Edit {label}",
-    "xlinks.editor.remove": "Remove {label}",
-    "xlinks.editor.moveUp": "Move {label} up",
-    "xlinks.editor.moveDown": "Move {label} down",
-    "xlinks.editor.label": "Name",
-    "xlinks.editor.labelPlaceholder": "Danbooru",
-    "xlinks.editor.url": "Search URL",
-    "xlinks.editor.urlPlaceholder": "https://example.com/search?q={name}",
-    "xlinks.editor.insert": "Insert:",
-    "xlinks.editor.nameHint": "The creator name as shown",
-    "xlinks.editor.tagHint": "The name in lower case with underscores (booru tags)",
-    "xlinks.editor.problem.labelMissing": "Give the site a name.",
-    "xlinks.editor.problem.labelPipe": "The name cannot contain “|”.",
-    "xlinks.editor.problem.urlMissing": "Enter the search URL.",
-    "xlinks.editor.problem.urlScheme": "The URL must start with http:// or https://.",
-    "xlinks.editor.problem.urlInvalid": "This is not a valid URL.",
-    "xlinks.editor.problem.placeholderMissing": "Put {name} or {tag} where the creator name goes.",
-    "tags.jump.label": "Jump to letter",
-    "tags.jump.key": "{letter}: {count, plural, one{# tag} other{# tags}}",
-    "tags.count": "{count, plural, one{# tag} other{# tags}}",
-    "tags.countFiltered": "{shown} of {count, plural, one{# tag} other{# tags}}",
-    "tags.empty": "No tags match",
-    // downloader.tags
-    "tagsdl.button": "Tags",
-    "tagsdl.buttonHint": "Download the posts of chosen tags",
-    "tagsdl.title": "Download by tags",
-    "tagsdl.description": "Pick tags of this creator; every post carrying any of them is downloaded once.",
-    "tagsdl.loading": "Loading tags…",
-    "tagsdl.empty": "This creator has no tags",
-    "tagsdl.error": "Could not load the tags",
-    "tagsdl.retry": "Try again",
-    "tagsdl.filter": "Filter tags…",
-    "tagsdl.filterLabel": "Filter tags",
-    "tagsdl.listLabel": "Tags",
-    "tagsdl.shown": "{shown} of {count, plural, one{# tag} other{# tags}}",
-    "tagsdl.selectAll": "Select all",
-    "tagsdl.selectNone": "Select none",
-    "tagsdl.selected": "{count, plural, one{# tag selected} other{# tags selected}}",
-    "tagsdl.download": "Download {count, plural, one{# post} other{# posts}}",
-    "tagsdl.downloadUpTo": "Download up to {count, plural, one{# post} other{# posts}}",
-    "tagsdl.mode": "Bulk mode: {mode}",
-    "tagsdl.collecting": "Collecting posts…",
-    "tagsdl.progress": "Tag “{tag}” ({done}/{total}): {count} posts found",
-    "tagsdl.cancelling": "Cancelling…",
-    "tagsdl.noPosts": "No posts found for these tags",
-    "tagsdl.failed": "Collecting the posts failed",
-    // posts.search
-    "search.noResults": "No results for “{query}”",
-    "search.results": "{count, plural, one{# result} other{# results}}",
-    "search.resultsMore": "{count}+ results",
-    "search.hint": "Enter: full search · Esc: clear",
-    "search.clear": "Clear",
-    "search.loadMore": "Load more",
-    "search.loadingMore": "{results} · loading more…",
-    "search.searching": "Searching…",
-    "search.failed": "Search failed: {error}. Press Enter for the site search.",
-    "search.networkError": "network error",
-    "search.untitled": "Untitled",
-    // lists.infiniteScroll
-    "iscroll.loading": "Loading more…",
-    "iscroll.loadMore": "Load more",
-    "iscroll.end": "End of the list",
-    "iscroll.failed": "Could not load the next page",
-    "iscroll.retry": "Try again",
-    "iscroll.openPage": "Open the next page",
-    "iscroll.range": "Showing {from}–{to} of {total}",
-    "iscroll.rangeNoTotal": "Showing {from}–{to}",
-    "iscroll.waiting": "The site is busy, trying again in {seconds} s…",
-    "mod.lists.infiniteScroll.name": "Infinite scroll",
-    "mod.lists.infiniteScroll.description": "Lists load the next page by themselves as you reach the end (posts, popular, creator posts, DMs, favourites) instead of switching pages. The address stays on the first page; Back returns to where you were.",
-    "mod.lists.infiniteScroll.setting.auto": "Load automatically while scrolling",
-    "mod.lists.infiniteScroll.setting.auto.hint": "Off: a “Load more” button at the end of the list.",
-    "mod.lists.infiniteScroll.setting.delay": "Pause between pages (seconds)",
-    "mod.lists.infiniteScroll.setting.delay.hint": "The next page is requested no sooner than this after the previous one; a busy site gets longer waits by itself.",
-    "mod.lists.infiniteScroll.setting.cacheMb": "Cache of scrolled creators (MB)",
-    "mod.lists.infiniteScroll.setting.cacheMb.hint": "Pages already scrolled on a creator come from the cache, without requests. Compressed: about 1 MB holds 150 pages. 0 = off.",
-    "mod.lists.infiniteScroll.setting.cacheDays": "Keep cached pages (days)",
-    "mod.lists.infiniteScroll.setting.cacheDays.hint": "New posts by the creator drop their cached pages at once.",
-    "mod.lists.infiniteScroll.setting.maxCards": "Ask before loading more than this many cards",
-    "mod.lists.infiniteScroll.setting.maxCards.hint": "Past it, a “Load more” button keeps long sessions light.",
-    // ui.shadcn.pages: FAQ toolbar
-    "faq.filter.placeholder": "Filter questions…",
-    "faq.filter.label": "Filter questions",
-    "faq.expandAll": "Expand all",
-    "faq.collapseAll": "Collapse all",
-    "faq.empty": "No answers match.",
-    "favsearch.placeholder": "Search your favourites: Latin, Cyrillic, Japanese…",
-    "mod.favorites.search.setting.translateNames": "Find Japanese, Korean and Chinese names written in Latin or Cyrillic",
-    "mod.favorites.search.setting.translateNames.hint": "Kana is read as rōmaji on your device. Names with kanji or hangul are sent to Google Translate once to get their English form (only the names), and kept.",
-    "favsearch.loading": "Loading your favourites…",
-    "favsearch.failed": "Could not load your favourites. Are you logged in?",
-    "favsearch.found": "{n} of {total} match",
-    "favsearch.capped": "(showing the first {n})",
-    "favsearch.none": "Nothing among your {total} favourites matches",
-    "keys.empty.import": "Add a key with an import",
-    "home.artView.show": "Hide the interface and view the art",
-    "home.artView.hint": "Tap anywhere or press Esc to return",
-    // ui.shadcn: confirmation before Logout
-    "sidebar.toggleSection": "Show or hide this section",
-    "sidebar.profile": "Profile",
-    "sidebar.resize": "Drag to change the sidebar width, double-click to reset",
-    "sk.logout.title": "Log out of {site}?",
-    "sk.logout.description": "You will need to log in again to see your favorites and imports.",
-    "sk.logout.confirm": "Log out",
-    // Import status page
-    "importer.line.creator": "Checking creator",
-    "importer.line.done": "Done:",
-    "importer.filter.all": "All",
-    "importer.filter.posts": "Posts",
-    "importer.filter.creators": "Creators",
-    "importer.filter.problems": "Problems",
-    "importer.search": "Search the log…",
-    "importer.follow": "Follow",
-    "importer.copy": "Copy log",
-    "importer.copied": "Log copied",
-    "importer.view.label": "Log view",
-    "importer.view.list": "List",
-    "importer.view.compact": "Compact",
-    "importer.view.cards": "Cards with thumbnails",
-    "importer.preview.noImage": "No image in this post",
-    "importer.stat.creators": "creators",
-    "importer.stat.posts": "posts added",
-    "importer.stat.skipped": "unchanged",
-    "importer.stat.flagged": "flagged",
-    "importer.stat.errors": "errors",
-    "importer.empty.search": "Nothing in this view matches “{query}”.",
-    "importer.empty.problems": "No problems: the log has no errors or warnings.",
-    "importer.empty.creators": "The log names no creators.",
-    "importer.empty.log": "The log is empty.",
-    "importer.empty.running": "Nothing here yet: the import is still running.",
-    "importer.empty.postsRunning": "No posts uploaded yet: the import is still running.",
-    "importer.empty.postsError": "No posts were uploaded. The import stopped on an error: {reason}",
-    "importer.empty.postsNothingNew": "No posts were uploaded: nothing new. {reason}.",
-    "importer.empty.skipped": "{count, plural, one{# post is} other{# posts are}} already in the archive and unchanged",
-    "importer.empty.flagged": "{count, plural, one{# post was} other{# posts were}} sent for review",
-    "importer.empty.postsNoCreators": "No posts were uploaded: the import found no creators. Check that the key is valid and has subscriptions.",
-    "importer.empty.posts": "No posts were uploaded: the import found no posts to add.",
-    // creators.similar
-    "similar.title": "Similar creators",
-    "overview.announcements": "{count, plural, one{Announcement} other{Announcements (#)}}",
-    "overview.tags": "Tags",
-    "overview.links": "Linked accounts",
-    "overview.expand": "Click to show the whole announcement",
-    "overview.moveUp": "Move {section} up",
-    "overview.moveDown": "Move {section} down",
-    "overview.drag": "Drag to move {section}",
-    "overview.hideBlock": "Hide {section}",
-    "overview.showBlock": "Show {section}",
-    "overview.creatorBlock": "Creator overview",
-    "overview.postsBlock": "Posts",
-    "mod.creator.blockOrder.name": "Creator page block order",
-    "mod.creator.blockOrder.setting.editMode": "Edit page layout",
-    "mod.creator.blockOrder.setting.editMode.hint": "Show drag handles and move buttons for creator and post blocks.",
-    "mod.creator.blockOrder.description": "Reorder similar creators, the overview and the posts with their pagination.",
-    "mod.layout.editButton.name": "Edit layout button",
-    "mod.layout.editButton.description": 'A button in the creator and post page headers that turns "Edit page layout" on and off, with a Done bar while editing.',
-    "layout.edit.button": "Edit page layout",
-    "layout.edit.short": "Layout",
-    "layout.edit.nav": "Page layout",
-    "layout.edit.buttonHint": "Edit page layout: move and hide blocks",
-    "layout.edit.done": "Done",
-    "layout.edit.doneHint": "Finish editing the layout",
-    "layout.edit.active": "Editing page layout",
-    "layout.edit.activeHint": "Move blocks with the arrows or drag them; the eye hides one.",
-    "mod.post.blockOrder.name": "Post block order",
-    "mod.post.blockOrder.description": "Reorder the post content, downloads, files and video blocks.",
-    "blocks.collapse": "Collapse {section}",
-    "blocks.expand": "Expand {section}",
-    "similar.score": "Similarity {value}",
-    "mod.onboarding.name": "Welcome",
-    "mod.onboarding.description": "Shown once after install: the redesign switch and the optional no-flash style.",
-    "onboarding.title": "Welcome to Kemono Download Button",
-    "onboarding.intro": "Download buttons, a gallery and player, and a new look for the site are on. Worth a look now:",
-    "onboarding.settingsHint": `Everything else is in the settings: "Settings" in the site's sidebar menu, or the userscript manager menu.`,
-    "onboarding.done": "Got it",
-    "onboarding.reopen": "Show the welcome screen",
-    "preload.title": "No flash on page load (optional)",
-    "preload.description": "Userscript managers start scripts after the page is already drawn, so the old layout shows for a moment. A tiny style for a style manager (the Stylus extension, or AdGuard with its userstyles) hides it from the first frame until the new design is ready.",
-    "preload.install": "Install the style",
-    "preload.getStylus": "Get Stylus",
-    "preload.installed": "Style installed",
-    "preload.outdated": "A newer version is out",
-    "preload.update": "Update the style",
-    "preload.updateTitle": "The loading style has an update",
-    "preload.updateDescription": "Your style manager (Stylus or AdGuard) will show the new version: confirm it there."
-  };
-  const downloader = {
-    "dl.queue.status": "Queue: {active} active, {waiting} waiting",
-    "dl.post.copyLinks": "Copy Links",
-    "dl.post.copyLinks.hint": "Left-click: Copy for aria2c/IDM. Right-click: Get .txt for ADM.",
-    "dl.post.shareLinks": "Share Links",
-    "dl.post.downloadImages": "Download Images",
-    "dl.post.downloadAttachments": "Download Attachments",
-    "dl.post.downloadZip": "Download (ZIP)",
-    "dl.post.groupLabel": "Post downloads",
-    "dl.card.info": "Title: {title}\nPublished: {date}\nTotal Files: {total} ({attachments} attachments, {main} main file)",
-    "dl.card.downloadZip": "Download ZIP",
-    "dl.card.pickAttachment": "Pick & Download Attachment",
-    "dl.card.showInfo": "Show post info",
-    "dl.card.infoLabel": "Post info",
-    "dl.common.loading": "Loading...",
-    "dl.card.infoFailed": "Failed to load info.",
-    "dl.card.toggleFavorite": "Toggle Favorite",
-    "dl.links.none": "No download links found for this post.",
-    "dl.links.copied": "Copied {count, plural, one{# link} other{# links}} formatted for aria2c/IDM!",
-    "dl.links.copyFailed": "Could not copy the links to the clipboard.",
-    "dl.links.txtSaved": "Downloaded {count, plural, one{# link} other{# links}} as text file for ADM!",
-    "dl.links.shareText": "Download links for {title} by {author}:",
-    "dl.links.shared": "Links shared successfully!",
-    "dl.links.shareUnsupported": "Web Share API is not supported in this browser.",
-    "dl.queue.queued": "Queued...",
-    "dl.queue.processing": "Processing...",
-    "dl.progress.region": "Downloads",
-    "dl.progress.initializing": "Initializing...",
-    "dl.progress.cancelTask": "Cancel {title}",
-    "dl.common.cancel": "Cancel",
-    "dl.progress.cancelling": "Cancelling...",
-    "dl.panel.open": "Show downloads",
-    "dl.panel.collapse": "Hide downloads",
-    "dl.panel.clear": "Clear finished",
-    "dl.panel.clearHint": "Remove finished downloads from the list",
-    "dl.panel.dismiss": "Remove from the list",
-    "dl.panel.files": "Show files",
-    "dl.panel.active": "{count} active",
-    "dl.panel.finished": "{count} finished",
-    "dl.panel.failed": "{count} with errors",
-    "dl.panel.files.count": "{done}/{total} files",
-    "dl.panel.files.errors": "{count, plural, one{# failed} other{# failed}}",
-    "dl.picker.typeMedia": "MEDIA",
-    "dl.picker.typeFile": "FILE",
-    "dl.picker.loading": "Loading attachments...",
-    "dl.picker.loadingLabel": "Loading attachments",
-    "dl.picker.noneFound": "No attachments found",
-    "dl.picker.nothing": "Nothing to download",
-    "dl.picker.noneInPost": "No attachments or downloadable files available for this post.",
-    "dl.picker.selectOne": "Select a file to download ({count})",
-    "dl.picker.starting": "Starting download for {name}",
-    "dl.picker.attachments": "Attachments",
-    "dl.picker.loadFailed": "Failed to load attachments",
-    "dl.picker.fetchingPosts": "Fetching attachments for {count, plural, one{# post} other{# posts}}...",
-    "dl.picker.fetchingMeta": "Fetching metadata ({loaded}/{total} posts loaded)...",
-    "dl.picker.fetchingLabel": "Fetching attachments",
-    "dl.picker.noneDownloadable": "No downloadable attachments found",
-    "dl.picker.noneInSelection": "None of the selected posts contain downloadable attachments.",
-    "dl.picker.pickTitle": "Pick Attachments ({files, plural, one{# file} other{# files}} in {posts, plural, one{# post} other{# posts}})",
-    "dl.picker.downloadSelected": "Download selected",
-    "dl.picker.selectedCount": "{count} / {total} selected",
-    "dl.picker.selectAllFiles": "Select all files",
-    "dl.picker.selectAllOf": "Select all files of {title}",
-    "dl.picker.selectAtLeastOne": "Please select at least one file to download.",
-    "dl.picker.startingMany": "Starting {count, plural, one{# parallel download} other{# parallel downloads}} with progress tracking...",
-    "dl.picker.bulkTitle": "Bulk Pick ({count, plural, one{# file} other{# files}})",
-    "dl.common.selectAll": "Select all",
-    "dl.picker.byPost": "Attachments by post",
-    "dl.direct.title": "Open files in your browser",
-    "dl.direct.description": "The downloader could not fetch these files. Tap each link to open it with your browser; the browser controls saving and download status.",
-    "dl.direct.files": "Files to open in the browser",
-    "dl.picker.fetchFailed": "Failed to fetch attachments",
-    "dl.bulk.selected": "{count} selected",
-    "dl.bulk.order": "Download order",
-    "dl.bulk.order.selection": "By selection",
-    "dl.bulk.order.oldest": "Oldest first",
-    "dl.bulk.order.newest": "Newest first",
-    "dl.bulk.pick": "Pick attachments",
-    "dl.bulk.download": "Download",
-    "dl.bulk.deselectAll": "Deselect all",
-    "dl.bulk.toolbar": "Selected posts",
-    "dl.manager.sort.titleAsc": "Title (A-Z)",
-    "dl.manager.sort.titleDesc": "Title (Z-A)",
-    "dl.manager.sort.filesDesc": "Most files",
-    "dl.manager.sort.filesAsc": "Fewest files",
-    "dl.manager.selectedCount": "Selected: {count}",
-    "dl.manager.search": "Search by title...",
-    "dl.manager.searchLabel": "Search posts by title",
-    "dl.manager.sortLabel": "Sort posts",
-    "dl.manager.posts": "Posts",
-    "dl.manager.loadingPosts": "Loading posts",
-    "dl.manager.title": "Manage posts",
-    "dl.manager.description": "Search, sort and tick posts, then download them. Shift-click selects a range.",
-    "dl.manager.refreshLabel": "Force refresh",
-    "dl.manager.refresh": "Force Refresh",
-    "dl.manager.selectVisible": "Select visible",
-    "dl.common.close": "Close",
-    "dl.manager.titleLoaded": "Manage {count, plural, one{# post} other{# posts}} by {author}",
-    "dl.manager.titleLoading": "Loading posts for: {author}",
-    "dl.manager.fetching": "Fetching all post data from API...",
-    "dl.manager.titleFailed": "Failed to load posts for {author}",
-    "dl.manager.listFailed": "Could not retrieve post list.",
-    "dl.manager.noDate": "No Date",
-    "dl.manager.openPost": "Open post in new tab",
-    "dl.manager.openPostLabel": "Open {title} in a new tab",
-    "dl.manager.meta": "{date} | Files: {files} | ID: {id}",
-    "dl.manager.button": "Post manager",
-    "dl.manager.buttonHint": "Load all posts from this author into a powerful manager with search and bulk selection.",
-    "dl.task.downloadingDone": "{prefix}Downloading... {done}/{total} done",
-    "dl.task.zipTitle": "ZIP: {title}",
-    "dl.task.fetchingMeta": "Fetching post metadata...",
-    "dl.task.noZipContent": "No content to ZIP (all files filtered or empty).",
-    "dl.task.downloadingFiles": "Downloading {count, plural, one{# file} other{# files}}...",
-    "dl.task.allFailed": "All file downloads failed",
-    "dl.task.pawchiveForbidden": "Pawchive refused file access (HTTP 403). Check site access or try again later.",
-    "dl.task.zipping": "Zipping...",
-    "dl.task.zipEmpty": "Generated ZIP is empty.",
-    "dl.task.complete": "Complete!",
-    "dl.task.completeFails": "Complete! ({count, plural, one{# fail} other{# fails}})",
-    "dl.task.cancelled": "Cancelled",
-    "dl.task.error": "Error: {message}",
-    "dl.task.imagesTitle": "Images: {title}",
-    "dl.task.attachmentsTitle": "Attachments: {title}",
-    "dl.task.noImages": "No images to download.",
-    "dl.task.noAttachments": "No attachments to download.",
-    "dl.task.starting": "Starting download of {count, plural, one{# file} other{# files}}...",
-    "dl.task.downloadedOf": "Downloaded {done}/{total}",
-    "dl.task.allTriggered": "All downloads triggered!",
-    "dl.task.skippedSuffix": "({count} already downloaded, skipped)",
-    "dl.task.allSkipped": "Nothing to download: {count, plural, one{# file was} other{# files were}} already downloaded.",
-    "dl.history.downloaded": "Downloaded",
-    "dl.history.downloadedTitle": "This file is in your download history",
-    "dl.history.findElsewhere": "Find elsewhere",
-    "dl.history.elsewhere": "{count, plural, one{# other post} other{# other posts}}",
-    "dl.history.onlyHere": "Only in this post",
-    "dl.history.failed": "Search failed",
-    "dl.history.elsewhereTitle": "Posts containing this file (by hash)",
-    "dl.task.queuedFiles": "Queued {count, plural, one{# file} other{# files}}...",
-    "dl.task.doneOf": "{done}/{total} done",
-    "dl.task.doneOfFailed": "{done}/{total} done, {failed} failed",
-    "dl.task.allSaved": "All {count, plural, one{# file} other{# files}} saved",
-    "dl.task.doneSummary": "Done: {ok} ok, {failed} failed",
-    "dl.task.noZipContentShort": "No content to ZIP.",
-    "dl.task.bulkArchive": "Bulk Archive ({count, plural, one{# Post} other{# Posts}})",
-    "dl.task.fetchingPost": "{prefix}Fetching: {title}",
-    "dl.task.finalizing": "Finalizing ZIP for {count, plural, one{# post} other{# posts}}...",
-    "dl.task.bulkQueuing": "Bulk Queuing ({count, plural, one{# Post} other{# Posts}})",
-    "dl.task.addingToQueue": "Adding posts to the download queue...",
-    "dl.task.queuedPosts": "Queued {done}/{total} posts...",
-    "dl.task.queueCancelled": "Cancelled: the remaining posts were not queued.",
-    "dl.task.allQueued": "All posts queued! Downloads will start based on concurrency settings.",
-    "dl.bulk.noneSelected": "No posts selected.",
-    "dl.bulk.critical": "A critical error occurred during bulk download.",
-    "dl.bulk.downloadSelected": "Download Selected ({count})",
-    "dl.card.selectPost": "Select post"
-  };
-  const kui = {
-    // Userscript manager menu
-    "kui.menu.downloadSettings": "Download settings",
-    "kui.menu.uiSettings": "UI settings",
-    // Shared media actions (gallery thumbnails, lightbox)
-    "kui.media.downloadOriginal": "Download original",
-    "kui.media.searchLens": "Search with Google Lens",
-    // Search by image and AI Mode (Lens)
-    "kui.lensSearch.ask": "Ask AI about this image",
-    "kui.lensSearch.askPlaceholder": "Who drew this? What is this?",
-    "kui.lensSearch.askSubmit": "Ask",
-    "kui.lensSearch.waiting": "Searching with Google Lens…",
-    "kui.lensSearch.ready": "Google Lens results are ready",
-    "kui.lensSearch.open": "Open",
-    // Image translation (Lens)
-    "kui.lens.translateImage": "Translate the text in this image",
-    "kui.lens.translateToggle": "Translate / show original",
-    "kui.lens.showOriginal": "Show the original",
-    "kui.lens.error": "Lens: {message}",
-    "kui.lens.imageLoadFailed": "Could not load the image",
-    "kui.lens.noTranslation": "Lens read the text but returned no translation (same language?)",
-    "kui.lens.noText": "Lens found no text in this image",
-    // Lightbox
-    "kui.lightbox.label": "Image viewer",
-    "kui.lightbox.copyLink": "Copy link to original",
-    "kui.lightbox.displaySettings": "Translation display settings",
-    "kui.lightbox.previousImage": "Previous image",
-    "kui.lightbox.nextImage": "Next image",
-    "kui.lightbox.previousHint": "Previous (←)",
-    "kui.lightbox.nextHint": "Next (→)",
-    "kui.lightbox.close": "Close (Esc)",
-    "kui.lightbox.loadFailed": "Could not load this image",
-    "kui.lightbox.retry": "Try again",
-    // Translation display panel (lightbox)
-    "kui.lensPanel.title": "Translation display",
-    "kui.lensPanel.reset": "Back to defaults",
-    "kui.lensPanel.close": "Close",
-    "kui.lensPanel.group.paragraphs": "Paragraphs",
-    "kui.lensPanel.group.manga": "Manga & vertical text",
-    "kui.lensPanel.group.erasing": "Erasing the original",
-    "kui.lensPanel.group.text": "Text",
-    "kui.lensPanel.reflow": "Re-wrap horizontal text",
-    "kui.lensPanel.reflow.hint": "Lay each paragraph out as one text area instead of repeating the lines Lens found. The settings below need it for horizontal text",
-    "kui.lensPanel.align": "Alignment",
-    "kui.lensPanel.align.option.auto": "Follow the source",
-    "kui.lensPanel.align.option.left": "Left",
-    "kui.lensPanel.align.option.center": "Center",
-    "kui.lensPanel.align.option.right": "Right",
-    "kui.lensPanel.lineSpacing": "Line spacing",
-    "kui.lensPanel.fitToBox": "Keep text out of the next bubble",
-    "kui.lensPanel.fitToBox.hint": "Shrink a paragraph that outgrows the room between its neighbours, down to the minimum size",
-    "kui.lensPanel.manga": "Manga mode",
-    "kui.lensPanel.manga.hint": "Always re-wrap vertical text, cover it instead of patching, widen its room, raise the minimum size",
-    "kui.lensPanel.mangaGrowth": "Bubble fill",
-    "kui.lensPanel.mangaGrowth.hint": "How far past the detected text a re-wrapped paragraph may spread",
-    "kui.lensPanel.vertical": "Vertical CJK text",
-    "kui.lensPanel.vertical.hint": "Manga mode always re-wraps",
-    "kui.lensPanel.vertical.option.auto": "Vertical for CJK targets only",
-    "kui.lensPanel.vertical.option.keep": "Always vertical",
-    "kui.lensPanel.vertical.option.horizontal": "Always horizontal",
-    "kui.lensPanel.drawBackground": "Erase the original text",
-    "kui.lensPanel.erase": "How",
-    "kui.lensPanel.erase.hint": "Manga mode always covers",
-    "kui.lensPanel.erase.option.patch": "Lens's patches, like Chrome",
-    "kui.lensPanel.erase.option.hull": "Cover the text area with its background",
-    "kui.lensPanel.hullPadding": "Cover margin",
-    "kui.lensPanel.hullPadding.hint": "How far past the text the cover reaches, in line heights",
-    "kui.lensPanel.font": "Font",
-    "kui.lensPanel.font.hint": "A CSS font family; blank uses the system font",
-    "kui.lensPanel.outline": "Outline",
-    "kui.lensPanel.outline.hint": "Thickens the outline in the background colour behind the text; 0 removes it. Lines drawn without erasing have none",
-    "kui.lensPanel.minPx": "Minimum size",
-    "kui.lensPanel.minPx.hint": "The smallest the text may be on screen when the viewer fits the picture; 0 turns it off. Text kept at this size may spill past its bubble",
-    "kui.lensPanel.sharpness": "Sharpness",
-    "kui.lensPanel.sharpness.hint": "Renders at this multiple of the image size, so zooming in stays crisp",
-    // Post gallery and videos
-    "kui.gallery.toggleThumbnails": "Toggle thumbnails",
-    "kui.content.showMore": "Show more",
-    "kui.content.showLess": "Show less",
-    "kui.content.openFull": "Open full text",
-    "kui.content.dialogTitle": "Post text",
-    "kui.video.seekSeconds": "{n} s",
-    "kui.video.untitled": "Video {n}",
-    // The kit video player (features/kui/player.ts) and its Settings rows
-    "kui.player.play": "Play (k)",
-    "kui.player.pause": "Pause (k)",
-    "kui.player.mute": "Mute (m)",
-    "kui.player.unmute": "Unmute (m)",
-    "kui.player.volume": "Volume",
-    "kui.player.seek": "Seek",
-    "kui.player.speed": "Speed",
-    "kui.player.normal": "Normal",
-    "kui.player.loop": "Loop (l)",
-    "kui.player.captions": "Captions (c)",
-    "kui.player.pip": "Picture in picture",
-    "kui.player.fullscreen": "Fullscreen (f)",
-    "kui.player.exitFullscreen": "Exit fullscreen (f)",
-    "kui.player.playlist": "Playlist",
-    "kui.player.player": "Video player",
-    "kui.player.captionsOff": "Off",
-    "kui.player.airplay": "AirPlay",
-    "kui.player.remaining": "Show remaining time",
-    "kui.player.error": "This video cannot be played here.",
-    "kui.player.openFile": "Open the file",
-    "kui.player.cast": "Play on another device",
-    "kui.player.quality": "Quality",
-    "kui.player.auto": "Auto",
-    "kui.player.defaultSpeed": "Default speed",
-    "kui.player.defaultVolume": "Default volume",
-    "kui.player.autoplay": "Play automatically",
-    "kui.player.gestures": "Tap and swipe gestures",
-    "kui.player.gesturesHint": "Tap the middle to play, double tap the sides to seek; in fullscreen swipe up and down for volume and brightness.",
-    "kui.player.seekStep": "Seek step",
-    "kui.player.rememberPosition": "Resume where you left off",
-    "kui.player.seconds": "s",
-    "kui.player.section": "Video player",
-    "kui.player.replace": "Replace the site's video player",
-    "kui.player.replaceDescription": "Post videos play in this script's player, with a playlist, keys and gestures. Off: the site's own player stays. Applies to posts opened afterwards.",
-    // Text translation buttons
-    "kui.translate.translate": "Translate",
-    "kui.translate.translating": "Translating…",
-    "kui.translate.showOriginal": "Show original",
-    "kui.translate.failed": "Translation failed: {message}",
-    "kui.translate.error.unsupported": "Provider {provider} is not supported.",
-    "kui.translate.error.empty": "empty answer",
-    "kui.translate.error.language": "this target language is not supported",
-    "kui.translate.error.deeplKey": "DeepL API key is missing in settings.",
-    "kui.translate.error.geminiKey": "Gemini API key is missing in settings.",
-    "kui.translate.error.openaiUrl": "OpenAI-compatible base URL is missing in settings.",
-    "kui.translate.error.openaiModel": "Model name is missing in settings.",
-    // Comments
-    "kui.comments.layout": "Layout",
-    "kui.comments.layout.list": "List",
-    "kui.comments.layout.grid": "Grid",
-    "kui.comments.layout.carousel": "Carousel",
-    "kui.comments.show": "Show",
-    "kui.comments.limitAll": "All",
-    "kui.comments.previous": "Previous",
-    "kui.comments.next": "Next",
-    "kui.comments.collapse": "Collapse",
-    "kui.comments.expand": "Expand",
-    "kui.comments.expandReplies": "Expand ({count, plural, one{# reply} other{# replies}})",
-    "kui.comments.showingThreads": "Showing {shown} of {count} threads",
-    "kui.comments.showingComments": "Showing {shown} of {count} comments",
-    "kui.comments.total": "{count, plural, one{# comment} other{# comments}}",
-    "kui.comments.totalInThreads": "{count, plural, one{# comment} other{# comments}} in {threads} threads",
-    "kui.comments.showMore": "Show {count} more ({left} left)",
-    // Embedded links
-    "kui.embeds.downloadFile": "Download {name}",
-    "kui.embeds.temporaryFile": "Available temporarily (exceeded file size limit)",
-    "kui.embeds.filesSummary": "{total, plural, one{# file} other{# files}}",
-    "kui.embeds.filesSummaryTemp": "{total, plural, one{# file} other{# files}} ({temp} temporary)",
-    "kui.embeds.showAllFiles": "Show all ({count})",
-    "kui.embeds.showLessFiles": "Show less",
-    "kui.embeds.passwordCopied": "Password copied to clipboard",
-    "kui.embeds.passwordCopyFailed": "Could not copy the password",
-    "kui.embeds.passwordTitle": "Password: {password} (copied on click)",
-    // Creator page
-    "kui.user.copyNickname": "Copy nickname",
-    // Viewed posts tag on cards
-    "kui.viewed.tag": "Viewed"
-  };
-  const en = {
-    ...common,
-    ...settings,
-    ...modules,
-    ...downloader,
-    ...kui
-  };
-  const pluralRules = /* @__PURE__ */ new Map();
-  function pluralCategory(locale, n) {
-    let rules2 = pluralRules.get(locale);
-    if (!rules2) {
-      try {
-        rules2 = new Intl.PluralRules(locale);
-      } catch {
-        rules2 = new Intl.PluralRules("en");
-      }
-      pluralRules.set(locale, rules2);
-    }
-    return rules2.select(n);
-  }
-  function matchingBrace(text2, open2) {
-    let depth = 0;
-    for (let i2 = open2; i2 < text2.length; i2++) {
-      if (text2[i2] === "{") depth++;
-      else if (text2[i2] === "}" && --depth === 0) return i2;
-    }
-    return -1;
-  }
-  function pluralOptions(spec) {
-    const options = /* @__PURE__ */ new Map();
-    let i2 = 0;
-    while (i2 < spec.length) {
-      const match = /^\s*(=\d+|[a-z]+)\s*\{/.exec(spec.slice(i2));
-      if (!match) break;
-      const open2 = i2 + match[0].length - 1;
-      const close = matchingBrace(spec, open2);
-      if (close < 0) break;
-      options.set(match[1], spec.slice(open2 + 1, close));
-      i2 = close + 1;
-    }
-    return options;
-  }
-  function formatMessage(message, params, locale) {
-    if (!params || message.indexOf("{") < 0) return message;
-    let out2 = "";
-    let i2 = 0;
-    while (i2 < message.length) {
-      const open2 = message.indexOf("{", i2);
-      if (open2 < 0) {
-        out2 += message.slice(i2);
-        break;
-      }
-      out2 += message.slice(i2, open2);
-      const close = matchingBrace(message, open2);
-      if (close < 0) {
-        out2 += message.slice(open2);
-        break;
-      }
-      const inner = message.slice(open2 + 1, close);
-      const plural = /^\s*(\w+)\s*,\s*plural\s*,([\s\S]*)$/.exec(inner);
-      if (plural && plural[1] in params) {
-        const n = Number(params[plural[1]]);
-        const options = pluralOptions(plural[2]);
-        const body2 = options.get(`=${n}`) ?? options.get(pluralCategory(locale, n)) ?? options.get("other") ?? "";
-        out2 += formatMessage(body2.replace(/#/g, String(params[plural[1]])), params, locale);
-      } else {
-        const name = inner.trim();
-        out2 += name in params ? String(params[name]) : message.slice(open2, close + 1);
-      }
-      i2 = close + 1;
-    }
-    return out2;
-  }
-  const LANG_SETTING_KEY = "i18n.lang";
-  const PACK_KEY_PREFIX = "i18n.pack.";
-  const INDEX_KEY$2 = "i18n.index";
-  const BUNDLED = { ru: ruPack };
-  const BASE_LANGUAGES = [
-    { code: "en", name: "English" },
-    { code: "ru", name: "Русский" }
-  ];
-  let activeCode = "en";
-  let activePack = null;
-  let siteDictionary = null;
-  const listeners$4 = /* @__PURE__ */ new Set();
-  const isPack = (value) => {
-    const pack = value;
-    return !!pack && typeof pack.code === "string" && typeof pack.version === "number" && typeof pack.ui === "object" && typeof pack.site === "object";
-  };
-  function readCachedPack(code) {
-    const raw = readStored(PACK_KEY_PREFIX + code, "");
-    if (!raw) return null;
-    try {
-      const pack = JSON.parse(raw);
-      return isPack(pack) && pack.code === code ? pack : null;
-    } catch {
-      return null;
-    }
-  }
-  function localPack(code) {
-    const cached2 = readCachedPack(code);
-    const bundled = BUNDLED[code] ?? null;
-    if (cached2 && (!bundled || cached2.version >= bundled.version)) return cached2;
-    return bundled;
-  }
-  function readCachedIndex() {
-    const raw = readStored(INDEX_KEY$2, "");
-    if (!raw) return null;
-    try {
-      const index = JSON.parse(raw);
-      return Array.isArray(index == null ? void 0 : index.packs) ? index : null;
-    } catch {
-      return null;
-    }
-  }
-  function getLanguageSetting() {
-    return readStored(LANG_SETTING_KEY, "auto") || "auto";
-  }
-  function availableLanguages() {
-    var _a;
-    const list = [...BASE_LANGUAGES];
-    (_a = readCachedIndex()) == null ? void 0 : _a.packs.forEach((entry) => {
-      if (!list.some((l) => l.code === entry.code)) list.push({ code: entry.code, name: entry.name });
-    });
-    return list;
-  }
-  function resolveLanguage$1(setting = getLanguageSetting()) {
-    var _a;
-    if (setting !== "auto") return setting;
-    const known2 = new Set(availableLanguages().map((l) => l.code));
-    const wanted = (((_a = navigator.languages) == null ? void 0 : _a.length) ? navigator.languages : [navigator.language]).filter(Boolean);
-    for (const tag of wanted) {
-      const lower = tag.toLowerCase();
-      if (known2.has(lower)) return lower;
-      const base = lower.split("-")[0];
-      if (known2.has(base)) return base;
-    }
-    return "en";
-  }
-  function getLanguage() {
-    return activeCode;
-  }
-  function load$2() {
-    const wanted = resolveLanguage$1();
-    const pack = wanted === "en" ? null : localPack(wanted);
-    activeCode = pack ? wanted : "en";
-    activePack = pack;
-    siteDictionary = null;
-  }
-  function reloadLanguage(force = false) {
-    const before = `${activeCode}@${(activePack == null ? void 0 : activePack.version) ?? 0}`;
-    load$2();
-    const after = `${activeCode}@${(activePack == null ? void 0 : activePack.version) ?? 0}`;
-    if (!force && before === after) return;
-    listeners$4.forEach((fn) => {
-      try {
-        fn(activeCode);
-      } catch (error) {
-        console.error("[KDL:i18n] language listener failed:", error);
-      }
-    });
-  }
-  function setLanguageSetting(setting) {
-    writeStored(LANG_SETTING_KEY, setting);
-    reloadLanguage();
-  }
-  function onLanguageChange(fn) {
-    listeners$4.add(fn);
-    return () => listeners$4.delete(fn);
-  }
-  function t(key, params) {
-    return formatMessage((activePack == null ? void 0 : activePack.ui[key]) ?? en[key] ?? key, params, activeCode);
-  }
-  function tx(key, fallback, params) {
-    return formatMessage((activePack == null ? void 0 : activePack.ui[key]) ?? en[key] ?? fallback, params, activeCode);
-  }
-  const normalize$1 = (text2) => text2.replace(/\s+/g, " ").trim();
-  const escapeRegex = (text2) => text2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  function compileSite(site) {
-    const exact = /* @__PURE__ */ new Map();
-    const patterns = [];
-    Object.entries(site).forEach(([source, message]) => {
-      if (typeof message !== "string" || !message) return;
-      const key = normalize$1(source);
-      if (!/\{\w+\}/.test(key)) {
-        exact.set(key, message);
-        return;
-      }
-      const names = [];
-      const body2 = key.split(/(\{\w+\})/).map((part2) => {
-        const name = /^\{(\w+)\}$/.exec(part2);
-        if (name) {
-          names.push(name[1]);
-          return "(.+?)";
-        }
-        return escapeRegex(part2).replace(/ /g, "\\s+");
-      }).join("");
-      patterns.push({ regex: new RegExp(`^${body2}$`), names, message });
-    });
-    return { exact, patterns };
-  }
-  function getSiteDictionary() {
-    if (!activePack) return null;
-    return siteDictionary ?? (siteDictionary = compileSite(activePack.site ?? {}));
-  }
-  function translateSiteText(text2) {
-    const dict = getSiteDictionary();
-    if (!dict) return null;
-    const key = normalize$1(text2);
-    if (!key) return null;
-    const hit = dict.exact.get(key);
-    if (hit !== void 0) return hit;
-    for (const pattern of dict.patterns) {
-      const match = pattern.regex.exec(key);
-      if (!match) continue;
-      const params = {};
-      pattern.names.forEach((name, i2) => {
-        const raw = match[i2 + 1];
-        const numeric = raw.replace(/[,\s]/g, "");
-        params[name] = /^\d+$/.test(numeric) && pattern.message.includes(`${name}, plural`) ? Number(numeric) : raw;
-      });
-      return formatMessage(pattern.message, params, activeCode);
-    }
-    return null;
-  }
-  load$2();
   configureKit({
     prefix: "kdl",
     // The kit draws its own few icons when we have none by that name
@@ -11028,12 +12182,473 @@ ${label2}`;
   function ensureKit(options = {}) {
     return ensureKit$1({ onStyleElement: keepInHead, ...options });
   }
-  const fixedControlsStyles = css$1({
+  const MARK$a = "data-kdl-auto-header";
+  const ROOT = ".site-section--user[" + MARK$a + "]";
+  const TOGGLE = "kdl-profile-toggle";
+  let mounted$2 = null;
+  function clear$1() {
+    mounted$2 == null ? void 0 : mounted$2.cleanup();
+    mounted$2 = null;
+  }
+  function sync$8() {
+    const section2 = document.querySelector("#main > .site-section--user");
+    const header = section2 == null ? void 0 : section2.querySelector(":scope > header.user-header");
+    const row2 = section2 == null ? void 0 : section2.querySelector(":scope > .kdl-sk-tabs-row");
+    if (!section2 || !header || !row2 || !/^\/[^/]+\/user\/[^/]+\/?$/.test(location.pathname)) return clear$1();
+    if ((mounted$2 == null ? void 0 : mounted$2.header) === header && mounted$2.row === row2) return;
+    clear$1();
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    const label2 = t("creator.headerToggle");
+    const trigger = button({ icon: "chevron-down", variant: "secondary", size: "icon", ariaLabel: label2, title: label2 });
+    const holder = kitScope([trigger], { tag: "span", className: TOGGLE });
+    row2.prepend(holder);
+    let open2 = false;
+    const show = (next, edge = false) => {
+      if (next) section2.style.setProperty("--kdl-profile-top", row2.offsetTop + row2.offsetHeight + "px");
+      open2 = next;
+      section2.setAttribute(MARK$a, next ? edge ? "edge" : "open" : "closed");
+      trigger.setAttribute("aria-expanded", String(next));
+    };
+    show(false);
+    trigger.addEventListener("click", (event) => {
+      var _a;
+      show(!open2);
+      if (open2 && event.detail === 0) (_a = header.querySelector("a[href],button:not(:disabled)")) == null ? void 0 : _a.focus({ preventScroll: true });
+    }, options);
+    const inside = (target2) => target2 instanceof Node && (row2.contains(target2) || header.contains(target2));
+    row2.addEventListener("pointerover", (event) => {
+      if (!open2 && event.pointerType === "mouse" && !holder.contains(event.target)) {
+        show(true, event.clientY <= 5 && row2.getBoundingClientRect().bottom < 0);
+      }
+    }, options);
+    for (const part2 of [row2, header]) {
+      part2.addEventListener("pointerleave", (event) => {
+        if (open2 && event.pointerType === "mouse" && !inside(event.relatedTarget) && !header.matches(":focus-within")) show(false);
+      }, options);
+      part2.addEventListener("focusout", (event) => {
+        if (open2 && !inside(event.relatedTarget)) show(false);
+      }, options);
+    }
+    document.addEventListener("pointerdown", (event) => {
+      if (open2 && !inside(event.target)) show(false);
+    }, options);
+    document.addEventListener("keydown", (event) => {
+      if (!open2 || event.key !== "Escape" || event.defaultPrevented) return;
+      if (header.matches(":focus-within")) trigger.focus({ preventScroll: true });
+      show(false);
+    }, options);
+    const close = () => {
+      if (open2) show(false);
+    };
+    window.addEventListener("scroll", close, { ...options, passive: true });
+    window.addEventListener("resize", close, options);
+    mounted$2 = { header, row: row2, cleanup() {
+      events.abort();
+      holder.remove();
+      section2.removeAttribute(MARK$a);
+      section2.style.removeProperty("--kdl-profile-top");
+    } };
+  }
+  const creatorAutoHideModule = {
+    id: "creator.autoHide",
+    name: "Auto-hide creator header",
+    description: "On the Posts tab, hover at the top edge or over the tabs, or press the arrow to show the profile.",
+    group: "Lists",
+    pages: ["creator"],
+    requires: ["ui.shadcn.creator"],
+    defaultEnabled: false,
+    styles: `
+${ROOT} { position: relative; }
+${ROOT} > .kdl-sk-tabs-row { gap: 6px; align-items: center; position: relative; }
+${ROOT} > .kdl-sk-tabs-row::before { content: ""; position: absolute; inset: -32px 0 100%; }
+@media (hover: hover) and (pointer: fine) {
+  ${ROOT} > .kdl-sk-tabs-row::after { content: ""; position: fixed; inset: 0 20% auto; height: 5px; z-index: ${LAYERS.overlay}; }
+}
+${ROOT}[${MARK$a}="edge"] > header.user-header { position: fixed; top: 0; }
+${ROOT} .${TOGGLE} { flex: none; }
+${ROOT} .${TOGGLE} [aria-expanded="true"] svg { transform: rotate(180deg); }
+${ROOT} > header.user-header {
+  position: absolute; inset-inline: 0; top: var(--kdl-profile-top, 0px); margin-block: 0;
+  z-index: ${LAYERS.overlay}; max-height: 75dvh; overflow: auto;
+  box-shadow: var(--kdl-shadow-sm); background: var(--kdl-card);
+}
+${ROOT}[${MARK$a}="closed"] > header.user-header { display: none; }
+`,
+    mount(ctx) {
+      sync$8();
+      ctx.onCleanup(clear$1);
+    },
+    update: sync$8,
+    beforeSnapshot: clear$1
+  };
+  function css(rules2) {
+    let cssString2 = "";
+    for (const [selector, properties] of Object.entries(rules2)) {
+      if (selector.startsWith("@media") || selector.startsWith("@supports")) {
+        cssString2 += `${selector} {
+`;
+        for (const [subSelector, subProps] of Object.entries(properties)) {
+          cssString2 += `  ${subSelector} {
+`;
+          for (const [prop, value] of Object.entries(subProps)) {
+            const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+            cssString2 += `    ${kebabProp}: ${value};
+`;
+          }
+          cssString2 += `  }
+`;
+        }
+        cssString2 += `}
+`;
+      } else if (selector.startsWith("@keyframes")) {
+        cssString2 += `${selector} {
+`;
+        for (const [step2, stepProps] of Object.entries(properties)) {
+          cssString2 += `  ${step2} {
+`;
+          for (const [prop, value] of Object.entries(stepProps)) {
+            const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+            cssString2 += `    ${kebabProp}: ${value};
+`;
+          }
+          cssString2 += `  }
+`;
+        }
+        cssString2 += `}
+`;
+      } else {
+        cssString2 += `${selector} {
+`;
+        for (const [prop, value] of Object.entries(properties)) {
+          const kebabProp = prop.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+          cssString2 += `  ${kebabProp}: ${value};
+`;
+        }
+        cssString2 += `}
+`;
+      }
+    }
+    return cssString2;
+  }
+  const postCardStyles = css({
+    // The card's width for the sizes of its buttons. Not a size container: 50 containers restyled their contents on
+    // every frame the grid changed width (a window or sidebar being dragged, the sidebar sliding open) and froze the
+    // page. The column width (--card-size) is close enough on screens with a mouse; touch screens, which never drag
+    // a window, keep the container (below) for the row of buttons placed by the thumbnail's height.
+    ".user-card, .post-card": {
+      position: "relative !important",
+      "--kdl-card-w": "var(--card-size, 180px)"
+    },
+    ".user-card": {
+      "--kdl-card-w": "320px"
+    },
+    // Kit icon buttons in a .kdl-scope column, shown on hover
+    ".post-card .kdl-scope.post-card-download-controls": {
+      position: "absolute",
+      top: "6px",
+      right: "6px",
+      zIndex: 10,
+      display: "none",
+      flexDirection: "column",
+      gap: "4px",
+      padding: "4px",
+      border: "1px solid var(--kdl-border)",
+      borderRadius: "var(--kdl-radius)",
+      background: "var(--kdl-popover)",
+      boxShadow: "var(--kdl-shadow)"
+    },
+    // Also while the info popover is open, which stays anchored to its button
+    '.post-card:hover .kdl-scope.post-card-download-controls, .post-card .kdl-scope.post-card-download-controls:focus-within, .post-card .kdl-scope.post-card-download-controls:has([aria-expanded="true"])': {
+      display: "flex"
+    },
+    ".post-card-download-controls .kdl-ui-btn--size-icon": {
+      width: "clamp(26px, calc(var(--kdl-card-w) * 0.16), 32px)",
+      height: "clamp(26px, calc(var(--kdl-card-w) * 0.16), 32px)"
+    },
+    // A labelled (non-icon) button the queue writes "Queued..." / "Processing..." into grows for it; icon buttons keep
+    // their size and show a status icon (services/queueService.ts)
+    ".post-card-download-controls .kdl-ui-btn:not(.kdl-ui-btn--size-icon)[data-is-queued], .post-card-download-controls .kdl-ui-btn:not(.kdl-ui-btn--size-icon)[data-is-downloading]": {
+      width: "auto",
+      padding: "0 8px",
+      fontSize: "12px"
+    },
+    // Kit checkbox in a .kdl-scope; the scope gives it a backdrop so it reads on any thumbnail
+    ".post-card .kdl-scope.kdl-post-checkbox-scope": {
+      position: "absolute",
+      top: "6px",
+      left: "6px",
+      zIndex: 11,
+      display: "flex",
+      padding: "4px",
+      borderRadius: "calc(var(--kdl-radius) - 2px)",
+      background: "color-mix(in srgb, var(--kdl-background) 70%, transparent)",
+      lineHeight: 0
+    },
+    ".kdl-post-checkbox-scope .kdl-ui-checkbox.kdl-post-checkbox": {
+      width: "clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px)",
+      height: "clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px)",
+      backgroundSize: "75%"
+    },
+    // Self-scoped kit icon button (.kdl-scope.kdl-ui-btn)
+    ".kdl-scope.kdl-quick-fav-btn": {
+      position: "absolute",
+      top: "6px",
+      right: "6px",
+      zIndex: 12,
+      width: "clamp(24px, calc(var(--kdl-card-w) * 0.14), 32px)",
+      height: "clamp(24px, calc(var(--kdl-card-w) * 0.14), 32px)",
+      opacity: 0,
+      pointerEvents: "none",
+      transition: "opacity 0.15s, background-color 0.15s"
+    },
+    ".user-card:hover .kdl-scope.kdl-quick-fav-btn, .post-card:hover .kdl-scope.kdl-quick-fav-btn, .kdl-scope.kdl-quick-fav-btn:focus-visible": {
+      opacity: 1,
+      pointerEvents: "auto"
+    },
+    ".kdl-scope.kdl-quick-fav-btn.kdl-favorited": {
+      color: "var(--kdl-warning)"
+    },
+    ".kdl-quick-fav-btn.kdl-favorited svg": {
+      fill: "currentColor"
+    },
+    // toggleFavorite swaps in a spinner and disables the button while it works
+    ".kdl-scope.kdl-quick-fav-btn:disabled": {
+      opacity: 1,
+      cursor: "wait"
+    },
+    // List cards carry both the download column (top right) and the star: the star moves to the free corner
+    ".post-card:has(> .post-card-download-controls) > .kdl-scope.kdl-quick-fav-btn": {
+      right: "auto",
+      left: "6px"
+    },
+    // A creator's page also puts the selection checkbox in that corner: the star goes right after it
+    ".post-card:has(> .kdl-post-checkbox-scope) > .kdl-scope.kdl-quick-fav-btn": {
+      left: "calc(6px + clamp(16px, calc(var(--kdl-card-w) * 0.1), 22px) + 8px + 4px)"
+    },
+    // Touch screens have no hover: keep the star and the download buttons visible, as a row
+    "@media (hover: none)": {
+      ".user-card, .post-card": {
+        containerType: "inline-size",
+        "--kdl-card-w": "100cqw"
+      },
+      ".user-card .kdl-scope.kdl-quick-fav-btn, .post-card .kdl-scope.kdl-quick-fav-btn": {
+        opacity: 0.92,
+        pointerEvents: "auto"
+      },
+      // One row along the bottom edge of the thumbnail (100cqw tall when square; the skin's shape setting
+      // gives its height per width), clear of the checkbox and star
+      ".post-card .kdl-scope.post-card-download-controls": {
+        display: "flex",
+        flexDirection: "row",
+        flexWrap: "nowrap",
+        top: "calc(100cqw * var(--kdl-sk-thumb-h, 1) - 40px)",
+        right: "6px",
+        gap: "3px",
+        padding: "3px",
+        // The row sits over the card's tappable thumbnail: only its buttons catch taps, not its padding/gaps
+        pointerEvents: "none"
+      },
+      ".post-card .kdl-scope.post-card-download-controls > *": {
+        pointerEvents: "auto"
+      },
+      ".post-card-download-controls .kdl-ui-btn--size-icon": {
+        width: "28px",
+        height: "28px"
+      }
+    }
+  });
+  const THEME = {
+    colors: {
+      danger: "#f87171",
+      dangerDark: "#dc2626",
+      warning: "#fbbf24",
+      nordBg: "var(--colour1-secondary, #202324)",
+      nordBorder: "rgba(255, 255, 255, 0.15)",
+      borderLight: "rgba(255, 255, 255, 0.25)",
+      buttonGradStart: "var(--colour1-secondary, #202324)"
+    },
+    borderRadius: {
+      sm: "4px"
+    },
+    shadows: {
+      subtle: "0 2px 4px rgba(0, 0, 0, 0.25)"
+    },
+    transitions: {
+      fast: "var(--duration-fast, 0.25s)"
+    },
+    scrollbars: {
+      width: "8px",
+      trackBg: "rgba(0, 0, 0, 0.15)",
+      thumbBg: "rgba(255, 255, 255, 0.18)",
+      thumbHoverBg: "rgba(255, 255, 255, 0.3)"
+    }
+  };
+  const postActionsStyles = css({
+    ".post__actions": {
+      display: "flex !important",
+      flexWrap: "wrap !important",
+      gap: "8px !important",
+      alignItems: "center !important",
+      marginTop: "8px !important",
+      padding: "0 !important"
+    },
+    ".post__actions > *": {
+      margin: "0 !important"
+    },
+    ".post__flag, .post__fav": {
+      padding: "6px 14px !important",
+      borderRadius: `${THEME.borderRadius.sm} !important`,
+      fontSize: "0.88em !important",
+      fontWeight: "600 !important",
+      lineHeight: "1.3 !important",
+      cursor: "pointer !important",
+      transition: "all 0.2s ease !important",
+      boxShadow: `${THEME.shadows.subtle} !important`,
+      display: "inline-flex !important",
+      alignItems: "center !important",
+      gap: "6px !important",
+      outline: "none !important",
+      textShadow: "none !important",
+      opacity: "1 !important"
+    },
+    ".post__flag, .post__flag span, .post__flag-icon": {
+      color: "#f1f5f9 !important"
+    },
+    ".post__flag": {
+      backgroundColor: `${THEME.colors.nordBg} !important`,
+      border: `1px solid ${THEME.colors.nordBorder} !important`
+    },
+    ".post__flag .post__flag-icon": {
+      color: `${THEME.colors.danger} !important`
+    },
+    ".post__flag:hover": {
+      backgroundColor: `${THEME.colors.dangerDark} !important`,
+      borderColor: `${THEME.colors.dangerDark} !important`,
+      transform: "translateY(-1px) !important",
+      boxShadow: "0 4px 10px rgba(220, 53, 69, 0.35) !important",
+      outline: "none !important",
+      textShadow: "none !important"
+    },
+    ".post__flag:hover, .post__flag:hover span, .post__flag:hover .post__flag-icon": {
+      color: "#ffffff !important"
+    },
+    ".post__fav, .post__fav span, .post__fav-icon": {
+      color: "#f1f5f9 !important"
+    },
+    ".post__fav": {
+      backgroundColor: `${THEME.colors.nordBg} !important`,
+      border: `1px solid ${THEME.colors.nordBorder} !important`
+    },
+    ".post__fav .post__fav-icon": {
+      color: "#fbbf24 !important"
+    },
+    ".post__fav:hover": {
+      backgroundColor: `${THEME.colors.warning} !important`,
+      borderColor: `${THEME.colors.warning} !important`,
+      transform: "translateY(-1px) !important",
+      boxShadow: "0 4px 10px rgba(255, 193, 7, 0.35) !important",
+      outline: "none !important",
+      textShadow: "none !important"
+    },
+    ".post__fav:hover, .post__fav:hover span, .post__fav:hover .post__fav-icon": {
+      color: "#111827 !important"
+    },
+    ".user-header__manage": {
+      display: "inline-flex !important",
+      alignItems: "center !important",
+      justifyContent: "center !important",
+      gap: "0.4rem !important",
+      background: "transparent !important",
+      border: "none !important",
+      outline: "none !important",
+      padding: "0 !important",
+      margin: "0 !important",
+      fontFamily: "Helvetica, sans-serif !important",
+      fontSize: "1.1rem !important",
+      fontWeight: "700 !important",
+      color: "#f1f5f9 !important",
+      textShadow: "0 1px 4px rgba(0, 0, 0, 0.9), 0 2px 8px rgba(0, 0, 0, 0.8) !important",
+      cursor: "pointer !important",
+      transition: "color 0.2s ease, transform 0.1s ease !important",
+      textDecoration: "none !important",
+      boxShadow: "none !important",
+      borderRadius: "0 !important",
+      height: "auto !important"
+    },
+    ".user-header__manage:hover": {
+      color: "#c084fc !important",
+      textShadow: "0 0 10px rgba(192, 132, 252, 0.8), 0 1px 4px rgba(0, 0, 0, 0.9) !important",
+      transform: "translateY(-1px) !important",
+      background: "transparent !important",
+      border: "none !important",
+      boxShadow: "none !important",
+      outline: "none !important"
+    },
+    ".user-header__manage span": {
+      fontFamily: "Helvetica, sans-serif !important",
+      fontSize: "inherit !important",
+      fontWeight: "700 !important",
+      color: "inherit !important",
+      textShadow: "inherit !important"
+    },
+    /* UserScript 2-Column Action Panel (kit buttons inside a .kdl-scope group) */
+    "@media (min-width: 850px)": {
+      ".post__header": {
+        position: "relative !important"
+      },
+      ".post__info": {
+        paddingRight: "444px !important"
+      },
+      ".kdl-scope.kdl-actions-container": {
+        position: "absolute",
+        // + the 12px top margin below
+        top: "8px",
+        right: "20px",
+        width: "420px"
+      }
+    },
+    ".kdl-scope.kdl-actions-container": {
+      display: "grid",
+      // minmax(0, …): long labels shrink with an ellipsis instead of pushing the grid past the screen
+      gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+      gap: "8px",
+      marginTop: "12px",
+      boxSizing: "border-box",
+      maxWidth: "100%"
+    },
+    // line-height: the ellipsis clip box would cut descenders (y, g, p) at the kit's tight line height
+    ".kdl-actions-container .kdl-ui-btn > span": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0, lineHeight: "1.5" },
+    "@media (max-width: 480px)": {
+      ".kdl-scope.kdl-actions-container": { gridTemplateColumns: "minmax(0, 1fr)" }
+    },
+    "@media (max-width: 849px)": {
+      ".kdl-scope.kdl-actions-container": {
+        width: "100%"
+      }
+    },
+    ".kdl-actions-container .kdl-actions-col": {
+      display: "flex",
+      flexDirection: "column",
+      gap: "8px"
+    },
+    ".kdl-actions-container .kdl-ui-btn": {
+      width: "100%"
+    },
+    // Queued / running: the queue disables the button and writes its status as the label
+    ".kdl-scope .kdl-ui-btn[data-is-queued], .kdl-scope .kdl-ui-btn[data-is-downloading]": {
+      opacity: 0.7
+    },
+    ".post__flag:focus-visible, .post__fav:focus-visible, #kdl-author-manager-btn:focus-visible": {
+      boxShadow: "0 0 0 3px rgba(56, 189, 248, 0.5) !important"
+    }
+  });
+  const fixedControlsStyles = css({
     "#kdl-settings-btn-sidebar, #kdl-settings-btn-header": {
       cursor: "pointer !important"
     }
   });
-  const dockStyles = css$1({
+  const dockStyles = css({
     "#kdl-fixed-controls": {
       position: "fixed",
       left: "50%",
@@ -11071,7 +12686,7 @@ ${label2}`;
     postActionsStyles,
     fixedControlsStyles
   ].join("\n\n");
-  const kuiMainStyles = css$1({
+  const kuiMainStyles = css({
     ".post__content > ._content_59c5c91": {
       marginTop: "0 !important",
       paddingTop: "0 !important"
@@ -11436,7 +13051,7 @@ ${label2}`;
     }
   });
   const mix$1 = (token, pct) => `color-mix(in srgb, var(${token}) ${pct}%, transparent)`;
-  const commentsStyles = css$1({
+  const commentsStyles = css({
     /* Toolbar: kit controls in a .kdl-scope */
     ".kdl-scope.kui-comments-toolbar": {
       display: "flex",
@@ -11660,7 +13275,7 @@ ${label2}`;
       cursor: "wait"
     }
   });
-  const iconStyles = css$1({
+  const iconStyles = css({
     "@keyframes kdl-spin": {
       to: { transform: "rotate(360deg)" }
     },
@@ -11688,1481 +13303,6 @@ ${label2}`;
     // Last, so its icon rules win over older "svg { fill }" rules
     iconStyles
   ].join("\n\n");
-  const PROJECT_REPO_URL = "https://github.com/bropines/kemono-download-button";
-  const CREATOR_LINKS_REPO_URL = "https://github.com/bropines/creator-links";
-  const DONATE_LINKS = [
-    { label: "Boosty", url: "https://boosty.to/pinus", icon: "heart" }
-  ];
-  const DEFAULT_PRESET_TEMPLATES = [
-    { name: "Default (Date + Author + Title)", template: "{post_date}_{author_name}_{post_title}_{post_id}/{file_index}_{file_name}" },
-    { name: "Author Folder (Author/Date_Title/File)", template: "{author_name}/{post_date}_{post_title}/{file_name}" },
-    { name: "Flat with Index (Author - Title/Index_File)", template: "{author_name} - {post_title}/{file_index}_{file_name}" },
-    { name: "Service & Author ([Service] Author/Date_Title/Index_File)", template: "[{service}] {author_name}/{post_date}_{post_title}/{file_index}_{file_name}" },
-    { name: "Global Index (Author/GlobalIndex_File)", template: "{author_name}/{global_file_index}_{file_name}" }
-  ];
-  const DEFAULT_SETTINGS = {
-    savePostTags: true,
-    savePostComments: false,
-    sessionCookie: "",
-    enableAPIFetch: true,
-    enableDebugLogging: false,
-    savePostContentAsText: true,
-    maxConcurrentFileDownloadsInZip: 5,
-    maxConcurrentOperations: 1,
-    showZipButton: true,
-    showImagesButton: true,
-    showFilesButton: true,
-    showCopyLinksButton: true,
-    showShareButton: true,
-    showTranslateButton: true,
-    disableAnimations: false,
-    viewerWheelPaging: false,
-    viewerDisableAnimations: false,
-    showImageTranslateButton: true,
-    replaceVideoPlayer: true,
-    imageTranslateManga: false,
-    imageTranslateErase: "patch",
-    imageTranslateMinPx: 12,
-    imageTranslateSharpness: 2,
-    imageTranslateReflow: false,
-    imageTranslateFitToBox: true,
-    imageTranslateLineSpacing: 1.25,
-    imageTranslatePersist: true,
-    imageTranslateDrawBackground: true,
-    imageTranslateHullPadding: 0.45,
-    imageTranslateOutline: 1,
-    imageTranslateAlign: "auto",
-    imageTranslateVertical: "auto",
-    imageTranslateMangaGrowth: 1.45,
-    imageTranslateFont: "",
-    translationProvider: "google",
-    translationFallback: false,
-    translationFallbackOrder: "google,yandex,lara,deeplfree",
-    translationLanguage: "auto",
-    imageTranslateLanguage: "auto",
-    geminiApiKey: "",
-    translationModelName: "gemini-2.5-flash",
-    openaiBaseUrl: "https://api.openai.com/v1",
-    openaiApiKey: "",
-    openaiModel: "gpt-4o-mini",
-    deeplApiKey: "",
-    deeplApiTier: "free",
-    maxConcurrentIndividualDownloads: 4,
-    downloadPanelPosition: "bottom-right",
-    downloadPanelAutoOpen: true,
-    downloadPanelAutoClear: false,
-    enableDownloadRetries: true,
-    downloadRetryCount: 2,
-    downloadRetryDelay: 2e3,
-    zipFileDownloadTimeout: 3e5,
-    zipCompressionLevel: 0,
-    addMetadataFile: true,
-    addHtmlIndexInZip: true,
-    fileNameTemplate: "{post_date}_{author_name}_{post_title}_{post_id}/{file_index}_{file_name}",
-    bulkDownloadMode: "single",
-    bulkSingleSystemPathTemplate: "{author_name}/[Kemono] {author_name} - {post_count} posts.zip",
-    bulkSingleInternalPathTemplate: "{post_date}_{post_title}/{file_index}_{file_name}",
-    cacheDurationHours: 24,
-    apiCacheLifetime: "normal",
-    bulkMultipleSystemPathTemplate: "{author_name}/{post_date}_{post_title}.zip",
-    savedFileNameTemplates: DEFAULT_PRESET_TEMPLATES,
-    ignoredFileExtensions: [],
-    skipDownloadedFiles: false
-  };
-  function debugLog(...args) {
-    if (state$1.settings.enableDebugLogging) {
-      console.log("[Kemono DL Debug]", ...args);
-    }
-  }
-  function getFullUrl(path) {
-    return path.startsWith("/") ? window.location.origin + path : path;
-  }
-  function resolveMediaUrl(path, originalFileName, server) {
-    if (!path) return "";
-    if (path.startsWith("http://") || path.startsWith("https://")) {
-      return path;
-    }
-    const cleanPath = path.startsWith("/data/") ? path : path.startsWith("data/") ? "/" + path : path.startsWith("/") ? "/data" + path : "/data/" + path;
-    const hostname = window.location.hostname;
-    const parts = hostname.split(".");
-    const baseDomain = parts.length >= 2 ? parts.slice(-2).join(".") : hostname;
-    let querySuffix = "";
-    if (originalFileName && !cleanPath.includes("?f=")) {
-      querySuffix = `?f=${encodeURIComponent(originalFileName)}`;
-    }
-    const node2 = siteNode(server, baseDomain);
-    if (node2) return `${node2}${cleanPath}${querySuffix}`;
-    if (hostname.match(/^(c\d+|file)\./)) {
-      return `${window.location.origin}${cleanPath}${querySuffix}`;
-    }
-    if (baseDomain.includes("pawchive")) {
-      return `https://file.${baseDomain}${cleanPath}${querySuffix}`;
-    }
-    return `https://${baseDomain}${cleanPath}${querySuffix}`;
-  }
-  function siteNode(server, baseDomain) {
-    if (!server) return null;
-    try {
-      const url = new URL(server);
-      const own = url.hostname === baseDomain || url.hostname.endsWith(`.${baseDomain}`);
-      return url.protocol === "https:" && own ? url.origin : null;
-    } catch {
-      return null;
-    }
-  }
-  function getApiUrl(path) {
-    const cleanPath = path.startsWith("/") ? path : "/" + path;
-    return `${window.location.origin}${cleanPath}`;
-  }
-  function getThumbnailUrl(path) {
-    if (!path) return "";
-    let cleanPath = path.startsWith("/") ? path : "/" + path;
-    if (!cleanPath.startsWith("/data/")) {
-      cleanPath = "/data" + cleanPath;
-    }
-    const hostname = window.location.hostname;
-    const parts = hostname.split(".");
-    const baseDomain = parts.length >= 2 ? parts.slice(-2).join(".") : hostname;
-    return `https://img.${baseDomain}/thumbnail${cleanPath}`;
-  }
-  const WINDOWS_RESERVED_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
-  const MAX_FILENAME_LENGTH = 180;
-  function sanitizeFilename(filename) {
-    var _a;
-    let name = String(filename || "untitled").replace(/[\\/:*?"<>|\x00-\x1f]/g, "").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
-    if (WINDOWS_RESERVED_NAME.test(name)) name = `_${name}`;
-    if (name.length > MAX_FILENAME_LENGTH) {
-      const ext = ((_a = name.match(/\.[A-Za-z0-9]{1,8}$/)) == null ? void 0 : _a[0]) || "";
-      name = name.slice(0, MAX_FILENAME_LENGTH - ext.length).trimEnd() + ext;
-    }
-    return name || "untitled";
-  }
-  const MEDIA_EXTENSIONS = /* @__PURE__ */ new Set([
-    "jpg",
-    "jpeg",
-    "png",
-    "gif",
-    "webp",
-    "bmp",
-    "svg",
-    "avif",
-    "jxl",
-    "heic",
-    "heif",
-    "apng",
-    "mp4",
-    "webm",
-    "mkv",
-    "mov",
-    "avi",
-    "wmv",
-    "m4v",
-    "mp3",
-    "wav",
-    "flac",
-    "ogg",
-    "m4a",
-    "aac"
-  ]);
-  function isMediaFile(filename) {
-    var _a;
-    if (!filename) return false;
-    const ext = ((_a = filename.split(".").pop()) == null ? void 0 : _a.toLowerCase()) || "";
-    return MEDIA_EXTENSIONS.has(ext);
-  }
-  function isFileExtensionIgnored(filename, ignoredExts) {
-    var _a;
-    if (!ignoredExts || ignoredExts.length === 0 || !filename) return false;
-    const ext = ((_a = filename.split(".").pop()) == null ? void 0 : _a.toLowerCase()) || "";
-    return ignoredExts.some((ignored) => ignored.toLowerCase().replace(/^\./, "").trim() === ext);
-  }
-  function generateRandomId(length2) {
-    let result = "";
-    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    const charactersLength = characters.length;
-    for (let i2 = 0; i2 < length2; i2++) {
-      result += characters.charAt(Math.floor(Math.random() * charactersLength));
-    }
-    return result;
-  }
-  function htmlToFormattedText(html2) {
-    if (!html2) return "";
-    const processedHtml = html2.replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<\/div>/gi, "\n").replace(/<[^>]+>/g, "").replace(/\n\s*\n/g, "\n\n");
-    const textarea2 = document.createElement("textarea");
-    textarea2.innerHTML = processedHtml;
-    return textarea2.value.trim();
-  }
-  function formatPostTagsText(tags) {
-    const list = Array.isArray(tags) ? tags : typeof tags === "string" ? tags.replace(/^\{|\}$/g, "").split(/[,\n]/) : [];
-    const lines = [...new Set(list.map((tag) => String(tag ?? "").trim()).filter(Boolean))];
-    return lines.length ? lines.join("\n") + "\n" : null;
-  }
-  function formatPostCommentsText(comments) {
-    if (!Array.isArray(comments) || comments.length === 0) return null;
-    const blocks = comments.map((comment) => {
-      const author = (comment == null ? void 0 : comment.commenter_name) || (comment == null ? void 0 : comment.commenter) || "Anonymous";
-      const date = (comment == null ? void 0 : comment.published) ? ` (${comment.published})` : "";
-      const reply = (comment == null ? void 0 : comment.parent_id) ? ` [reply to ${comment.parent_id}]` : "";
-      const body2 = htmlToFormattedText(String((comment == null ? void 0 : comment.content) ?? "")).trim();
-      return `${author}${date}${reply}:
-${body2}`;
-    });
-    return blocks.join("\n\n---\n\n") + "\n";
-  }
-  function saveBlobViaAnchor(blob, name) {
-    debugLog("[download]", "browser-save-triggered", { transport: "anchor", bytes: blob.size });
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = name;
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 3e4);
-  }
-  function saveBlob(blob, name, saveAs = false) {
-    if (typeof GM_download !== "function") {
-      debugLog("[download]", "save-fallback", { reason: "gm-download-unavailable", bytes: blob.size });
-      saveBlobViaAnchor(blob, name);
-      return;
-    }
-    const blobUrl = URL.createObjectURL(blob);
-    const revoke = () => setTimeout(() => URL.revokeObjectURL(blobUrl), 1e4);
-    let settled2 = false;
-    const fallBack = (reason) => {
-      if (settled2) return;
-      settled2 = true;
-      console.warn("[Kemono DL] GM_download failed, saving through the browser instead.");
-      debugLog("[download]", "save-fallback", { reason, bytes: blob.size });
-      revoke();
-      saveBlobViaAnchor(blob, name);
-    };
-    try {
-      debugLog("[download]", "save-start", { transport: "GM_download", bytes: blob.size, saveAs });
-      GM_download({
-        url: blobUrl,
-        name,
-        saveAs,
-        onload: () => {
-          if (settled2) return;
-          settled2 = true;
-          debugLog("[download]", "save-complete", { transport: "GM_download", bytes: blob.size });
-          revoke();
-        },
-        onerror: (error) => {
-          if (/cancel/i.test(JSON.stringify(error ?? ""))) {
-            settled2 = true;
-            debugLog("[download]", "save-cancelled", { transport: "GM_download" });
-            revoke();
-            return;
-          }
-          fallBack("error");
-        },
-        ontimeout: () => fallBack("timeout")
-      });
-    } catch {
-      fallBack("exception");
-    }
-  }
-  const KUI_STORAGE_KEYS = {
-    POSTS: "kemono_viewed_posts",
-    GRID_SIZE: "kemono_grid_size",
-    DEBUG_MODE: "kui_debug_mode",
-    EMBED_RULES: "kui_embed_rules",
-    VERBOSE_DEBUG: "kui_verbose_debug",
-    SESSION_KEY: "kui_session_key",
-    PRELOAD_IMAGES: "kui_preload_images",
-    HIDE_EMPTY_SECTIONS: "kui_hide_empty_sections",
-    COMMENTS_LAYOUT: "kui_comments_layout",
-    COMMENTS_LIMIT: "kui_comments_limit",
-    COMMENTS_LIST_LIMIT: "kui_comments_list_limit",
-    LENS_PANEL_OPEN: "kui_lens_panel_open"
-  };
-  const kuiState = {
-    isDebugModeEnabled: readStored(KUI_STORAGE_KEYS.DEBUG_MODE, false),
-    isVerboseDebugEnabled: readStored(KUI_STORAGE_KEYS.VERBOSE_DEBUG, false),
-    // Owned by the kui.post module (migrated from kui_preload_images / kui_hide_empty_sections)
-    isPreloadEnabled: readModuleValue("kui.post", "preloadImages", false),
-    isHideEmptySectionsEnabled: readModuleValue("kui.post", "hideEmptySections", true),
-    isPostPageModuleActive: false,
-    embedRules: readStored(KUI_STORAGE_KEYS.EMBED_RULES, {}),
-    sessionKey: readStored(KUI_STORAGE_KEYS.SESSION_KEY, "")
-  };
-  function setDebugMode(enabled2) {
-    kuiState.isDebugModeEnabled = enabled2;
-    writeStored(KUI_STORAGE_KEYS.DEBUG_MODE, enabled2);
-  }
-  function setVerboseDebugMode(enabled2) {
-    kuiState.isVerboseDebugEnabled = enabled2;
-    writeStored(KUI_STORAGE_KEYS.VERBOSE_DEBUG, enabled2);
-  }
-  function setPreloadImages(enabled2) {
-    kuiState.isPreloadEnabled = enabled2;
-    writeModuleValue("kui.post", "preloadImages", enabled2);
-  }
-  function setHideEmptySections(enabled2) {
-    kuiState.isHideEmptySectionsEnabled = enabled2;
-    writeModuleValue("kui.post", "hideEmptySections", enabled2);
-  }
-  function setEmbedRules(rules2) {
-    kuiState.embedRules = rules2;
-    writeStored(KUI_STORAGE_KEYS.EMBED_RULES, rules2);
-  }
-  function setSessionKey(key) {
-    kuiState.sessionKey = key;
-    writeStored(KUI_STORAGE_KEYS.SESSION_KEY, key);
-  }
-  const AI_PACK_FORMAT = "kdl-ai-pack";
-  const AI_PACK_VERSION = 1;
-  class AiPackError extends Error {
-    constructor(code, params = {}) {
-      super(`${code}${Object.keys(params).length ? ` ${JSON.stringify(params)}` : ""}`);
-      this.code = code;
-      this.params = params;
-    }
-  }
-  const packs = /* @__PURE__ */ new Map();
-  function registerAiPack(def) {
-    packs.set(def.id, def);
-    return def;
-  }
-  const getAiPacks = () => [...packs.values()].sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
-  function aiPackValues(def) {
-    return Object.fromEntries(def.fields().map((field2) => [field2.key, JSON.parse(JSON.stringify(field2.get() ?? null))]));
-  }
-  function buildAiPack(def, scriptVersion2) {
-    return {
-      format: AI_PACK_FORMAT,
-      version: AI_PACK_VERSION,
-      pack: def.id,
-      title: def.title(),
-      script: scriptVersion2,
-      systemPrompt: def.systemPrompt(),
-      settings: aiPackValues(def)
-    };
-  }
-  function aiPackText(def, scriptVersion2) {
-    const { systemPrompt, ...file } = buildAiPack(def, scriptVersion2);
-    return `${systemPrompt}
-
-## Current JSON
-
-\`\`\`json
-${JSON.stringify(file, null, 2)}
-\`\`\`
-`;
-  }
-  function composeAiPrompt(def, parts) {
-    const example = parts.example === void 0 ? "" : `
-
-Example of a valid answer:
-
-\`\`\`json
-${JSON.stringify({ format: AI_PACK_FORMAT, pack: def.id, settings: parts.example }, null, 2)}
-\`\`\``;
-    return [
-      `You are helping a user configure the "Kemono & Pawchive Download Button" userscript (a browser add-on for the archive sites kemono, coomer and pawchive). ${parts.role}`,
-      "The user may write in any language; answer in the format below whatever language they use. This prompt is in English only so it stays exact.",
-      parts.body.trim(),
-      [
-        "## How to answer",
-        `- Reply with ONE JSON object of the same shape as the current JSON: {"format": "${AI_PACK_FORMAT}", "pack": "${def.id}", "settings": { ... }}. No other text; a single \`\`\`json code block is accepted too.`,
-        '- Put only the keys described above inside "settings". Keys you leave out keep their current value, so it is fine to return only what changes. Unknown keys and values of the wrong type are skipped on import.',
-        "- Do not invent values outside the allowed lists and limits. If the request cannot be done with these settings, say so in one short sentence instead of returning JSON.",
-        "- Never add passwords, cookies or API keys: this pack has no place for them."
-      ].join("\n")
-    ].join("\n\n") + example;
-  }
-  function parseAiAnswer(text2) {
-    const source = String(text2 ?? "").trim().replace(/^﻿/, "");
-    const attempts = [source];
-    const fenced = /```(?:json|JSON)?\s*\n?([\s\S]*?)```/.exec(source);
-    if (fenced) attempts.push(fenced[1].trim());
-    const first = source.indexOf("{");
-    const last2 = source.lastIndexOf("}");
-    if (first >= 0 && last2 > first) attempts.push(source.slice(first, last2 + 1));
-    for (const attempt of attempts) {
-      try {
-        return JSON.parse(attempt);
-      } catch {
-      }
-    }
-    throw new AiPackError("noJson");
-  }
-  const isObject$2 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-  const isAiPackData = (data) => isObject$2(data) && data.format === AI_PACK_FORMAT;
-  async function applyAiPack(data, expected) {
-    var _a;
-    if (!isObject$2(data)) throw new AiPackError("notObject");
-    const named2 = typeof data.pack === "string" ? data.pack : "";
-    const pack = named2 ? packs.get(named2) : expected;
-    if (named2 && !pack) throw new AiPackError("unknownPack", { pack: named2 });
-    if (!pack) throw new AiPackError("noPack");
-    if (expected && pack.id !== expected.id) throw new AiPackError("otherPack", { title: pack.title() });
-    if (data.version !== void 0 && (typeof data.version !== "number" || data.version > AI_PACK_VERSION)) {
-      throw new AiPackError("version", { version: String(data.version) });
-    }
-    const values = isObject$2(data.settings) ? data.settings : named2 || data.format !== void 0 ? null : data;
-    if (!values) throw new AiPackError("noSettings");
-    const fields = new Map(pack.fields().map((field2) => [field2.key, field2]));
-    const applied = [];
-    const skipped = [];
-    for (const [key, value] of Object.entries(values)) {
-      const field2 = fields.get(key);
-      let ok = false;
-      if (field2) {
-        try {
-          ok = await field2.set(value);
-        } catch {
-          ok = false;
-        }
-      }
-      (ok ? applied : skipped).push(key);
-    }
-    if (applied.length) await ((_a = pack.afterApply) == null ? void 0 : _a.call(pack));
-    return { pack, applied, skipped };
-  }
-  const DOMAIN = /^(\*\.)?([a-z0-9-]+\.)+[a-z0-9-]{2,}$/;
-  const MAX_RULES = 500;
-  function parseEmbedRules(value, lenient = false) {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    const entries2 = Object.entries(value);
-    if (entries2.length > MAX_RULES && !lenient) return null;
-    const rules2 = {};
-    for (const [raw, action] of entries2) {
-      const domain = raw.trim().toLowerCase();
-      const valid2 = (lenient ? domain !== "" : DOMAIN.test(domain)) && (action === "button" || action === "hide");
-      if (valid2) rules2[domain] = action;
-      else if (!lenient) return null;
-    }
-    return rules2;
-  }
-  function prompt$4() {
-    return composeAiPrompt(embedRulesPack, {
-      role: "Your job: edit the embed link rules, which decide what happens to links to other sites inside post text.",
-      body: `
-## How rules work
-- Every link in a post's text is checked against the rules by its host name (a leading "www." is ignored). The first match in this order wins: the exact host, then for each parent domain "*.parent" and "parent". So a rule for "mega.nz" also covers "files.mega.nz".
-- "button": the link is turned into a download-style button (a link inside a sentence keeps its place and gets the button too).
-- "hide": the link is removed from the post text.
-- Without a rule, known file hosts (mega, google drive, dropbox, pixeldrain, gofile, mediafire and similar) become buttons and every other link stays a plain link. Links to kemono, coomer and pawchive themselves are never touched.
-
-## Fields in "settings"
-- \`rules\`: an object mapping a domain to "button" or "hide", e.g. {"mega.nz": "button", "*.linktr.ee": "hide"}. Domains are lower case, without "https://", paths or ports; "*." may prefix a domain. At most ${MAX_RULES} rules. Returning \`rules\` replaces the whole set, so keep the existing rules you do not mean to remove. Default: {}.
-
-## Examples
-- "Hide social links": add "twitter.com", "x.com", "instagram.com", "*.tumblr.com" as "hide".
-- "Buttons for my file hosts": add "pixeldrain.com", "gofile.io" as "button".`,
-      example: { rules: { "mega.nz": "button", "x.com": "hide" } }
-    });
-  }
-  const embedRulesPack = registerAiPack({
-    id: "embedRules",
-    order: 30,
-    title: () => t("ai.pack.embedRules"),
-    fields: () => [{
-      key: "rules",
-      get: () => ({ ...kuiState.embedRules }),
-      set: (value) => {
-        const rules2 = parseEmbedRules(value);
-        if (!rules2) return false;
-        setEmbedRules(rules2);
-        return true;
-      }
-    }],
-    systemPrompt: prompt$4
-  });
-  const preset = (theme) => ({
-    vars: {},
-    transforms: [],
-    ...theme,
-    enabled: false,
-    origin: "builtin"
-  });
-  const LIST_PAGES = ["list", "creator", "search", "artists"];
-  const BUILTIN_THEMES = [
-    preset({
-      id: "builtin-dense-grid",
-      name: "Dense grid",
-      description: "Cards at 80% of the grid size, 4px gaps, slimmer captions clamped to two lines.",
-      sites: "any",
-      pages: LIST_PAGES,
-      css: `
-.card-list { padding: 0.25em 0; }
-.card-list__items { gap: 4px !important; }
-.card-list__items > * { flex-basis: calc(var(--card-size, 180px) * 0.8) !important; }
-.post-card {
-  width: calc(var(--card-size, 180px) * 0.8) !important;
-  height: calc(var(--card-size, 180px) * 0.8) !important;
-  font-size: 70%;
-}
-.post-card__header, .post-card__footer { padding: 2px 4px; }
-.post-card__header {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.post-card__footer > div > img { height: 14px; }
-.post-card:hover > a { top: 0; }
-.paginator { margin: 0.25em 0; }
-`
-    }),
-    preset({
-      id: "builtin-clutter-off",
-      name: "Clutter off",
-      description: "Hides announcements, the footer, DM links/tabs, community and promo boxes; the sidebar collapses to an icon rail that opens on hover.",
-      sites: "any",
-      pages: "any",
-      transforms: [
-        { selector: ".global-footer, .ad-container, .jumbo-welcome, .announcement, .announcements, #announcements, .announcement-banner", action: "hide" },
-        { selector: ".global-sidebar-entry.stuck-bottom, .tooltip__message--register", action: "hide" },
-        { selector: 'a.global-sidebar-entry-item[href="/dms"], a.global-sidebar-entry-item[href$="/review_dms"], .tabs .tab:has(> a[href$="/dms"])', action: "hide" },
-        { selector: ".header-link.register, .header-link.login, .global-sidebar-entry-item.register", action: "hide" }
-      ],
-      css: `
-@media (min-width: 1021px) {
-  .global-sidebar:not(.retracted) {
-    width: 3.25rem;
-    min-width: 0;
-    overflow-x: hidden;
-    z-index: 10;
-    transition: width 0.2s ease, box-shadow 0.2s ease;
-  }
-  .global-sidebar:not(.retracted):hover,
-  .global-sidebar:not(.retracted):focus-within {
-    width: 12rem;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
-  }
-  .content-wrapper.shifted { margin-left: 3.25rem; }
-  .global-sidebar-entry { margin-left: 0.5rem; margin-right: 0.5rem; }
-  .global-sidebar-entry-item:not(.header):not(.clickable-header) { padding-left: 0.5rem; }
-  .global-sidebar:not(:hover):not(:focus-within) .close-sidebar { display: none; }
-  .global-sidebar:not(:hover):not(:focus-within) .global-sidebar-entry-item.header { color: transparent; }
-}
-`
-    }),
-    preset({
-      id: "builtin-compact-header",
-      name: "Compact sticky header",
-      description: "A thin translucent top bar that stays on screen while scrolling.",
-      sites: "any",
-      pages: "any",
-      transforms: [{ selector: ".content-wrapper > .header", action: "sticky", arg: "0" }],
-      css: `
-.content-wrapper > .header {
-  height: 2rem;
-  font-size: 13px;
-  background: color-mix(in srgb, var(--colour1-secondary, #282a2e) 82%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.content-wrapper > .header #burgor { min-width: 36px; padding: 4px; }
-.content-wrapper > .header .header-link { padding: 4px 8px; }
-`
-    }),
-    preset({
-      id: "builtin-reader",
-      name: "Reader mode",
-      description: "Posts in a centred column with larger type, no banners or borders; comments collapse to a short preview (click the heading to expand).",
-      sites: "any",
-      pages: ["post"],
-      transforms: [
-        { selector: "footer.post__footer > .site-section__subheading", action: "setAttr", arg: "tabindex=0" },
-        { selector: "footer.post__footer > .post__comments", action: "setAttr", arg: "tabindex=-1" },
-        { selector: ".ad-container, .post__user .fancy-image--background", action: "hide" }
-      ],
-      css: `
-#main > .site-section--post { max-width: 760px; margin-inline: auto; }
-.post__header { border: none; border-radius: 0; background: none; }
-.post__title { font-size: 1.9em; line-height: 1.25; }
-.post__body { border: none; padding: 1em 0; }
-.post__content { font-size: 1.15rem; line-height: 1.75; }
-.post__content img, .post__files img { max-width: 100%; height: auto; }
-.post__nav-links { opacity: 0.6; }
-footer.post__footer > .site-section__subheading { cursor: pointer; }
-footer.post__footer > .site-section__subheading::after { content: ' \\25BE'; opacity: 0.6; }
-footer.post__footer:not(:focus-within) > .post__comments {
-  max-height: 9em;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(#000 40%, transparent);
-  mask-image: linear-gradient(#000 40%, transparent);
-}
-footer.post__footer > .post__comments:focus { outline: none; }
-`
-    }),
-    preset({
-      id: "builtin-compact-creator",
-      name: "Compact creator header",
-      description: "Creator banner hidden, a slim header row with a small avatar, page tabs as pills.",
-      sites: "any",
-      pages: ["creator"],
-      css: `
-.user-header {
-  max-width: none;
-  background-color: var(--colour1-secondary, #2a2d31);
-  border-radius: 10px;
-}
-.user-header__background { display: none; }
-.user-header__avatar { flex: 0 0 3.5em; height: 3.5em; margin: 0.5em; border-radius: 50%; overflow: hidden; }
-.user-header__info { flex-direction: row; align-items: center; justify-content: space-between; padding: 0.5em 1em; text-shadow: none; }
-.user-header__name { margin: 0; font-size: 1.25em; }
-.user-header__actions { font-size: 1em; text-shadow: none; }
-ul.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0.5em 0; }
-ul.tabs .tab { height: auto; line-height: 1.6; padding: 0; }
-ul.tabs .tab a {
-  padding: 0.2em 0.9em;
-  border-radius: 999px;
-  border-bottom: none;
-  background: var(--colour1-secondary, #2a2d31);
-}
-ul.tabs .tab a.active { background: var(--anchour-colour1-primary, #99ddff); color: #000; }
-`
-    }),
-    preset({
-      id: "builtin-dim-viewed",
-      name: "Dim viewed posts",
-      description: 'Posts you already opened turn grey and faint, get a "Viewed" tag and light up on hover.',
-      sites: "any",
-      pages: LIST_PAGES,
-      css: `
-.post-card.kui-viewed { opacity: 0.3; filter: grayscale(1); transition: opacity 0.15s ease, filter 0.15s ease; }
-.post-card.kui-viewed:hover, .post-card.kui-viewed:focus-within { opacity: 1; filter: none; }
-.post-card.kui-viewed .post-card__header::before {
-  content: 'Viewed';
-  display: inline-block;
-  margin-right: 4px;
-  padding: 0 4px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.85);
-  color: #000;
-  font-size: 85%;
-  text-shadow: none;
-}
-`
-    })
-  ];
-  const SITE_IDS = ["kemono", "coomer", "pawchive"];
-  const PAGE_TYPES = ["post", "creator", "list", "artists", "search", "other"];
-  const TRANSFORM_ACTIONS = [
-    "hide",
-    "remove",
-    "addClass",
-    "setAttr",
-    "moveBefore",
-    "moveInto",
-    "wrap",
-    "setText",
-    "sticky"
-  ];
-  const CSS_ACTIONS = /* @__PURE__ */ new Set(["hide", "sticky"]);
-  const THEME_VARS = [
-    {
-      name: "--kdl-site-bg",
-      label: "themes.var.bg",
-      kind: "color",
-      site: ["--colour1-primary"],
-      kit: ["--kdl-background", "--kdl-primary-foreground"],
-      rules: [["body", "background-color"]]
-    },
-    {
-      name: "--kdl-site-surface",
-      label: "themes.var.surface",
-      kind: "color",
-      site: ["--colour1-secondary"],
-      kit: ["--kdl-card", "--kdl-popover", "--kdl-secondary", "--kdl-muted", "--kdl-accent"],
-      rules: [
-        [".global-sidebar", "background"],
-        [".content-wrapper > .header", "background"]
-      ]
-    },
-    {
-      name: "--kdl-site-text",
-      label: "themes.var.text",
-      kind: "color",
-      site: ["--colour0-primary"],
-      kit: ["--kdl-foreground", "--kdl-card-foreground", "--kdl-popover-foreground", "--kdl-secondary-foreground", "--kdl-accent-foreground"],
-      rules: [["body", "color"]]
-    },
-    {
-      name: "--kdl-site-muted",
-      label: "themes.var.muted",
-      kind: "color",
-      site: ["--colour0-secondary"],
-      kit: ["--kdl-muted-foreground"],
-      rules: []
-    },
-    {
-      name: "--kdl-site-accent",
-      label: "themes.var.accent",
-      kind: "color",
-      site: [
-        "--anchour-colour1-primary",
-        "--anchour-internal-colour1-primary",
-        "--anchour-local-colour1-primary",
-        "--submit-colour1-primary",
-        "--plyr-color-main"
-      ],
-      kit: ["--kdl-primary", "--kdl-ring"],
-      rules: [[".tabs .tab a.active", "border-bottom-color"]]
-    },
-    {
-      name: "--kdl-radius",
-      label: "themes.var.radius",
-      kind: "length",
-      site: [],
-      kit: ["--kdl-radius"],
-      rules: [
-        [".post-card, .post-card > a, .user-card, .user-header, .comment, .post__thumbnail img, .search-input", "border-radius"],
-        [".post-card, .user-card", "overflow"]
-      ],
-      placeholder: "8px"
-    },
-    {
-      name: "--kdl-content-width",
-      label: "themes.var.contentWidth",
-      kind: "length",
-      site: [],
-      kit: [],
-      rules: [["#main > .site-section", "max-width"]],
-      placeholder: "1200px"
-    },
-    {
-      name: "--kdl-grid-gap",
-      label: "themes.var.gridGap",
-      kind: "length",
-      site: [],
-      kit: [],
-      rules: [[".card-list__items", "gap"]],
-      placeholder: "8px"
-    },
-    {
-      name: "--kdl-font",
-      label: "themes.var.font",
-      kind: "font",
-      site: [],
-      kit: ["--kdl-font"],
-      rules: [["body", "font-family"]],
-      placeholder: "Inter, system-ui, sans-serif"
-    },
-    {
-      name: "--kdl-font-size",
-      label: "themes.var.fontSize",
-      kind: "length",
-      site: [],
-      kit: [],
-      rules: [["body", "font-size"]],
-      placeholder: "16px"
-    }
-  ];
-  const VALID_NAME = /^--[\w-]+$/;
-  const UNSAFE_VALUE = /[{};<>]|\/\*/;
-  function isValidVar(name, value) {
-    return VALID_NAME.test(name) && typeof value === "string" && value.trim() !== "" && !UNSAFE_VALUE.test(value);
-  }
-  function compileVars(vars, scope) {
-    const entries2 = Object.entries(vars).filter(([name, value]) => isValidVar(name, value));
-    if (!entries2.length) return "";
-    const rootDecls = [];
-    const kitDecls = [];
-    const rules2 = [];
-    for (const [name, value] of entries2) {
-      rootDecls.push(`${name}: ${value.trim()};`);
-      const def = THEME_VARS.find((d) => d.name === name);
-      if (!def) continue;
-      def.site.forEach((siteVar) => rootDecls.push(`${siteVar}: var(${name});`));
-      def.kit.forEach((token) => kitDecls.push(`${token}: ${value.trim()};`));
-      def.rules.forEach(([selector, prop]) => {
-        const sel = selector.split(",").map((s) => `${scope} ${s.trim()}`).join(", ");
-        if (prop === "overflow") rules2.push(`${sel} { overflow: hidden; }`);
-        else rules2.push(`${sel} { ${prop}: var(${name}); }`);
-      });
-      if (name === "--kdl-content-width") rules2.push(`${scope} #main > .site-section { margin-inline: auto; }`);
-      if (name === "--kdl-site-bg") rules2.push(`${scope} { --colour1-primary-transparent: color-mix(in srgb, var(${name}) 75%, transparent); }`);
-      if (name === "--kdl-site-surface") rules2.push(`${scope} { --colour1-secondary-transparent: color-mix(in srgb, var(${name}) 50%, transparent); }`);
-    }
-    let out2 = `${scope} { ${rootDecls.join(" ")} }
-`;
-    if (kitDecls.length) out2 += `${scope} .kdl-scope, ${scope} #kdl-root { ${kitDecls.join(" ")} }
-`;
-    return out2 + rules2.join("\n") + "\n";
-  }
-  const INDEX_KEY$1 = "restyle.themes";
-  const BUILTINS_KEY = "restyle.builtins";
-  const themeKey = (id) => `restyle.theme.${id}`;
-  const MAX_THEME_BYTES = 200 * 1024;
-  const EXPORT_FORMAT = "kdl-theme";
-  const EXPORT_VERSION = 1;
-  class ThemeError extends Error {
-  }
-  let userThemes$1 = null;
-  let builtinState = null;
-  const listeners$3 = /* @__PURE__ */ new Set();
-  function onThemesChange(fn) {
-    listeners$3.add(fn);
-    return () => listeners$3.delete(fn);
-  }
-  function emit() {
-    listeners$3.forEach((fn) => {
-      try {
-        fn();
-      } catch (error) {
-        console.error("[KDL:restyle] listener failed:", error);
-      }
-    });
-  }
-  function newThemeId() {
-    return `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  }
-  const asString = (value, max = MAX_THEME_BYTES) => typeof value === "string" ? value.slice(0, max) : "";
-  function asScope(value, allowed) {
-    if (!Array.isArray(value)) return "any";
-    const list = value.filter((v2) => allowed.includes(v2));
-    return list.length ? [...new Set(list)] : "any";
-  }
-  function sanitizeTransform(raw) {
-    if (!raw || typeof raw !== "object") return null;
-    const r = raw;
-    const action = TRANSFORM_ACTIONS.find((a) => a === r.action);
-    const selector = asString(r.selector, 2e3).trim();
-    if (!action || !selector) return null;
-    const t2 = { selector, action };
-    if (typeof r.arg === "string" && r.arg !== "") t2.arg = r.arg.slice(0, 5e3);
-    const pages = asScope(r.pages, PAGE_TYPES);
-    if (pages !== "any") t2.pages = pages;
-    return t2;
-  }
-  function sanitizeTheme(raw, fallbackId = newThemeId()) {
-    const r = raw && typeof raw === "object" ? raw : {};
-    const id = typeof r.id === "string" && /^[\w-]{1,64}$/.test(r.id) ? r.id : fallbackId;
-    const vars = {};
-    if (r.vars && typeof r.vars === "object") {
-      for (const [name, value] of Object.entries(r.vars)) {
-        if (typeof value === "string" && isValidVar(name, value)) vars[name] = value.trim();
-      }
-    }
-    const origin = r.origin === "import" || r.origin === "builtin" ? r.origin : "local";
-    const theme = {
-      id,
-      name: asString(r.name, 200).trim() || "Untitled theme",
-      enabled: r.enabled === true,
-      sites: asScope(r.sites, SITE_IDS),
-      pages: asScope(r.pages, PAGE_TYPES),
-      vars,
-      css: asString(r.css),
-      transforms: Array.isArray(r.transforms) ? r.transforms.map(sanitizeTransform).filter((t2) => !!t2).slice(0, 500) : [],
-      origin
-    };
-    if (typeof r.description === "string" && r.description) theme.description = r.description.slice(0, 1e3);
-    if (origin === "local" && typeof r.script === "string" && r.script.trim()) theme.script = r.script.slice(0, MAX_THEME_BYTES);
-    return theme;
-  }
-  function themeSize(theme) {
-    return new Blob([JSON.stringify(theme)]).size;
-  }
-  function assertSize(theme) {
-    const size = themeSize(theme);
-    if (size > MAX_THEME_BYTES) {
-      throw new ThemeError(
-        t("themes.error.tooBig", { name: theme.name, size: Math.ceil(size / 1024), max: MAX_THEME_BYTES / 1024 })
-      );
-    }
-  }
-  function loadUserThemes() {
-    if (userThemes$1) return userThemes$1;
-    const ids = readStored(INDEX_KEY$1, []);
-    userThemes$1 = (Array.isArray(ids) ? ids : []).map((id) => {
-      const raw = readStored(themeKey(id), null);
-      return raw ? sanitizeTheme(raw, id) : null;
-    }).filter((t2) => !!t2 && t2.origin !== "builtin");
-    return userThemes$1;
-  }
-  function loadBuiltinState() {
-    if (builtinState) return builtinState;
-    const raw = readStored(BUILTINS_KEY, {});
-    builtinState = raw && typeof raw === "object" ? raw : {};
-    return builtinState;
-  }
-  function saveIndex() {
-    writeStored(INDEX_KEY$1, loadUserThemes().map((t2) => t2.id));
-  }
-  function isBuiltin(id) {
-    return BUILTIN_THEMES.some((t2) => t2.id === id);
-  }
-  function getThemes() {
-    const state2 = loadBuiltinState();
-    return [...BUILTIN_THEMES.map((t2) => ({ ...t2, enabled: state2[t2.id] === true })), ...loadUserThemes()];
-  }
-  function getTheme(id) {
-    return getThemes().find((t2) => t2.id === id);
-  }
-  function getEnabledThemes() {
-    return getThemes().filter((t2) => t2.enabled);
-  }
-  function setThemeEnabled(id, enabled2) {
-    if (isBuiltin(id)) {
-      const state2 = { ...loadBuiltinState(), [id]: enabled2 };
-      builtinState = state2;
-      writeStored(BUILTINS_KEY, state2);
-      emit();
-      return;
-    }
-    const theme = loadUserThemes().find((t2) => t2.id === id);
-    if (theme) saveTheme({ ...theme, enabled: enabled2 });
-  }
-  function saveTheme(input2) {
-    if (isBuiltin(input2.id)) throw new ThemeError(t("themes.error.readOnly"));
-    const existing = loadUserThemes().find((t2) => t2.id === input2.id);
-    const origin = (existing == null ? void 0 : existing.origin) ?? (input2.origin === "import" ? "import" : "local");
-    const theme = sanitizeTheme({ ...input2, origin }, input2.id);
-    assertSize(theme);
-    writeStored(themeKey(theme.id), theme);
-    const list = loadUserThemes();
-    const index = list.findIndex((t2) => t2.id === theme.id);
-    if (index >= 0) list[index] = theme;
-    else {
-      list.push(theme);
-      saveIndex();
-    }
-    emit();
-    return theme;
-  }
-  function deleteTheme(id) {
-    const list = loadUserThemes();
-    const index = list.findIndex((t2) => t2.id === id);
-    if (index < 0) return;
-    list.splice(index, 1);
-    saveIndex();
-    writeStored(themeKey(id), "");
-    emit();
-  }
-  function createTheme(partial = {}) {
-    return saveTheme(
-      sanitizeTheme({ name: t("themes.defaultName"), enabled: true, sites: "any", pages: "any", vars: {}, css: "", transforms: [], ...partial, id: newThemeId(), origin: "local" })
-    );
-  }
-  function duplicateTheme(id) {
-    const source = getTheme(id);
-    if (!source) return null;
-    const origin = source.origin === "import" ? "import" : "local";
-    return saveTheme(sanitizeTheme({ ...source, id: newThemeId(), name: t("themes.copyName", { name: source.origin === "builtin" ? tx(`themes.preset.${source.id}.name`, source.name) : source.name }), enabled: false, origin }));
-  }
-  function exportable(theme) {
-    const { origin: _origin, script: _script, ...rest2 } = theme;
-    return rest2;
-  }
-  function exportThemeJson(theme) {
-    return JSON.stringify({ format: EXPORT_FORMAT, version: EXPORT_VERSION, theme: exportable(theme) }, null, 2);
-  }
-  function exportAllJson() {
-    return JSON.stringify(
-      { format: EXPORT_FORMAT, version: EXPORT_VERSION, themes: loadUserThemes().map(exportable) },
-      null,
-      2
-    );
-  }
-  function importThemesJson(text2) {
-    if (text2.length > MAX_THEME_BYTES * 50) throw new ThemeError(t("themes.error.fileTooLarge"));
-    let data;
-    try {
-      data = JSON.parse(text2);
-    } catch {
-      throw new ThemeError(t("themes.error.invalidJson"));
-    }
-    const d = data ?? {};
-    if (d.format !== EXPORT_FORMAT) throw new ThemeError(t("themes.error.notTheme"));
-    if (typeof d.version !== "number" || d.version > EXPORT_VERSION) {
-      throw new ThemeError(t("themes.error.version", { version: String(d.version) }));
-    }
-    const raws = Array.isArray(d.themes) ? d.themes : d.theme ? [d.theme] : [];
-    if (!raws.length) throw new ThemeError(t("themes.error.noThemes"));
-    const prepared2 = raws.map((raw) => {
-      const r = { ...raw };
-      delete r.script;
-      const theme = sanitizeTheme({ ...r, id: newThemeId(), origin: "import", enabled: false });
-      assertSize(theme);
-      return theme;
-    });
-    return prepared2.map(saveTheme);
-  }
-  const MAX_THEMES = 50;
-  const isObject$1 = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-  function shareable(theme) {
-    const { origin: _origin, script: _script, ...rest2 } = theme;
-    return rest2;
-  }
-  const userThemes = () => getThemes().filter((theme) => theme.origin !== "builtin");
-  function prepareThemes(value) {
-    if (!Array.isArray(value) || value.length > MAX_THEMES) return null;
-    const existing = new Map(userThemes().map((theme) => [theme.id, theme]));
-    const prepared2 = [];
-    for (const raw of value) {
-      if (!isObject$1(raw) || typeof raw.name !== "string" || !raw.name.trim()) return null;
-      if (raw.css !== void 0 && typeof raw.css !== "string") return null;
-      if (raw.vars !== void 0 && !isObject$1(raw.vars)) return null;
-      if (raw.transforms !== void 0 && !Array.isArray(raw.transforms)) return null;
-      if (raw.enabled !== void 0 && typeof raw.enabled !== "boolean") return null;
-      const { script: _script, origin: _origin, ...rest2 } = raw;
-      const id = typeof raw.id === "string" && existing.has(raw.id) && !isBuiltin(raw.id) ? raw.id : newThemeId();
-      const before = existing.get(id);
-      const theme = sanitizeTheme(before ? { ...before, ...rest2, id, origin: before.origin, script: before.script } : { ...rest2, id, origin: "import" }, id);
-      if (themeSize(theme) > MAX_THEME_BYTES) return null;
-      prepared2.push(theme);
-    }
-    return prepared2;
-  }
-  function prompt$3() {
-    const vars = THEME_VARS.map((def) => `  - \`${def.name}\` (${def.kind}${def.placeholder ? `, e.g. ${def.placeholder}` : ""}): drives ${[...def.site, ...def.kit].join(", ") || def.rules.map(([selector, prop]) => `${selector} ${prop}`).join("; ")}`).join("\n");
-    const presets = BUILTIN_THEMES.map((theme) => `  - \`${theme.id}\`: ${tx(`themes.preset.${theme.id}.name`, theme.name)}. ${theme.description ?? ""}`).join("\n");
-    return composeAiPrompt(themesPack, {
-      role: `Your job: write or edit user themes (CSS restyling of the site and of the script's own interface) from the user's description, e.g. "dark blue, rounder cards, hide the footer".`,
-      body: `
-## Theme object
-- \`id\`: keep the id of a theme you edit; omit it (or use a new string) for a new theme.
-- \`name\` (required, up to 200 characters) and \`description\` (optional, up to 1000).
-- \`enabled\`: boolean. Themes later in the list win over earlier ones.
-- \`sites\`: "any" or an array of ${SITE_IDS.map((id) => `"${id}"`).join(", ")}.
-- \`pages\`: "any" or an array of ${PAGE_TYPES.map((id) => `"${id}"`).join(", ")} (post page, creator page, post lists, the artists list, search results, anything else).
-- \`vars\`: {"--name": "value"}. Values must not contain { } ; < > or "/*". The known variables map onto the site and the script's UI:
-${vars}
-  Any other custom property is written on <html> as is, for use in your CSS.
-- \`css\`: plain CSS, at most ${MAX_THEME_BYTES / 1024} KB per theme. Every top-level selector is prefixed with the theme's scope (html[data-kdl-site="..."][data-kdl-page="..."]), so write site selectors as they are; :root rules apply to that <html>. Rules inside @media, @supports, @container and @layer are scoped too; @keyframes, @font-face and @property stay global. Plain rules already beat the site's, so use !important only against inline styles.
-- \`transforms\`: array of {"selector", "action", "arg"?, "pages"?}, actions: ${TRANSFORM_ACTIONS.map((a) => `"${a}"`).join(", ")}. hide = display:none; sticky = position:sticky with arg as the top offset ("0", "3rem"); remove = remove the node; addClass = add the classes in arg; setAttr = arg "name=value" (on* attributes and javascript: are refused); moveBefore / moveInto = move the node before / into the first match of the selector in arg; wrap = wrap in div.kdl-restyle-wrap plus the classes in arg; setText = replace the text with arg. Prefer CSS when CSS can do it.
-- Never write a "script" field: scripts are not accepted from this pack.
-
-## Selectors you can rely on
-- Page state on <html>: data-kdl-site (kemono, coomer, pawchive), data-kdl-page (the page types above).
-- Site layout: .global-sidebar, .content-wrapper > .header (top bar), #main > .site-section, .card-list__items > article.post-card (post cards; a.user-card for creators), .user-header (creator banner), ul.tabs, .post__header, .post__title, .post__body, .post__content, .post__files, .post__thumbnail, .post__attachments, footer.post__footer > .post__comments, .comment, #post-tags, .global-footer.
-- The script's controls in the page: #kdl-fixed-controls (floating buttons), .post-card-download-controls (buttons on post cards), .kdl-quick-fav-btn, .kdl-scope (wrapper of every inline widget; set --kdl-* tokens on it).
-- Dialogs, panels and toasts live in a shadow root (#kdl-root) that page CSS cannot reach: restyle them only through the variables above, which are passed into it.
-- The script's UI tokens (set by the variables above, or directly on .kdl-scope): --kdl-background, --kdl-foreground, --kdl-card, --kdl-popover, --kdl-primary, --kdl-primary-foreground, --kdl-secondary, --kdl-muted, --kdl-muted-foreground, --kdl-accent, --kdl-border, --kdl-input, --kdl-ring, --kdl-destructive, --kdl-success, --kdl-warning, --kdl-radius, --kdl-font.
-
-## Fields in "settings"
-- \`themes\`: array of theme objects, at most ${MAX_THEMES}. Each one with a known id updates that theme; any other is added as a new theme. Themes you leave out stay as they are (to turn one off, return it with "enabled": false), so return only the themes you create or change.
-- \`presets\`: {"<preset id>": boolean} switches the built-in presets on or off. Presets:
-${presets}`,
-      example: { themes: [{ name: "Midnight blue", enabled: true, sites: "any", pages: "any", vars: { "--kdl-site-bg": "#0b1020", "--kdl-site-surface": "#141a2e", "--kdl-site-accent": "#6ea8ff", "--kdl-radius": "12px" }, css: ".global-footer { display: none; }", transforms: [] }] }
-    });
-  }
-  const themesPack = registerAiPack({
-    id: "themes",
-    order: 20,
-    title: () => t("ai.pack.themes"),
-    fields: () => [
-      {
-        key: "themes",
-        get: () => userThemes().map(shareable),
-        set: (value) => {
-          const themes = prepareThemes(value);
-          if (!themes) return false;
-          themes.forEach((theme) => saveTheme(theme));
-          return true;
-        }
-      },
-      {
-        key: "presets",
-        get: () => Object.fromEntries(getThemes().filter((theme) => theme.origin === "builtin").map((theme) => [theme.id, theme.enabled])),
-        set: (value) => {
-          if (!isObject$1(value)) return false;
-          const entries2 = Object.entries(value);
-          if (!entries2.every(([id, on]) => isBuiltin(id) && typeof on === "boolean")) return false;
-          entries2.forEach(([id, on]) => setThemeEnabled(id, on));
-          return true;
-        }
-      }
-    ],
-    systemPrompt: prompt$3
-  });
-  const COMMENT_LAYOUTS = ["list", "grid", "carousel"];
-  const LANGUAGE = /^(auto|[a-z]{2,3}(-[A-Za-z0-9]{2,8})?)$/;
-  const SIDEBAR_SECTION = "(?:s\\d{1,2}|h:[\\w.!~*'()%-]{1,500})";
-  const SIDEBAR_SECTIONS = new RegExp(`^(?:${SIDEBAR_SECTION}(?: ${SIDEBAR_SECTION}){0,30})?$`);
-  const isCount = (value) => typeof value === "number" && Number.isInteger(value) && value >= 0;
-  function storedNumber(key, fallback) {
-    return {
-      get: () => readStored(key, fallback),
-      set: (value) => isCount(value) && (writeStored(key, value), true)
-    };
-  }
-  function storedBoolean(key) {
-    return {
-      get: () => readStored(key, false) === true,
-      set: (value) => typeof value === "boolean" && (writeStored(key, value), true)
-    };
-  }
-  const PLAYER_RATE = (v2) => v2 >= 0.25 && v2 <= 4;
-  function playerEntries() {
-    const key = (name) => `kui.player.${name}`;
-    const number = (name, fallback, ok) => ({
-      get: () => readStored(key(name), fallback),
-      set: (value) => typeof value === "number" && Number.isFinite(value) && ok(value) && (writeStored(key(name), value), true)
-    });
-    const entries2 = {
-      [key("volume")]: number("volume", 1, (v2) => v2 >= 0 && v2 <= 1),
-      [key("rate")]: number("rate", 1, PLAYER_RATE),
-      [key("seekStep")]: number("seekStep", 10, (v2) => v2 >= 1 && v2 <= 120)
-    };
-    for (const name of ["muted", "loop", "autoplay", "gestures", "rememberPosition", "captions"]) entries2[key(name)] = storedBoolean(key(name));
-    entries2[key("gestures")].get = () => readStored(key("gestures"), true) !== false;
-    return entries2;
-  }
-  function storedOrder(key, ids) {
-    return {
-      get: () => {
-        const value = readStored(key, []);
-        return Array.isArray(value) ? value : [];
-      },
-      set: (value) => {
-        if (!Array.isArray(value) || value.some((id) => !ids.includes(id)) || new Set(value).size !== value.length) return false;
-        writeStored(key, value);
-        return true;
-      }
-    };
-  }
-  function themesEntry(key) {
-    return {
-      get: () => themesPack.fields().find((f) => f.key === key).get(),
-      set: (value) => themesPack.fields().find((f) => f.key === key).set(value) === true
-    };
-  }
-  function interfaceEntries() {
-    return {
-      [KUI_STORAGE_KEYS.EMBED_RULES]: {
-        get: () => kuiState.embedRules,
-        set: (value) => {
-          const rules2 = parseEmbedRules(value, true);
-          if (!rules2) return false;
-          setEmbedRules(rules2);
-          return true;
-        }
-      },
-      [KUI_STORAGE_KEYS.COMMENTS_LAYOUT]: {
-        get: () => readStored(KUI_STORAGE_KEYS.COMMENTS_LAYOUT, "list"),
-        set: (value) => typeof value === "string" && COMMENT_LAYOUTS.includes(value) && (writeStored(KUI_STORAGE_KEYS.COMMENTS_LAYOUT, value), true)
-      },
-      [KUI_STORAGE_KEYS.COMMENTS_LIMIT]: storedNumber(KUI_STORAGE_KEYS.COMMENTS_LIMIT, 20),
-      [KUI_STORAGE_KEYS.COMMENTS_LIST_LIMIT]: storedNumber(KUI_STORAGE_KEYS.COMMENTS_LIST_LIMIT, 4),
-      [KUI_STORAGE_KEYS.VERBOSE_DEBUG]: {
-        get: () => kuiState.isVerboseDebugEnabled,
-        set: (value) => typeof value === "boolean" && (setVerboseDebugMode(value), true)
-      },
-      [KUI_STORAGE_KEYS.LENS_PANEL_OPEN]: storedBoolean(KUI_STORAGE_KEYS.LENS_PANEL_OPEN),
-      ...playerEntries(),
-      [LANG_SETTING_KEY]: {
-        get: () => readStored(LANG_SETTING_KEY, "auto") || "auto",
-        set: (value) => typeof value === "string" && LANGUAGE.test(value) && (setLanguageSetting(value), true)
-      },
-      // Folded sidebar sections by their first link: "h:%2Faccount h:%2Fimporter" (older files: places, "s1 s3")
-      "ui.sidebar.collapsed": {
-        get: () => String(readStored("ui.sidebar.collapsed", "") || ""),
-        set: (value) => typeof value === "string" && SIDEBAR_SECTIONS.test(value.trim()) && (writeStored("ui.sidebar.collapsed", value.trim()), true)
-      },
-      "ui.sidebar.width": {
-        get: () => readStored("ui.sidebar.width", 192),
-        set: (value) => isCount(value) && value >= 176 && value <= 320 && (writeStored("ui.sidebar.width", value), true)
-      },
-      // Folded blocks on creator pages
-      ...Object.fromEntries(["announcements", "tags", "links"].map((id) => {
-        const key = modKey("creators.overview", `collapsed.${id}`);
-        return [key, storedBoolean(key)];
-      })),
-      [modKey("creators.similar", "collapsed")]: storedBoolean(modKey("creators.similar", "collapsed")),
-      // Post page block order (the creator page orders are module settings); the older creator keys are still
-      // read while their module setting was never touched
-      "postBlocks.order": storedOrder("postBlocks.order", ["downloads", "content", "files", "videos"]),
-      "creatorOverview.order": storedOrder("creatorOverview.order", ["announcements", "tags", "links"]),
-      "creatorBlocks.order": storedOrder("creatorBlocks.order", ["similar", "overview", "posts"]),
-      // Themes. Scripts are never exported; a restored theme keeps the script it already has here
-      "restyle.userThemes": themesEntry("themes"),
-      "restyle.builtins": themesEntry("presets")
-    };
-  }
-  function moduleEntries() {
-    const entries2 = {};
-    getModules().forEach((mod) => {
-      if (!mod.locked) {
-        entries2[modKey(mod.id, "enabled")] = {
-          get: () => isModuleEnabled(mod.id),
-          set: (value) => typeof value === "boolean" && (setModuleEnabled(mod.id, value), true)
-        };
-      }
-      (mod.settings ?? []).forEach((def) => {
-        entries2[modKey(mod.id, def.key)] = {
-          get: () => getModuleSetting(mod.id, def.key),
-          set: (value) => {
-            if (typeof value !== typeof def.default) return false;
-            if (typeof value === "number" && !Number.isFinite(value)) return false;
-            if (def.type === "select" && def.options && !def.options.some((o) => o.value === value)) return false;
-            setModuleSetting(mod.id, def.key, value);
-            return true;
-          }
-        };
-      });
-    });
-    return entries2;
-  }
-  const allEntries = () => ({ ...interfaceEntries(), ...moduleEntries() });
-  function exportExtraSettings() {
-    return Object.fromEntries(Object.entries(allEntries()).map(([key, entry]) => [key, entry.get()]));
-  }
-  function importExtraSettings(data) {
-    const applied = [];
-    Object.entries(allEntries()).forEach(([key, entry]) => {
-      if (!Object.prototype.hasOwnProperty.call(data, key)) return;
-      try {
-        if (entry.set(data[key])) applied.push(key);
-      } catch {
-      }
-    });
-    return applied;
-  }
-  const SECRET_SETTING_KEYS = ["sessionCookie", "geminiApiKey", "openaiApiKey", "deeplApiKey"];
-  const isSecretSetting = (key) => SECRET_SETTING_KEYS.includes(key);
-  const SETTING_CHOICES = {
-    imageTranslateErase: ["patch", "hull"],
-    imageTranslateAlign: ["auto", "left", "center", "right"],
-    imageTranslateVertical: ["auto", "keep", "horizontal"],
-    imageTranslateSharpness: [1, 2, 3],
-    translationProvider: ["none", "gemini", "openai", "deepl", "yandex", "google", "lara", "deeplfree"],
-    deeplApiTier: ["free", "pro"],
-    downloadPanelPosition: ["bottom-right", "bottom-left", "top-right", "top-left", "bottom-center"],
-    bulkDownloadMode: ["single", "multiple"],
-    apiCacheLifetime: ["off", "short", "normal", "long"],
-    zipCompressionLevel: [0, 1, 4, 6, 9]
-  };
-  const SETTING_RANGES = {
-    maxConcurrentFileDownloadsInZip: [1, 10],
-    maxConcurrentOperations: [1, 5],
-    maxConcurrentIndividualDownloads: [1, 10],
-    downloadRetryCount: [0, 5],
-    downloadRetryDelay: [500, Infinity],
-    zipFileDownloadTimeout: [1e4, Infinity],
-    cacheDurationHours: [0, Infinity],
-    imageTranslateMinPx: [0, 32],
-    imageTranslateLineSpacing: [0.8, 2],
-    imageTranslateHullPadding: [0, 2],
-    imageTranslateOutline: [0, 8],
-    imageTranslateMangaGrowth: [1, 2.5]
-  };
-  const MAX_TEMPLATE_LENGTH = 500;
-  const MAX_TEXT_LENGTH = 5e3;
-  const MAX_LIST = 200;
-  const isPlainObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-  function isValidSetting(key, value) {
-    if (!Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, key)) return false;
-    const k = key;
-    const fallback = DEFAULT_SETTINGS[k];
-    const choices = SETTING_CHOICES[k];
-    if (choices) return choices.includes(value);
-    if (k === "savedFileNameTemplates") {
-      return Array.isArray(value) && value.length <= MAX_LIST && new Set(value.map((item2) => isPlainObject(item2) ? item2.name : item2)).size === value.length && value.every((item2) => isPlainObject(item2) && typeof item2.name === "string" && item2.name.trim() !== "" && item2.name.length <= 200 && typeof item2.template === "string" && item2.template.trim() !== "" && item2.template.length <= MAX_TEMPLATE_LENGTH);
-    }
-    if (k === "ignoredFileExtensions") {
-      return Array.isArray(value) && value.length <= MAX_LIST && value.every((item2) => typeof item2 === "string" && /^\.?[A-Za-z0-9]{1,16}$/.test(item2.trim()));
-    }
-    if (typeof fallback === "number") {
-      if (typeof value !== "number" || !Number.isFinite(value)) return false;
-      const range2 = SETTING_RANGES[k];
-      return !range2 || value >= range2[0] && value <= range2[1];
-    }
-    if (typeof fallback === "string") {
-      if (typeof value !== "string") return false;
-      const max = /Template$/.test(k) ? MAX_TEMPLATE_LENGTH : MAX_TEXT_LENGTH;
-      if (value.length > max) return false;
-      return !/Template$/.test(k) || value.trim() !== "";
-    }
-    return typeof value === typeof fallback && Array.isArray(value) === Array.isArray(fallback);
-  }
-  const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
-  function scriptVersion() {
-    return "2.2.23";
-  }
-  const state$1 = {
-    settings: { ...DEFAULT_SETTINGS }
-  };
-  const appState = {
-    globalMediaCounter: 0,
-    cachedPostFiles: null,
-    originalPostContentHTML: null,
-    downloadQueue: [],
-    isQueueProcessing: false,
-    activeOperations: 0,
-    selectedPostIds: /* @__PURE__ */ new Set(),
-    translationCache: {},
-    favoritedArtists: /* @__PURE__ */ new Set(),
-    favoritedPosts: /* @__PURE__ */ new Set(),
-    favoritesFetched: false,
-    queueIndicatorElement: null
-  };
-  let settingsLoadPromise = null;
-  async function _loadSettingsAsync() {
-    const loadedSettings = {};
-    const keys = Object.keys(DEFAULT_SETTINGS);
-    const values = await Promise.all(
-      keys.map((key) => readStored(key, DEFAULT_SETTINGS[key]))
-    );
-    for (let i2 = 0; i2 < keys.length; i2++) {
-      const key = keys[i2];
-      loadedSettings[key] = values[i2];
-    }
-    state$1.settings = { ...DEFAULT_SETTINGS, ...loadedSettings };
-    if (!state$1.settings.fileNameTemplate || !state$1.settings.fileNameTemplate.trim()) {
-      state$1.settings.fileNameTemplate = DEFAULT_SETTINGS.fileNameTemplate;
-    }
-    migrateMergedSettings();
-    debugLog("Settings loaded");
-  }
-  function getSettings() {
-    if (!settingsLoadPromise) {
-      settingsLoadPromise = _loadSettingsAsync();
-    }
-    return settingsLoadPromise;
-  }
-  async function saveSetting(key, value) {
-    writeStored(key, value);
-    state$1.settings[key] = value;
-  }
-  const SETTINGS_FORMAT = "kdl-settings";
-  const SETTINGS_FORMAT_VERSION = 2;
-  async function buildBackup(kind) {
-    await getSettings();
-    const settings2 = JSON.parse(JSON.stringify({ ...state$1.settings, ...exportExtraSettings() }));
-    if (kind === "safe") SECRET_SETTING_KEYS.forEach((key) => delete settings2[key]);
-    const containsSecrets = kind === "full";
-    return {
-      format: SETTINGS_FORMAT,
-      version: SETTINGS_FORMAT_VERSION,
-      kind,
-      script: scriptVersion(),
-      exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      containsSecrets,
-      note: containsSecrets ? "FULL BACKUP: contains your site session cookie and translation API keys. Keep it private; do not share it." : "Shareable: session cookie and API keys are removed. Importing it keeps the keys already set in the browser.",
-      settings: settings2
-    };
-  }
-  async function exportBackup(kind) {
-    const json = JSON.stringify(await buildBackup(kind), null, 2);
-    const name = kind === "full" ? "kemono-downloader-backup-PRIVATE" : "kemono-downloader-settings-shareable";
-    saveBlob(new Blob([json], { type: "application/json;charset=utf-8" }), `${name}-${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.json`, true);
-  }
-  const isObject = (value) => !!value && typeof value === "object" && !Array.isArray(value);
-  function inspectImport(jsonString) {
-    let data;
-    try {
-      data = JSON.parse(jsonString);
-    } catch {
-      throw new Error(t("settings.import.notJson"));
-    }
-    if (!isObject(data)) throw new Error(t("settings.import.notSettings"));
-    const plan = (kind, values = {}) => {
-      const knownKeys = /* @__PURE__ */ new Set([...Object.keys(DEFAULT_SETTINGS), ...Object.keys(exportExtraSettings())]);
-      const known2 = Object.keys(values).filter((key) => knownKeys.has(key));
-      return {
-        kind,
-        data,
-        values,
-        script: typeof data.script === "string" ? data.script : void 0,
-        exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : void 0,
-        known: known2.length,
-        secrets: kind === "safe" ? 0 : known2.filter(isSecretSetting).length
-      };
-    };
-    if (data.format === SETTINGS_FORMAT) {
-      if (typeof data.version !== "number" || data.version > SETTINGS_FORMAT_VERSION) throw new Error(t("settings.import.newerVersion"));
-      if (!isObject(data.settings)) throw new Error(t("settings.import.notSettings"));
-      return plan(data.kind === "safe" ? "safe" : "full", data.settings);
-    }
-    if (isAiPackData(data)) return plan("ai");
-    if (data.format === "kdl-theme") return plan("theme");
-    const legacy2 = plan("legacy", data);
-    if (!legacy2.known) throw new Error(t("settings.import.notSettings"));
-    return legacy2;
-  }
-  async function applyBackup(plan) {
-    if (plan.kind === "ai" || plan.kind === "theme") throw new Error(t("settings.import.notSettings"));
-    await getSettings();
-    const values = "translationLanguage" in plan.values && !("imageTranslateLanguage" in plan.values) ? { ...plan.values, imageTranslateLanguage: plan.values.translationLanguage } : plan.values;
-    const applied = [];
-    for (const key of Object.keys(DEFAULT_SETTINGS)) {
-      if (!Object.prototype.hasOwnProperty.call(values, key)) continue;
-      if (plan.kind === "safe" && isSecretSetting(key)) continue;
-      const value = values[key];
-      if (isValidSetting(key, value) || key === "fileNameTemplate" && value === "") {
-        await saveSetting(key, value);
-        applied.push(key);
-      }
-    }
-    settingsLoadPromise = null;
-    await getSettings();
-    syncSessionKey();
-    setDebugMode(state$1.settings.enableDebugLogging);
-    applied.push(...importExtraSettings(values));
-    const skipped = Object.keys(values).filter((key) => !applied.includes(key) && !(plan.kind === "safe" && isSecretSetting(key)));
-    return { applied, skipped };
-  }
-  const SESSION_MIGRATED_KEY = "kdl_session_key_migrated";
-  function normalizeSessionCookie(raw) {
-    const value = raw.trim();
-    if (!value) return "";
-    return value.includes("=") ? value : `session=${value}`;
-  }
-  function sessionKeyFromCookie(cookie) {
-    var _a, _b;
-    return ((_b = (_a = /(?:^|;\s*)session=([^;]*)/.exec(cookie)) == null ? void 0 : _a[1]) == null ? void 0 : _b.trim()) ?? "";
-  }
-  function syncSessionKey() {
-    const key = sessionKeyFromCookie(state$1.settings.sessionCookie || "");
-    if (kuiState.sessionKey !== key) setSessionKey(key);
-  }
-  async function setSession(raw) {
-    await saveSetting("sessionCookie", normalizeSessionCookie(raw));
-    syncSessionKey();
-  }
-  async function setDebug(enabled2) {
-    await saveSetting("enableDebugLogging", enabled2);
-    setDebugMode(enabled2);
-    if (!enabled2) setVerboseDebugMode(false);
-  }
-  function migrateMergedSettings() {
-    if (!readStored("imageTranslateLanguage", "")) {
-      const shared = readStored("translationLanguage", "") || DEFAULT_SETTINGS.imageTranslateLanguage;
-      state$1.settings.imageTranslateLanguage = shared;
-      writeStored("imageTranslateLanguage", shared);
-    }
-    if (!readStored(SESSION_MIGRATED_KEY, false)) {
-      const oldKey = kuiState.sessionKey.trim();
-      const cookie = (state$1.settings.sessionCookie || "").trim();
-      if (oldKey && !sessionKeyFromCookie(cookie)) {
-        const keyCookie = normalizeSessionCookie(oldKey);
-        state$1.settings.sessionCookie = cookie ? `${cookie}; ${keyCookie}` : keyCookie;
-        writeStored("sessionCookie", state$1.settings.sessionCookie);
-      }
-      writeStored(SESSION_MIGRATED_KEY, true);
-    }
-    syncSessionKey();
-    if (state$1.settings.enableDebugLogging !== kuiState.isDebugModeEnabled) {
-      const enabled2 = state$1.settings.enableDebugLogging || kuiState.isDebugModeEnabled;
-      state$1.settings.enableDebugLogging = enabled2;
-      writeStored("enableDebugLogging", enabled2);
-      setDebugMode(enabled2);
-    }
-  }
-  async function resetSettings() {
-    await getSettings();
-    for (const key of Object.keys(DEFAULT_SETTINGS)) {
-      if (key === "sessionCookie") continue;
-      await saveSetting(key, JSON.parse(JSON.stringify(DEFAULT_SETTINGS[key])));
-    }
-    setDebugMode(false);
-    setVerboseDebugMode(false);
-    kuiState.isPreloadEnabled = false;
-    writeStored(KUI_STORAGE_KEYS.PRELOAD_IMAGES, false);
-    kuiState.isHideEmptySectionsEnabled = true;
-    writeStored(KUI_STORAGE_KEYS.HIDE_EMPTY_SECTIONS, true);
-    writeStored(KUI_STORAGE_KEYS.GRID_SIZE, "180");
-  }
   const debugModule = {
     init() {
       if (document.getElementById("kui-debugger")) return;
@@ -13296,7 +13436,7 @@ ${presets}`,
     // The sites have their own ad switch (Pawchive: account settings); this one stays out of sight. Typing the
     // command from ADBLOCK_COMMAND into the Settings search shows its switch (see ui/settings/dialog.ts)
     hidden: true,
-    styles: () => css$1({ [AD_SELECTORS]: { display: "none !important" } }),
+    styles: () => css({ [AD_SELECTORS]: { display: "none !important" } }),
     mount() {
       setPopunderBlocked(true);
     },
@@ -14150,25 +14290,25 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     };
   }
   const sections = /* @__PURE__ */ new Map();
-  const listeners$2 = /* @__PURE__ */ new Set();
+  const listeners$1 = /* @__PURE__ */ new Set();
   function registerSettingsSection(section2) {
     sections.set(section2.id, section2);
-    listeners$2.forEach((fn) => fn());
+    listeners$1.forEach((fn) => fn());
     return () => {
       if (sections.get(section2.id) !== section2) return;
       sections.delete(section2.id);
-      listeners$2.forEach((fn) => fn());
+      listeners$1.forEach((fn) => fn());
     };
   }
   function getSettingsSections(placement = "tab") {
     return [...sections.values()].filter((s) => (s.placement ?? "tab") === placement).sort((a, b) => (a.order ?? 50) - (b.order ?? 50) || a.title.localeCompare(b.title));
   }
   function onSettingsSectionsChange(listener) {
-    listeners$2.add(listener);
-    return () => listeners$2.delete(listener);
+    listeners$1.add(listener);
+    return () => listeners$1.delete(listener);
   }
   const STYLE_ID$4 = "kdl-settings-styles";
-  const settingsStyles = css$1({
+  const settingsStyles = css({
     ".kdl-settings": { height: "min(760px, calc(calc(100 * var(--kdl-vh, 1vh)) - 32px))" },
     ".kdl-settings [hidden]": { display: "none !important" },
     ".kdl-settings .kdl-ui-dialog__body": { display: "flex", flexDirection: "column" },
@@ -15156,9 +15296,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   const EVICT_DELAY_MS = 3e3;
   const memory$1 = /* @__PURE__ */ new Map();
   let memoryBytes = 0;
-  const lookups = /* @__PURE__ */ new Map();
-  const network = /* @__PURE__ */ new Map();
-  const listeners$1 = /* @__PURE__ */ new Map();
+  const flights = /* @__PURE__ */ new Map();
   let generation$1 = 0;
   let dbPromise$2;
   let evictTimer = null;
@@ -15357,25 +15495,6 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     void persist(entry, version);
     return entry;
   }
-  function notify$1(key, data) {
-    const set = listeners$1.get(key);
-    listeners$1.delete(key);
-    set == null ? void 0 : set.forEach((listener) => {
-      try {
-        listener(data);
-      } catch {
-      }
-    });
-  }
-  function revalidate(options, policy, old) {
-    const version = generation$1;
-    const valid2 = options.validate || defaultValid;
-    void share(network, options.key, options.load).then((data) => {
-      const entry = store(options.key, options.url ?? options.key, policy, data, valid2, version);
-      if (entry && entry.sig !== old.sig) notify$1(options.key, data);
-      else listeners$1.delete(options.key);
-    }, () => listeners$1.delete(options.key));
-  }
   function withSignal(promise, signal) {
     if (!signal) return promise;
     if (signal.aborted) return Promise.reject(abortError());
@@ -15395,43 +15514,62 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     });
   }
   function cached$1(options) {
+    var _a;
     const url = options.url ?? options.key;
     const policy = options.policy || policyFor(url);
+    if ((_a = options.signal) == null ? void 0 : _a.aborted) return Promise.reject(abortError());
+    const key = (policy.ttl > 0 ? "public " : "session ") + options.key;
+    const flight = flights.get(key) ?? { url, jobs: /* @__PURE__ */ new Map(), listeners: /* @__PURE__ */ new Set() };
+    flights.set(key, flight);
+    const version = generation$1;
+    const active2 = () => flights.get(key) === flight;
+    const release2 = () => {
+      if (!flight.jobs.size && active2()) flights.delete(key);
+    };
+    const fetchOnce = (cacheable) => {
+      const task = share(flight.jobs, "network", async () => {
+        const data = await options.load();
+        if (cacheable && active2()) {
+          const entry = store(options.key, url, policy, data, options.validate || defaultValid, version);
+          if (entry && flight.listeners.size) {
+            for (const listener of flight.listeners) {
+              try {
+                listener(entry);
+              } catch {
+              }
+            }
+          }
+        }
+        return data;
+      });
+      task.then(release2, release2);
+      return task;
+    };
     const lookup = async () => {
       try {
         await getSettings();
       } catch {
       }
       const scale = multiplier();
-      if (scale <= 0 || policy.ttl <= 0) return share(network, options.key, options.load);
-      const version = generation$1;
-      const entry = await read(options.key);
+      if (scale <= 0 || policy.ttl <= 0 || !active2()) return fetchOnce(false);
+      const entry = await share(flight.jobs, "read", () => read(options.key));
       if (entry) {
         const age = Date.now() - entry.saved;
         if (age >= 0 && age < entry.ttl * scale) return entry.data;
         if (options.allowStale !== false && entry.stale > 0 && age >= 0 && age < (entry.ttl + entry.stale) * scale) {
-          revalidate(options, policy, entry);
+          const update = options.onUpdate;
+          if (update) flight.listeners.add((fresh) => {
+            var _a2;
+            if (!((_a2 = options.signal) == null ? void 0 : _a2.aborted) && entry.sig !== fresh.sig) update(fresh.data);
+          });
+          void fetchOnce(true).catch(() => void 0);
           return entry.data;
         }
       }
-      const data = await share(network, options.key, options.load);
-      store(options.key, url, policy, data, options.validate || defaultValid, version);
-      return data;
+      return fetchOnce(true);
     };
-    const lookupKey = `${options.allowStale === false ? "strict" : "swr"} ${options.key}`;
-    const { onUpdate, key } = options;
-    if (onUpdate) {
-      if (!listeners$1.has(key)) listeners$1.set(key, /* @__PURE__ */ new Set());
-      listeners$1.get(key).add(onUpdate);
-    }
-    const result = share(lookups, lookupKey, lookup);
-    if (onUpdate) {
-      const drop2 = () => {
-        var _a;
-        if (!network.has(key)) (_a = listeners$1.get(key)) == null ? void 0 : _a.delete(onUpdate);
-      };
-      result.then(drop2, drop2);
-    }
+    const result = lookup();
+    result.then(release2, release2);
     return withSignal(result, options.signal);
   }
   function normalizeJson(response) {
@@ -15468,6 +15606,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   }
   async function invalidateApiCache(match) {
     generation$1++;
+    for (const [key, flight] of flights) if (match(flight.url)) flights.delete(key);
     for (const [key, entry] of [...memory$1]) if (match(entry.url)) forget$2(key);
     try {
       const db = await database$1();
@@ -15486,9 +15625,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     generation$1++;
     memory$1.clear();
     memoryBytes = 0;
-    lookups.clear();
-    network.clear();
-    listeners$1.clear();
+    flights.clear();
     try {
       const db = await database$1();
       if (!db) return;
@@ -15900,10 +16037,10 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     const wanted = resolveLanguage$1();
     const needed = wanted !== "en" && !localPack(wanted);
     if (!force && !needed && last2 && Date.now() - last2.checkedAt < CHECK_INTERVAL_MS$1) return Promise.resolve(last2);
-    running$2 ?? (running$2 = run$4(wanted).finally(() => running$2 = null));
+    running$2 ?? (running$2 = run$5(wanted).finally(() => running$2 = null));
     return running$2;
   }
-  async function run$4(code) {
+  async function run$5(code) {
     const stamp = Date.now();
     const finish = (status2) => {
       const full = { checkedAt: stamp, ...status2 };
@@ -16401,7 +16538,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       );
     }
   });
-  const progressBarStyles = css$1({
+  const progressBarStyles = css({
     ".kdl-dl": {
       display: "flex",
       flexDirection: "column",
@@ -19846,7 +19983,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     });
     return open$1;
   }
-  function run$3(mode, body2) {
+  function run$4(mode, body2) {
     return database().then(
       (db) => new Promise((resolve) => {
         if (!db) {
@@ -19877,9 +20014,9 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   }
   async function getStored(hash, settings2) {
     if (!hash || !settings2.persistCache) return null;
-    const entry = await run$3("readonly", (store2) => store2.get(hash)) ?? null;
+    const entry = await run$4("readonly", (store2) => store2.get(hash)) ?? null;
     if (!entry || entry.languages !== languagesOf(settings2)) return null;
-    void run$3("readwrite", (store2) => store2.put({ ...entry, used: Date.now() }));
+    void run$4("readwrite", (store2) => store2.put({ ...entry, used: Date.now() }));
     return entry.result;
   }
   async function putStored(hash, result, settings2) {
@@ -19891,24 +20028,24 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       bytes: weigh(result),
       used: Date.now()
     };
-    await run$3("readwrite", (store2) => store2.put(entry));
+    await run$4("readwrite", (store2) => store2.put(entry));
     await evict$1(settings2.cacheBytes);
   }
   async function evict$1(budget) {
-    const all2 = await run$3("readonly", (store2) => store2.getAll()) ?? [];
+    const all2 = await run$4("readonly", (store2) => store2.getAll()) ?? [];
     let total2 = all2.reduce((sum, entry) => sum + entry.bytes, 0);
     if (total2 <= budget) return;
     for (const entry of [...all2].sort((a, b) => a.used - b.used)) {
       if (total2 <= budget) break;
       total2 -= entry.bytes;
-      await run$3("readwrite", (store2) => store2.delete(entry.hash));
+      await run$4("readwrite", (store2) => store2.delete(entry.hash));
     }
   }
   async function clearStored() {
-    await run$3("readwrite", (store2) => store2.clear());
+    await run$4("readwrite", (store2) => store2.clear());
   }
   async function storedStats() {
-    const all2 = await run$3("readonly", (store2) => store2.getAll()) ?? [];
+    const all2 = await run$4("readonly", (store2) => store2.getAll()) ?? [];
     return { entries: all2.length, bytes: all2.reduce((sum, entry) => sum + entry.bytes, 0) };
   }
   const LENS_DEFAULTS = {
@@ -21079,7 +21216,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     });
     attrChanges.clear();
   }
-  let mounted = false;
+  let mounted$1 = false;
   const SCOPE_SELECTOR = () => SITE_SCOPES.join(", ");
   function translateAdded(mutations) {
     if (getLanguage() === "en") return;
@@ -21140,7 +21277,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     after: ["kui.post", "downloader.post", "downloader.creator"],
     setup() {
       onLanguageChange(() => {
-        if (!mounted) return;
+        if (!mounted$1) return;
         restoreSite();
         translateSite();
       });
@@ -21152,7 +21289,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       observer$2.observe(document.documentElement, { childList: true, subtree: true });
     },
     mount(ctx) {
-      mounted = true;
+      mounted$1 = true;
       observer$2 == null ? void 0 : observer$2.disconnect();
       translateSite();
       observer$2 = new MutationObserver(translateAdded);
@@ -21164,14 +21301,14 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     },
     update: translateSite,
     unmount() {
-      mounted = false;
+      mounted$1 = false;
       restoreSite();
     },
     // The snapshot is cloned synchronously right after this hook: put the translation back in a microtask, before
     // the next paint, so the sidebar (which the swap keeps) never shows English
     beforeSnapshot() {
       restoreSite();
-      queueMicrotask(() => mounted && translateSite());
+      queueMicrotask(() => mounted$1 && translateSite());
     }
   };
   const CREDENTIAL_LABEL = /(password|passwd|passcode|pass|pwd|pw|key|пароль|パスワード|暗証番号|密码|密碼|비밀번호|비번)\s*([:：=])/gi;
@@ -21961,7 +22098,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     const search2 = await session(url);
     return search2.search({ kind: "image" }, options);
   }
-  const lensSearchStyles = css$1({
+  const lensSearchStyles = css({
     ".kdl-ui-popover.kui-lens-ask": {
       width: "320px",
       padding: "12px"
@@ -22038,7 +22175,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     const [r, g, b] = channels2;
     return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
   }
-  async function run$2(btn, url, mode, text2 = "") {
+  async function run$3(btn, url, mode, text2 = "") {
     if (!url || btn.hasAttribute("data-loading")) return;
     const tab = openPendingTab(t("kui.lensSearch.waiting"));
     setButtonLoading(btn, true);
@@ -22061,7 +22198,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       button({ id, icon: icon2, variant: "secondary", size: "icon", ariaLabel: text2, className: "kui-action-btn", onClick: onClick2 }),
       { text: text2, side: options.side }
     );
-    const search2 = iconButton2((_a = options.ids) == null ? void 0 : _a.search, lensIcon(), t("kui.media.searchLens"), () => void run$2(search2, options.url(), "visual"));
+    const search2 = iconButton2((_a = options.ids) == null ? void 0 : _a.search, lensIcon(), t("kui.media.searchLens"), () => void run$3(search2, options.url(), "visual"));
     const ask = iconButton2((_b = options.ids) == null ? void 0 : _b.ask, "sparkles", t("kui.lensSearch.ask"));
     const question = input({ placeholder: t("kui.lensSearch.askPlaceholder"), ariaLabel: t("kui.lensSearch.ask"), autocomplete: "off" });
     const form = el("form", { className: "kui-lens-ask__form" }, [
@@ -22078,7 +22215,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      void run$2(ask, options.url(), "ai", question.value);
+      void run$3(ask, options.url(), "ai", question.value);
       asking.close();
     });
     form.addEventListener("keydown", (event) => {
@@ -22308,7 +22445,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     return panel;
   }
   const PANEL_WIDTH = "min(320px, calc(100vw - 32px))";
-  const lensPanelStyles = css$1({
+  const lensPanelStyles = css({
     // Styled like a kit popover / sheet, but non-modal: the picture behind it redraws live
     ".kui-lens-panel": {
       position: "absolute",
@@ -24166,7 +24303,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     backdrop: ["none", "aurora", "sunset", "ocean", "nebula", "dots", "grid", "image"]
   };
   const bar$1 = (width, opacity = 0.6) => ({ height: "4px", width, borderRadius: "2px", background: "currentColor", opacity });
-  const styles$8 = css$1({
+  const styles$8 = css({
     ".kdl-ap": { display: "flex", flexDirection: "column", gap: "16px" },
     ".kdl-ap__preview": { position: "sticky", top: "0", zIndex: 2, display: "flex", flexDirection: "column", gap: "8px", paddingBottom: "4px", background: "var(--kdl-background)" },
     ".kdl-ap__preview-head": { display: "flex", alignItems: "center", gap: "8px", minHeight: "28px" },
@@ -24907,6 +25044,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     try {
       if (state$1.settings.sessionCookie) await gmXmlhttpRequestWithRetries({ method, url: getApiUrl(apiUrl) });
       else await pageAccountRequest(method, apiUrl);
+      document.dispatchEvent(new Event("kdl:account-change"));
       const creatorPath = `/${service2}/user/${creatorId}`;
       void invalidateApiCache((url) => url.includes("/favorites") || url.includes(`${creatorPath}/profile`) || !!postId && url.includes(`${creatorPath}/post/${postId}`));
       if (isFavorited) {
@@ -24946,6 +25084,11 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       return pawchiveApiAdapter;
     }
     return kemonoApiAdapter;
+  }
+  let favoritesLoad = null;
+  function loadFavoritesOnce() {
+    if (!favoritesLoad) favoritesLoad = getApiAdapter().fetchUserFavorites().catch(() => false);
+    return favoritesLoad;
   }
   function getPostDetailsFromPage() {
     var _a, _b, _c, _d, _e, _f;
@@ -25307,7 +25450,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
     }
     appState.isQueueProcessing = false;
   }
-  const styles$7 = css$1({
+  const styles$7 = css({
     ".kdl-direct-download-list": { display: "flex", flexDirection: "column", gap: "8px", maxHeight: "calc(55 * var(--kdl-vh, 1vh))" },
     ".kdl-direct-download-link.kdl-ui-btn": { width: "100%", height: "auto", minHeight: "44px", justifyContent: "flex-start", whiteSpace: "normal", overflowWrap: "anywhere", textAlign: "left" }
   });
@@ -25905,7 +26048,7 @@ Error: ${reason}`);
     kdlContainer.setAttribute("aria-label", t("dl.post.groupLabel"));
     container2.appendChild(kdlContainer);
   }
-  const filePickerModalStyles = css$1({
+  const filePickerModalStyles = css({
     ".kdl-ov-picker__status": { fontSize: "14px", color: "var(--kdl-muted-foreground)" },
     ".kdl-ov-picker__status--error": { color: "var(--kdl-danger)" },
     ".kdl-ov-picker__toolbar": { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px", marginBottom: "12px" },
@@ -26236,7 +26379,7 @@ Error: ${reason}`);
       getApiAdapter().toggleFavorite(favBtn, "post", service2, creatorId, postId, updateCardFavoriteState);
     });
   }
-  const bulkPanelStyles = css$1({
+  const bulkPanelStyles = css({
     ".kdl-ov-bulkbar": {
       display: "flex",
       flexWrap: "wrap",
@@ -26439,7 +26582,7 @@ Error: ${reason}`);
     }
     updateSelectionState();
   }
-  const authorManagerModalStyles = css$1({
+  const authorManagerModalStyles = css({
     ".kdl-ui-sheet.kdl-ov-manager": { width: "min(720px, 100vw)", maxWidth: "none" },
     ".kdl-ov-manager .kdl-ui-dialog__body": {
       display: "flex",
@@ -27015,11 +27158,6 @@ Error: ${reason}`);
     beforeSnapshot: stripListInjections
   };
   let favoritesActive = false;
-  let favoritesLoad = null;
-  function loadFavoritesOnce() {
-    if (!favoritesLoad) favoritesLoad = getApiAdapter().fetchUserFavorites().catch(() => false);
-    return favoritesLoad;
-  }
   const FAV_ATTR = "data-kdl-fav";
   const NO_FAV = `:not([${FAV_ATTR}])`;
   const injectFavorites = serialRunner(
@@ -27689,7 +27827,7 @@ ${theme.script}`, cleanups: [] };
     setText: "themes.transform.hint.setText",
     sticky: "themes.transform.hint.sticky"
   };
-  const styles$6 = css$1({
+  const styles$6 = css({
     ".kdl-themes__toolbar": { display: "flex", flexWrap: "wrap", gap: "8px" },
     ".kdl-themes__list": { display: "flex", flexDirection: "column", gap: "2px" },
     ".kdl-themes__row": {
@@ -31887,7 +32025,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     return RE_GROUPABLE.test(first) ? first.toUpperCase() : "#";
   }
   const collator = new Intl.Collator(void 0, { sensitivity: "base", numeric: true });
-  function matches(item2, terms) {
+  function matches$1(item2, terms) {
     return terms.every((term) => item2.norm.includes(term) || item2.compact.includes(term.replace(/[\s_-]+/g, "")));
   }
   let ctxRef$6 = null;
@@ -32042,7 +32180,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
     let shown2 = 0;
     shownList = [];
     for (const item2 of list) {
-      const visible2 = (prefs.script === "all" || item2.script === prefs.script) && matches(item2, terms);
+      const visible2 = (prefs.script === "all" || item2.script === prefs.script) && matches$1(item2, terms);
       if (visible2) shownList.push(item2);
       flag(item2.node, HIDDEN_ATTR, !visible2);
       if (visible2) {
@@ -34831,26 +34969,95 @@ ${leaving}
       onReveal(enter);
     }
   };
+  function warmPostCreator(prefetch2) {
+    var _a;
+    const post2 = window.location.pathname;
+    const creator = (_a = /^(\/[^/]+\/user\/[^/]+)\/post\/[^/]+\/?$/.exec(post2)) == null ? void 0 : _a[1];
+    if (!creator) return () => {
+    };
+    let stopped = false;
+    let timer2;
+    let idle;
+    function cancel() {
+      window.clearTimeout(timer2);
+      if (idle !== void 0) window.cancelIdleCallback(idle);
+      idle = void 0;
+    }
+    function stop() {
+      stopped = true;
+      cancel();
+      document.removeEventListener("visibilitychange", schedule2);
+    }
+    function run2() {
+      idle = void 0;
+      if (stopped || document.hidden) return;
+      stop();
+      const connection = navigator.connection;
+      if (window.location.pathname !== post2 || !navigator.onLine || (connection == null ? void 0 : connection.saveData) || ["slow-2g", "2g", "3g"].includes((connection == null ? void 0 : connection.effectiveType) ?? "")) return;
+      for (const link of document.querySelectorAll(".post__user a[href], a.post__user-name[href], a.post__user-profile[href]")) {
+        if (link.target && link.target !== "_self" || link.matches("[download], [hx-get], [hx-post]") || link.closest('[hx-boost="false"]')) continue;
+        if (link.origin !== window.location.origin || link.search || link.hash || link.pathname.replace(/\/$/, "") !== creator) continue;
+        prefetch2(link);
+        break;
+      }
+    }
+    function schedule2() {
+      cancel();
+      if (document.hidden || stopped) return;
+      timer2 = window.setTimeout(() => {
+        if (window.requestIdleCallback) idle = window.requestIdleCallback(run2);
+        else run2();
+      }, 1200);
+    }
+    document.addEventListener("visibilitychange", schedule2);
+    schedule2();
+    return stop;
+  }
   const ID = "nav.prefetch";
   const FRESH_MS = 15e3;
-  const MAX_KEPT = 4;
+  const CREATOR_MS = 45e3;
+  const CREATOR = /^\/[\w-]+\/user\/[^/?]+\/?$/;
+  const MAX_KEPT = 6;
+  const FETCH_MS = 8e3;
   const MAX_LOADING = 2;
   const HOVER_MS = 110;
   const NOT_A_PAGE = /^\/(data|thumbnail|api|static|icons|banners)\/|\.[a-z0-9]{2,5}$/i;
   const HAS_EFFECT = /log-?out|sign-?out|delete|remove|revoke|unlink/i;
   const entries = /* @__PURE__ */ new Map();
+  let mounted = false;
+  const retryAfter = /* @__PURE__ */ new Map();
+  function invalidate() {
+    retryAfter.clear();
+    entries.forEach((entry) => entry.controller.abort());
+    entries.clear();
+  }
+  function reuseMs(page) {
+    const control = page.headers.get("cache-control") || "";
+    if (page.body.length > 1024 * 1024 || /no-store|private|no-cache/i.test(control)) return 0;
+    if (/\*|authorization|hx-current-url/i.test(page.headers.get("vary") || "")) return 0;
+    let command = false;
+    page.headers.forEach((_, name) => {
+      if (name.startsWith("hx-")) command = true;
+    });
+    if (command) return 0;
+    const age = control.match(/\bmax-age\s*=\s*"?(\d+)/i);
+    return age ? Math.min(CREATOR_MS, Number(age[1]) * 1e3) : CREATOR_MS;
+  }
   const keyOf$1 = (url) => url.pathname + url.search;
+  function matches(entry) {
+    return (!entry.source || entry.source === window.location.href) && (entry.cookies === void 0 || entry.cookies === document.cookie);
+  }
   function prune() {
     const now = Date.now();
     entries.forEach((entry, key) => {
-      if (now - entry.at > FRESH_MS) drop(key);
+      if (now - entry.at >= entry.lifetime || !matches(entry)) drop(key);
     });
     while (entries.size > MAX_KEPT) drop(entries.keys().next().value);
   }
   function drop(key) {
     const entry = entries.get(key);
     if (!entry) return;
-    if (entry.loading) entry.controller.abort();
+    if (!entry.claimed) entry.controller.abort();
     entries.delete(key);
   }
   function saveData() {
@@ -34888,33 +35095,64 @@ ${leaving}
     if (seen(link) || seen(document.body)) sharedWorld = true;
     return sharedWorld === true;
   }
-  function prefetch(link) {
+  function prefetchCreator(link) {
+    if (mounted && !document.hidden && !saveData()) prefetch(link, true);
+  }
+  function prefetch(link, background = false) {
     const url = pageUrl(link);
     if (!url || !sharesPageWorld(link)) return;
     const key = keyOf$1(url);
+    const creator = CREATOR.test(key);
+    if (background && !creator) return;
+    if (background && (retryAfter.get(key) ?? 0) > Date.now()) return;
     prune();
     if (entries.has(key)) return;
     let loading2 = 0;
     entries.forEach((entry2) => {
       if (entry2.loading) loading2++;
     });
-    if (loading2 >= MAX_LOADING) return;
+    if (loading2 >= (background ? 1 : MAX_LOADING)) return;
     const controller2 = new AbortController();
+    if (background) {
+      retryAfter.delete(key);
+      retryAfter.set(key, Date.now() + CREATOR_MS);
+      if (retryAfter.size > MAX_KEPT) retryAfter.delete(retryAfter.keys().next().value);
+    }
+    const timeout = setTimeout(() => controller2.abort(), FETCH_MS);
+    const cancelled = new Promise((resolve) => controller2.signal.addEventListener("abort", () => resolve(null), { once: true }));
+    const result = fetch(key, {
+      headers: requestHeaders(link),
+      credentials: "same-origin",
+      signal: controller2.signal,
+      priority: background ? "low" : "auto"
+    }).then(async (response) => {
+      if (response.status !== 200 || response.url !== url.origin + key) return null;
+      if (!/text\/html/i.test(response.headers.get("content-type") || "")) return null;
+      return { status: response.status, url: response.url, body: await response.text(), headers: response.headers };
+    }).catch(() => null);
     const entry = {
       at: Date.now(),
+      lifetime: FRESH_MS,
+      reusable: false,
+      claimed: false,
+      source: creator ? window.location.href : void 0,
+      cookies: creator ? document.cookie : void 0,
       loading: true,
       controller: controller2,
-      page: fetch(url.pathname + url.search, { headers: requestHeaders(link), credentials: "same-origin", signal: controller2.signal }).then(async (response) => {
-        if (response.status !== 200 || new URL(response.url).origin !== window.location.origin) return null;
-        if (!/text\/html/i.test(response.headers.get("content-type") || "")) return null;
-        return { status: response.status, url: response.url, body: await response.text(), headers: response.headers };
-      }).catch(() => null).then((page) => {
+      page: Promise.race([result, cancelled]).then((page) => {
+        clearTimeout(timeout);
         entry.loading = false;
-        if (!page) entries.delete(key);
+        if (entries.get(key) !== entry) return entry.claimed ? page : null;
+        const lifetime = creator && page ? reuseMs(page) : 0;
+        entry.reusable = lifetime > 0 && !/cookie/i.test((page == null ? void 0 : page.headers.get("vary")) || "");
+        if (entry.reusable) entry.source = void 0;
+        if (lifetime) entry.lifetime = entry.reusable ? lifetime : Math.min(FRESH_MS, lifetime);
+        if (!page || background && !lifetime) entries.delete(key);
         return page;
       })
     };
     entries.set(key, entry);
+    prune();
   }
   const define = (target2, name, value) => {
     Object.defineProperty(target2, name, { configurable: true, get: () => value });
@@ -34934,21 +35172,25 @@ ${leaving}
     xhr.dispatchEvent(new ProgressEvent("loadend"));
   }
   function onBeforeSend(event) {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     const detail = event.detail;
     const xhr = detail == null ? void 0 : detail.xhr;
     const path = ((_a = detail == null ? void 0 : detail.pathInfo) == null ? void 0 : _a.finalRequestPath) || ((_b = detail == null ? void 0 : detail.pathInfo) == null ? void 0 : _b.requestPath);
-    if (!xhr || !path || !(detail == null ? void 0 : detail.boosted) || String(((_c = detail == null ? void 0 : detail.requestConfig) == null ? void 0 : _c.verb) || "").toLowerCase() !== "get") return;
+    const verb = (_d = (_c = detail == null ? void 0 : detail.requestConfig) == null ? void 0 : _c.verb) == null ? void 0 : _d.toLowerCase();
+    if (verb && verb !== "get") return invalidate();
+    if (!xhr || !path || !(detail == null ? void 0 : detail.boosted) || verb !== "get") return;
     let key;
     try {
-      key = keyOf$1(new URL(path, window.location.href));
+      const url = new URL(path, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      key = keyOf$1(url);
     } catch {
       return;
     }
     const entry = entries.get(key);
     if (!entry) return;
-    entries.delete(key);
-    if (Date.now() - entry.at > FRESH_MS) return;
+    if (Date.now() - entry.at >= entry.lifetime || !matches(entry)) return drop(key);
+    entry.claimed = true;
     const send = xhr.send;
     const abort2 = xhr.abort;
     let aborted = false;
@@ -34960,10 +35202,11 @@ ${leaving}
       void entry.page.then((page) => {
         if (aborted) return;
         xhr.abort = abort2;
-        if (!page) {
+        if (!page || entry.controller.signal.aborted || !matches(entry)) {
           send.call(xhr, body2);
           return;
         }
+        if (!entry.reusable && entries.get(key) === entry) entries.delete(key);
         try {
           deliver(xhr, page);
         } catch (error) {
@@ -35000,14 +35243,29 @@ ${leaving}
     clearTimeout(hoverTimer);
     if (link) hoverTimer = setTimeout(() => hovered === link && link.isConnected && prefetch(link), HOVER_MS);
   }
+  let warmPath = "";
+  let cancelWarm;
+  function scheduleWarm(ctx) {
+    if (!mounted) return;
+    warmPath = window.location.pathname;
+    cancelWarm == null ? void 0 : cancelWarm();
+    cancelWarm = ctx.settings.get("warmCreator") ? warmPostCreator(prefetchCreator) : void 0;
+  }
   const navPrefetchModule = {
     id: ID,
     name: "Faster navigation",
-    description: "Starts loading the next page the moment you press a link, instead of when you release it, and hands the result to the site when it asks for that page. The site receives the same number of requests.",
+    description: "Starts loading links on press and briefly reuses eligible creator pages in this tab.",
     group: "Interface",
     pages: "any",
     defaultEnabled: true,
     settings: [
+      {
+        key: "warmCreator",
+        label: "Preload the creator page while reading a post",
+        hint: "May request one extra page per post. Skipped on slow connections or with data saver on.",
+        type: "boolean",
+        default: true
+      },
       {
         key: "hover",
         label: "Also when the pointer rests on a link",
@@ -35019,18 +35277,32 @@ ${leaving}
     mount(ctx) {
       var _a;
       if (((_a = document.body) == null ? void 0 : _a.getAttribute("hx-boost")) !== "true" || typeof fetch !== "function" || typeof AbortController !== "function") return;
+      mounted = true;
+      scheduleWarm(ctx);
+      ctx.settings.onChange("warmCreator", () => scheduleWarm(ctx));
       const over = (event) => onPointerOver(ctx, event);
       document.addEventListener("pointerdown", onPointerDown, { capture: true, passive: true });
       document.addEventListener("pointerover", over, { capture: true, passive: true });
       document.addEventListener("htmx:beforeSend", onBeforeSend, true);
+      document.addEventListener("submit", invalidate, true);
+      document.addEventListener("kdl:account-change", invalidate);
       ctx.onCleanup(() => {
         document.removeEventListener("pointerdown", onPointerDown, { capture: true });
         document.removeEventListener("pointerover", over, { capture: true });
         document.removeEventListener("htmx:beforeSend", onBeforeSend, true);
         clearTimeout(hoverTimer);
         hovered = null;
-        Array.from(entries.keys()).forEach(drop);
+        document.removeEventListener("submit", invalidate, true);
+        document.removeEventListener("kdl:account-change", invalidate);
+        mounted = false;
+        cancelWarm == null ? void 0 : cancelWarm();
+        cancelWarm = void 0;
+        retryAfter.clear();
+        entries.forEach((_, key) => drop(key));
       });
+    },
+    update(ctx) {
+      if (window.location.pathname !== warmPath) scheduleWarm(ctx);
     }
   };
   const CARD$1 = ".dm-card:not(.fancard-card)";
@@ -36710,8 +36982,9 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     return document.querySelector(".kdl-sk-tabs-row") || document.querySelector("header.user-header");
   }
   function place$1() {
+    if (!strip$1) return;
     const where = anchor();
-    if (!strip$1 || !where) return;
+    if (!where) return;
     if (strip$1.isConnected && strip$1.parentElement === where.parentElement && where.compareDocumentPosition(strip$1) & 4) return;
     where.after(strip$1);
     document.dispatchEvent(new Event("kdl:creator-sections-changed"));
@@ -36778,7 +37051,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       const items2 = (await fetchSimilar(who2.service, who2.id, controller2.signal)).filter((item2) => !(item2.service === who2.service && item2.id === who2.id));
       if (controller2.signal.aborted) return;
       if (!items2.length || !anchor()) return drop2();
-      const favourites = getApiAdapter().fetchUserFavorites().catch(() => false);
+      const favourites = loadFavoritesOnce();
       const built = build$1(items2, limit2, favourites);
       if (ph && strip$1 === ph && ph.isConnected) {
         strip$1 = built;
@@ -36793,8 +37066,8 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       if (!controller2.signal.aborted) drop2();
     }
   }
-  function run$1(ctx) {
-    holdCloak(start(ctx));
+  function run$2(ctx) {
+    void start(ctx).catch((error) => ctx.log("similar creators failed", error));
   }
   const STYLES$5 = `
 /* contain: the strip's width never feeds the page's: twelve 200px chips used to push the whole layout sideways */
@@ -36846,7 +37119,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       if (who2) void getSettings().then(() => fetchSimilar(who2.service, who2.id)).catch(() => void 0);
     },
     mount(ctx) {
-      run$1(ctx);
+      run$2(ctx);
       ctx.onCleanup(() => {
         aborter == null ? void 0 : aborter.abort();
         aborter = null;
@@ -36855,10 +37128,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       });
     },
     update(ctx) {
-      const who2 = creatorFromPath$2();
-      if (!who2) return;
-      if (current$1 === `${who2.service}/${who2.id}`) place$1();
-      else run$1(ctx);
+      run$2(ctx);
     },
     beforeSnapshot() {
       if (!(strip$1 == null ? void 0 : strip$1.isConnected)) return;
@@ -37209,7 +37479,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     document.querySelectorAll(`[${MARK}]`).forEach((node2) => node2.removeAttribute(MARK));
   }
   let active$2 = false;
-  async function run() {
+  async function run$1() {
     await loadDownloadHistory();
     if (active$2) enhance();
   }
@@ -37225,9 +37495,9 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     mount(ctx) {
       active$2 = true;
       ctx.onCleanup(onDownloadHistoryChange(refreshBadges));
-      void run();
+      void run$1();
     },
-    update: () => void run(),
+    update: () => void run$1(),
     unmount() {
       active$2 = false;
       strip();
@@ -37326,7 +37596,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     "{name}": "xlinks.editor.nameHint",
     "{tag}": "xlinks.editor.tagHint"
   };
-  const STYLES$2 = css$1({
+  const STYLES$2 = css({
     ".kdl-sse": { display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 },
     ".kdl-sse__list": { display: "flex", flexDirection: "column", margin: 0, padding: 0, listStyle: "none", border: "1px solid var(--kdl-border)", borderRadius: "var(--kdl-radius)", overflow: "hidden" },
     ".kdl-sse__list:empty": { display: "none" },
@@ -37743,16 +38013,15 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     return (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
   }
   async function load(who2) {
-    const want2 = (key) => getModuleSetting(MODULE_ID, key) !== false;
     let failed = false;
     const fail = (fallback) => () => {
       failed = true;
       return fallback;
     };
     const [ann, tags, links] = await Promise.all([
-      want2("announcements") ? fetchAnnouncements(who2.service, who2.id, true).catch(fail(null)) : null,
-      want2("tags") ? fetchCreatorTags(who2.service, who2.id, true).catch(fail([])) : [],
-      want2("links") ? fetchCreatorLinks(who2.service, who2.id, true).catch(fail(null)) : null
+      want("announcements") ? fetchAnnouncements(who2.service, who2.id, true).catch(fail(null)) : null,
+      want("tags") ? fetchCreatorTags(who2.service, who2.id, true).catch(fail([])) : [],
+      want("links") ? fetchCreatorLinks(who2.service, who2.id, true).catch(fail(null)) : null
     ]);
     const annList = Array.isArray(ann) ? ann.filter((a) => a && typeof a.content === "string") : [];
     const latest = annList[0];
@@ -37886,10 +38155,11 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       sections2.set(id, node3);
     };
     if (isModuleEnabled("creator.blockOrder") && getModuleSetting("creator.blockOrder", "hideOverview") === true) return null;
-    if (want("announcements") && tabCount("announcements") !== null && tabCount("announcements") !== 0) {
+    const announcements = tabCount("announcements");
+    if (want("announcements") && announcements) {
       add2("announcements", () => bar2(`${OWN}__ph-card`));
     }
-    if (want("tags") && tabCount("tags") !== null && tabCount("tags") !== 0) {
+    if (want("tags") && tabCount("tags")) {
       add2("tags", () => el("div", { className: `${OWN}__scroll` }, Array.from({ length: 10 }, () => bar2(`${OWN}__ph-pill`))));
     }
     const links = tabCount("links");
@@ -37908,10 +38178,10 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
   }
   function place() {
     if (!node) return;
-    const where = document.querySelector(".kdl-sim") || document.querySelector(".kdl-sk-tabs-row") || document.querySelector("header.user-header");
-    if (!where) return;
     const anchor2 = document.querySelector(".kdl-sk-tabs-row") || document.querySelector("header.user-header");
     if (node.isConnected && anchor2 && node.parentElement === anchor2.parentElement && anchor2.compareDocumentPosition(node) & 4) return;
+    const where = document.querySelector(".kdl-sim") || anchor2;
+    if (!where) return;
     where.after(node);
     document.dispatchEvent(new Event("kdl:creator-sections-changed"));
   }
@@ -37929,11 +38199,31 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
   }
   const RETRY_MS = 3e4;
   const REMEMBERED = 30;
+  const REUSE_MS = 18e4;
   const remembered = /* @__PURE__ */ new Map();
+  function recall(id) {
+    const entry = remembered.get(id);
+    if (!entry) return;
+    if (entry.until > Date.now()) return entry.data;
+    remembered.delete(id);
+  }
   function remember(id, data) {
     remembered.delete(id);
-    remembered.set(id, data);
+    remembered.set(id, { data, until: Date.now() + REUSE_MS });
     if (remembered.size > REMEMBERED) remembered.delete(remembered.keys().next().value);
+  }
+  const inFlight = /* @__PURE__ */ new Map();
+  function requestOverview(who2, id) {
+    const running2 = inFlight.get(id);
+    if (running2) return running2;
+    const task = load(who2).then((data) => {
+      if (inFlight.get(id) === task) remember(id, data);
+      return data;
+    }).finally(() => {
+      if (inFlight.get(id) === task) inFlight.delete(id);
+    });
+    inFlight.set(id, task);
+    return task;
   }
   const same = (a, b) => JSON.stringify({ ...a, failed: false }) === JSON.stringify({ ...b, failed: false });
   async function render(ctx) {
@@ -37946,7 +38236,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     if (key === current && !node) return;
     remove();
     current = key;
-    const known2 = remembered.get(id);
+    const known2 = recall(id);
     if (known2) {
       node = build(who2, known2);
       place();
@@ -37962,8 +38252,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     }
     pending = key;
     const request2 = generation;
-    const data = await load(who2);
-    remember(id, data);
+    const data = await requestOverview(who2, id);
     if (request2 !== generation) return;
     pending = "";
     if (ph && ph.isConnected) {
@@ -37991,6 +38280,9 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     if (!node && data.failed) setTimeout(() => {
       if (current === key && !node) current = "";
     }, RETRY_MS);
+  }
+  function run(ctx) {
+    void render().catch((error) => ctx.log("creator overview failed", error));
   }
   const STYLES = `
 /* Loading placeholders (see placeholder()) */
@@ -38104,13 +38396,18 @@ ${ORDER_CONTROLS_STYLE}
     // The URL already names the creator: the requests start while the page is still loading
     early() {
       const who2 = creatorFromPath();
-      if (who2) void getSettings().then(() => load(who2)).catch(() => void 0);
+      if (!who2) return;
+      const id = `${who2.service}/${who2.id}`;
+      void getSettings().then(() => {
+        if (!recall(id)) return requestOverview(who2, id);
+      }).catch(() => void 0);
     },
     mount(ctx) {
       const rerender = () => {
+        inFlight.clear();
         remembered.clear();
         remove();
-        void render();
+        run(ctx);
       };
       SECTIONS.forEach((key) => ctx.settings.onChange(key, rerender));
       ctx.settings.onChange("order", () => {
@@ -38118,14 +38415,14 @@ ${ORDER_CONTROLS_STYLE}
         const wanted = sectionOrder().filter((id) => shown2.includes(id));
         if (shown2.join("|") !== wanted.join("|")) {
           remove();
-          void render();
+          run(ctx);
         }
       });
-      holdCloak(render());
+      run(ctx);
       ctx.onCleanup(remove);
     },
     update(ctx) {
-      holdCloak(render());
+      run(ctx);
     },
     beforeSnapshot() {
       remove();
@@ -38471,6 +38768,7 @@ ${ORDER_CONTROLS_STYLE}
     // Before restyle, so user themes keep the last word
     shadcnSiteModule,
     ...shadcnSiteParts,
+    creatorAutoHideModule,
     restyleModule
   ];
   function registerBuiltinModules() {

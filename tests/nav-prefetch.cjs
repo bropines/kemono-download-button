@@ -11,7 +11,7 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const ORIGIN = 'https://pawchive.test';
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function load({ respond, hxBoost = 'true' } = {}) {
+function load({ respond, hxBoost = 'true', timeout = 8000 } = {}) {
   const listeners = new Map();
   const fetched = [];
   const body = {
@@ -35,19 +35,19 @@ function load({ respond, hxBoost = 'true' } = {}) {
     AbortController,
     Promise,
     Date,
-    setTimeout,
+    setTimeout: (fn, ms) => setTimeout(fn, ms === 8000 ? timeout : ms),
     clearTimeout,
     ProgressEvent: class { constructor(type) { this.type = type; } },
     fetch: (url, init) => {
-      fetched.push({ url, headers: init.headers });
+      fetched.push({ url, ...init });
       return respond(url);
     },
   };
   vm.runInNewContext(compiled, context);
   const cleanups = [];
   const settings = { hover: false };
-  context.exports.navPrefetchModule.mount({ settings: { get: (key) => settings[key] }, onCleanup: (fn) => cleanups.push(fn) });
-  return { listeners, fetched, settings, unmount: () => cleanups.forEach((fn) => fn()) };
+  context.exports.navPrefetchModule.mount({ settings: { get: (key) => settings[key], onChange() {} }, onCleanup: (fn) => cleanups.push(fn) });
+  return { listeners, fetched, settings, document, location: context.window.location, warm: context.exports.prefetchCreator, unmount: () => cleanups.forEach((fn) => fn()) };
 }
 
 function link(href, attrs = {}) {
@@ -82,6 +82,63 @@ const page = (text, { status = 200, url = null, type = 'text/html; charset=utf-8
   Promise.resolve({ status, url: url || ORIGIN + asked, headers: new Headers({ 'content-type': type, ...extra }), text: async () => text });
 
 (async () => {
+  const creator = '/patreon/user/123';
+  for (const change of ['none', 'cookie', 'post']) {
+    const env = load({ respond: page('variant', { extra: { vary: 'Accept-Encoding, HX-Request, Cookie', 'cache-control': 's-maxage=60' } }) });
+    env.document.cookie = 'theme=dark';
+    env.location.href = ORIGIN + creator + '/post/1';
+    env.warm(link(creator));
+    await delay(10);
+    if (change === 'cookie') env.document.cookie = 'theme=light';
+    if (change === 'post') env.location.href = ORIGIN + creator + '/post/2';
+    assert.equal((await visit(env)).calls.sent, change === 'none' ? 0 : 1, 'cookie variant requires the same post and cookies');
+    assert.equal((await visit(env)).calls.sent, 1, 'cookie variant is single use');
+  }
+  {
+    const env = load({ respond: page('private', { extra: { 'cache-control': 'private' } }) });
+    env.warm(link(creator));
+    await delay(10);
+    env.warm(link(creator));
+    assert.equal(env.fetched.length, 1, 'uncacheable pages have a cooldown');
+    env.listeners.get('kdl:account-change')();
+    env.warm(link(creator));
+    assert.equal(env.fetched.length, 2);
+    const pending = visit(env);
+    env.unmount();
+    assert.equal((await pending).xhr.response, 'private', 'cleanup preserves the active navigation');
+  }
+  async function visit(env, path = creator) {
+    const req = request(path);
+    env.listeners.get('htmx:beforeSend')(req.event);
+    req.xhr.send(null);
+    await delay(10);
+    return req;
+  }
+  {
+    const env = load({ respond: page('creator') });
+    env.warm(link('/posts/tags'));
+    env.warm(link(creator));
+    press(env, link(creator));
+    assert.equal(env.fetched.length, 1);
+    assert.equal(env.fetched[0].priority, 'low');
+    assert.equal((await visit(env)).xhr.response, 'creator');
+    assert.equal((await visit(env)).xhr.response, 'creator');
+    assert.equal((await visit(env, 'https://other.test' + creator)).calls.sent, 1);
+    env.listeners.get('htmx:beforeSend')(request('/favorite', { verb: 'post' }).event);
+    assert.equal((await visit(env)).calls.sent, 1, 'a write invalidates the creator cache');
+  }
+  for (const extra of [{ 'Cache-Control': 'private' }, { 'Cache-Control': 'no-store' }, { 'HX-Trigger': 'changed' }]) {
+    const env = load({ respond: page('one shot', { extra }) });
+    press(env, link(creator));
+    assert.equal((await visit(env)).xhr.response, 'one shot');
+    assert.equal((await visit(env)).calls.sent, 1, 'sensitive or stateful pages are never replayed');
+  }
+  {
+    const env = load({ respond: () => new Promise(() => {}), timeout: 1 });
+    press(env, link(creator));
+    assert.equal((await visit(env)).calls.sent, 1, 'a stuck fetch falls back to native htmx');
+    assert.equal(env.fetched[0].signal.aborted, true);
+  }
   {
     const env = load({ respond: page('<main id="main">tags</main>', { extra: { 'HX-Push-Url': '/posts/tags' } }) });
     press(env, link('/posts/tags'));

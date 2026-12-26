@@ -54,9 +54,14 @@ interface Entry extends Meta { sig: number; data: unknown }
 
 const memory = new Map<string, Entry>();
 let memoryBytes = 0;
-const lookups = new Map<string, Promise<unknown>>();
-const network = new Map<string, Promise<unknown>>();
-const listeners = new Map<string, Set<(data: any) => void>>();
+// Group the work for one answer so invalidation can detach just this URL.
+// Older callers can finish without sharing their answer with a later visit.
+interface Flight {
+  url: string;
+  jobs: Map<string, Promise<unknown>>;
+  listeners: Set<(entry: Entry) => void>;
+}
+const flights = new Map<string, Flight>();
 let generation = 0;
 let dbPromise: Promise<IDBDatabase | null> | undefined;
 let evictTimer: ReturnType<typeof setTimeout> | null = null;
@@ -250,22 +255,6 @@ function store(key: string, url: string, policy: CachePolicy, data: unknown, val
   return entry;
 }
 
-function notify(key: string, data: unknown): void {
-  const set = listeners.get(key);
-  listeners.delete(key);
-  set?.forEach((listener) => { try { listener(data); } catch { /* a listener's error is its own */ } });
-}
-
-function revalidate<T>(options: CachedOptions<T>, policy: CachePolicy, old: Entry): void {
-  const version = generation;
-  const valid = options.validate || defaultValid;
-  void share(network, options.key, options.load).then((data) => {
-    const entry = store(options.key, options.url ?? options.key, policy, data, valid, version);
-    if (entry && entry.sig !== old.sig) notify(options.key, data);
-    else listeners.delete(options.key);
-  }, () => listeners.delete(options.key)); // the stale copy stays until it runs out
-}
-
 function withSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return promise;
   if (signal.aborted) return Promise.reject(abortError());
@@ -299,37 +288,56 @@ export interface CachedOptions<T> {
 export function cached<T>(options: CachedOptions<T>): Promise<T> {
   const url = options.url ?? options.key;
   const policy = options.policy || policyFor(url);
+  if (options.signal?.aborted) return Promise.reject(abortError());
+  const key = (policy.ttl > 0 ? 'public ' : 'session ') + options.key;
+  const flight: Flight = flights.get(key) ?? { url, jobs: new Map(), listeners: new Set() };
+  flights.set(key, flight);
+  const version = generation;
+  const active = () => flights.get(key) === flight;
+  const release = () => {
+    if (!flight.jobs.size && active()) flights.delete(key);
+  };
+  // Strict readers and a background refresh share both the fetch and the
+  // expensive part of storing the answer (hashing, cloning and writing).
+  const fetchOnce = (cacheable: boolean): Promise<T> => {
+    const task = share(flight.jobs, 'network', async () => {
+      const data = await options.load();
+      if (cacheable && active()) {
+        const entry = store(options.key, url, policy, data, options.validate || defaultValid, version);
+        if (entry && flight.listeners.size) {
+          for (const listener of flight.listeners) {
+            try { listener(entry); } catch { /* isolate consumers */ }
+          }
+        }
+      }
+      return data;
+    });
+    task.then(release, release);
+    return task;
+  };
   const lookup = async (): Promise<T> => {
     try { await getSettings(); } catch { /* defaults */ }
     const scale = multiplier();
-    if (scale <= 0 || policy.ttl <= 0) return share(network, options.key, options.load);
-    const version = generation;
-    const entry = await read(options.key);
+    if (scale <= 0 || policy.ttl <= 0 || !active()) return fetchOnce(false);
+    const entry = await share(flight.jobs, 'read', () => read(options.key));
     if (entry) {
       const age = Date.now() - entry.saved;
       if (age >= 0 && age < entry.ttl * scale) return entry.data as T;
       if (options.allowStale !== false && entry.stale > 0 && age >= 0 && age < (entry.ttl + entry.stale) * scale) {
-        revalidate(options, policy, entry);
+        const update = options.onUpdate;
+        if (update) flight.listeners.add((fresh: Entry) => {
+          if (!options.signal?.aborted && entry.sig !== fresh.sig) update(fresh.data as T);
+        });
+        void fetchOnce(true).catch(() => undefined);
         return entry.data as T;
       }
     }
-    const data = await share(network, options.key, options.load);
-    store(options.key, url, policy, data, options.validate || defaultValid, version);
-    return data;
+    return fetchOnce(true);
   };
-  // Stale-tolerant and strict callers must not share a lookup: a strict one would get the stale copy
-  const lookupKey = `${options.allowStale === false ? 'strict' : 'swr'} ${options.key}`;
-  const { onUpdate, key } = options;
-  if (onUpdate) {
-    if (!listeners.has(key)) listeners.set(key, new Set());
-    listeners.get(key)!.add(onUpdate);
-  }
-  const result = share(lookups, lookupKey, lookup);
-  if (onUpdate) {
-    // Kept only while a background refresh of a stale answer runs
-    const drop = () => { if (!network.has(key)) listeners.get(key)?.delete(onUpdate); };
-    result.then(drop, drop);
-  }
+  // Each consumer decides whether it can accept stale data and gets its own
+  // abort signal. Only the storage read and network work need to be shared.
+  const result = lookup();
+  result.then(release, release);
   return withSignal(result, options.signal);
 }
 
@@ -377,6 +385,7 @@ export function apiGet<T = any>(url: string, options: ApiGetOptions = {}): Promi
 /** Drops matching entries (by URL) from both tiers; answers in flight when this runs are not stored */
 export async function invalidateApiCache(match: (url: string) => boolean): Promise<void> {
   generation++;
+  for (const [key, flight] of flights) if (match(flight.url)) flights.delete(key);
   for (const [key, entry] of [...memory]) if (match(entry.url)) forget(key);
   try {
     const db = await database();
@@ -396,9 +405,7 @@ export async function clearApiCache(): Promise<void> {
   generation++;
   memory.clear();
   memoryBytes = 0;
-  lookups.clear();
-  network.clear();
-  listeners.clear();
+  flights.clear();
   try {
     const db = await database();
     if (!db) return;
