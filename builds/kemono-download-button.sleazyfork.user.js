@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.26
+// @version      2.2.27
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -2985,7 +2985,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.26";
+    return "2.2.27";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -13342,7 +13342,8 @@ ${ROOT}[${MARK$a}="closed"] > header.user-header { display: none; }
       else redraw = void 0;
     };
     return el("div", {}, [
-      settingSwitch("autoCheckUpdates", t("updates.auto"), t("updates.hint"), updateSchedule),
+      // Keep the switch last in its own group so the kit omits the row divider.
+      el("div", {}, [settingSwitch("autoCheckUpdates", t("updates.auto"), t("updates.hint"), updateSchedule)]),
       actions
     ]);
   }

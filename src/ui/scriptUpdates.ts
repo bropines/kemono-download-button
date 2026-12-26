@@ -97,7 +97,8 @@ export function updateControls(): HTMLElement {
   draw();
   redraw = () => { if (actions.isConnected) draw(); else redraw = undefined; };
   return el('div', {}, [
-    settingSwitch('autoCheckUpdates', t('updates.auto'), t('updates.hint'), updateSchedule),
+    // Keep the switch last in its own group so the kit omits the row divider.
+    el('div', {}, [settingSwitch('autoCheckUpdates', t('updates.auto'), t('updates.hint'), updateSchedule)]),
     actions,
   ]);
 }

@@ -97,7 +97,8 @@ Every push to `main` reaches users through the auto-update link, so the committe
 2. Note user-facing changes in `CHANGELOG.md` under `## [Unreleased]`.
 3. `npm run build` and commit the rebuilt `kemono-download-button.user.js` and `builds/` together with the sources. `builds/` holds the copies for other hosts (jsDelivr, the gist, GitHub Releases, and the unminified Sleazy Fork / Greasy Fork build, whose libraries come from jsDelivr to stay under the 2 MB limit).
 4. Push to `main`. For a GitHub Release, rename `[Unreleased]` to the version and date, commit, then push a tag: `git tag v0.8.50 && git push origin v0.8.50`. The release notes are that section of `CHANGELOG.md`, and the release fails if it is missing. The release attaches every build and purges the jsDelivr cache.
-5. After the release, `node scripts/publish-gist.mjs` updates the gist mirror (the workflow's token cannot write gists). Sleazy Fork (script 607929) syncs `builds/kemono-download-button.sleazyfork.user.js` and the README on its own, about once a day; a GitHub webhook set up from its admin page makes it immediate.
+5. Run `node scripts/publish-gist.mjs --install-hook` once per release checkout and again after publisher changes. The local pre-push hook starts a background task for version tags. It waits up to 15 minutes for the public GitHub release, verifies the Gist build's version and SHA-256, then pushes it through Git using the local credential manager. Keep the machine online until it finishes. Check `.git/hooks/kdl-gist.log` for the result. For releases made elsewhere or a missed update, run `node scripts/publish-gist.mjs` to sync the latest published release. Repeated runs leave an up-to-date Gist untouched.
+6. Sleazy Fork (script 607929) syncs `builds/kemono-download-button.sleazyfork.user.js` and the README on its own, about once a day; a GitHub webhook set up from its admin page makes it immediate.
 
 ## Credits
 
