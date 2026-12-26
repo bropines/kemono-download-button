@@ -43,13 +43,17 @@ let bundleCode = fs.readFileSync(bundlePath, 'utf-8');
 // - the function scope keeps Vite's `var KemonoDownloadButton` off the shared global scope,
 // - try/catch stops our start-up error from aborting the scripts concatenated after us,
 // - the flag keeps a second injection into the same page from running everything twice.
+// Bake the actual channel into each copy, including on hosts without GM_info.
+const installUrl = (header) => header.match(/^\/\/\s*@downloadURL\s+(\S+)/m)?.[1] ??
+  'https://sleazyfork.org/scripts/607929-kemono-pawchive-download-button';
+if (!bundleCode.includes('__KDL_INSTALL_URL__')) throw new Error('Missing update channel marker');
 const wrap = (scriptHeader) => `${scriptHeader}
 
 ;(function () {
   if (window.__kemonoDownloadButtonLoaded) return;
   window.__kemonoDownloadButtonLoaded = true;
   try {
-${bundleCode.trim()}
+${bundleCode.trim().replaceAll('__KDL_INSTALL_URL__', installUrl(scriptHeader))}
   } catch (error) {
     console.error('[Kemono DL] failed to start', error);
   }
@@ -64,6 +68,13 @@ if (sleazy) {
   console.log('Successfully generated:\n - builds/kemono-download-button.sleazyfork.user.js');
   process.exit(0);
 }
+
+// Only tagged builds are served through /releases/latest and the unversioned CDN.
+const version = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
+const changelog = fs.readFileSync(path.join(rootDir, 'CHANGELOG.md'), 'utf8').replace(/\r/g, '').split(/^## \[/m);
+const section = changelog.find(s => s.startsWith(version + ']')) ?? changelog.find(s => s.startsWith('Unreleased]'));
+const notes = section?.split('\n').slice(1).join('\n').trim().slice(0, 8000) ?? '';
+fs.writeFileSync(path.join(buildsDir, 'update.json'), JSON.stringify({ version, notes }) + '\n');
 
 // Standard single update file for Tampermonkey / Violentmonkey
 const permanentUserJs = path.join(rootDir, 'kemono-download-button.user.js');

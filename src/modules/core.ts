@@ -1,3 +1,4 @@
+import { startUpdateNotifications } from '../ui/scriptUpdates';
 import type { KdlModule } from '../core/types';
 import { onPageChange } from '../core/router';
 import { keepInHead } from '../core/page';
@@ -86,6 +87,7 @@ export const coreModule: KdlModule = {
     injectUI();
     lightboxModule.init();
     registerMenuCommands();
+    startUpdateNotifications();
     onPageChange(resetPageState);
   },
   mount: ensureGlobalUi,

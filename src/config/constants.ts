@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS: DownloaderSettings = {
   showCopyLinksButton: true,
   showShareButton: true,
   showTranslateButton: true,
+  autoCheckUpdates: true,
   disableAnimations: false,
   viewerWheelPaging: false,
   viewerDisableAnimations: false,

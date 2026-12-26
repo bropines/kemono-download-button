@@ -1,3 +1,4 @@
+import { updateControls } from '../../scriptUpdates';
 // "About" card at the end of the General tab: name, version, project links and the donation links.
 // A card rather than its own tab: the seven tabs already fill one row of the dialog on desktop.
 
@@ -60,6 +61,7 @@ export function aboutSection(): HTMLElement {
       el('p', { className: 'kdl-settings__note', textContent: t('settings.about.description') }),
       whatsNew,
     ]),
+    updateControls(),
     projectLinks(),
     donateBlock(),
   ], { icon: 'package' });

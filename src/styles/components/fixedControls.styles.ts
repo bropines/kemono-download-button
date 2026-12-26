@@ -3,6 +3,12 @@ import { LAYERS } from '../../ui/kit';
 
 /** Light DOM: the settings entries injected into the site's sidebar and header. */
 export const fixedControlsStyles = css({
+  '#kdl-settings-btn-sidebar[data-kdl-update]::after, #kdl-settings-btn-header[data-kdl-update]::after': {
+    content: '"●"',
+    color: 'var(--kdl-primary, currentColor)',
+    marginInlineStart: '0.4em',
+    fontSize: '0.8rem',
+  },
   '#kdl-settings-btn-sidebar, #kdl-settings-btn-header': {
     cursor: 'pointer !important',
   },

@@ -12,6 +12,8 @@ A userscript for **Kemono**, **Coomer** and **Pawchive**: download posts, files 
 
 The link is permanent: your userscript manager checks it for updates on its own. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
+**Settings → General → About** lets you check for a release manually or turn automatic checks off. By default, the script waits for the page to load and checks a small JSON file on GitHub Releases or jsDelivr every six hours while a site tab is visible. Open **What’s new** to review the notes, update from your mirror, snooze for six hours or skip that version. Skipping silences the script’s reminder only. Your userscript manager controls installation and its own automatic updates.
+
 The same script from other hosts, if GitHub's raw files do not open for you. Each copy updates from the host you installed it from:
 
 | Host | Install |

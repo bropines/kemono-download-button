@@ -6,6 +6,7 @@ const headerVersion = (file) => fs.readFileSync(file, 'utf8').match(/^\/\/ @vers
 
 const found = {
   'package.json': JSON.parse(fs.readFileSync('package.json', 'utf8')).version,
+  'builds/update.json': JSON.parse(fs.readFileSync('builds/update.json', 'utf8')).version,
   'src/index.ts': headerVersion('src/index.ts'),
   'kemono-download-button.user.js': headerVersion('kemono-download-button.user.js')
 };

@@ -18,6 +18,7 @@ export interface DownloaderSettings {
   showCopyLinksButton: boolean;
   showShareButton: boolean;
   showTranslateButton: boolean;
+  autoCheckUpdates: boolean;
   disableAnimations: boolean;
   viewerWheelPaging: boolean;
   viewerDisableAnimations: boolean;

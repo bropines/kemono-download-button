@@ -1,3 +1,4 @@
+import { markUpdate } from '../scriptUpdates';
 import { icon } from '../../config/icons';
 import { openSettings } from '../settings';
 import { t } from '../../i18n';
@@ -79,5 +80,10 @@ export function setupNavigationSettings(): void {
     const link = settingsLink(HEADER_ID, 'header-link kdl-settings-header-link', false);
     if (insertTarget) topHeader.insertBefore(link, insertTarget);
     else topHeader.appendChild(link);
+  }
+  // History restoration can return old links, including an outdated indicator.
+  for (const id of [SIDEBAR_ID, HEADER_ID]) {
+    const link = document.getElementById(id);
+    if (link) markUpdate(link);
   }
 }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.25
+// @version      2.2.26
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -70,6 +70,7 @@ var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "sy
     showCopyLinksButton: true,
     showShareButton: true,
     showTranslateButton: true,
+    autoCheckUpdates: true,
     disableAnimations: false,
     viewerWheelPaging: false,
     viewerDisableAnimations: false,
@@ -730,7 +731,7 @@ ${body2}`;
       }
     });
   }
-  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":51,"ui":{"creator.headerToggle":"Показать или скрыть профиль автора","mod.creator.autoHide.name":"Автоматически скрывать шапку автора","mod.creator.autoHide.description":"На вкладке постов наведите указатель на верхнюю часть страницы или панель вкладок либо нажмите стрелку, чтобы открыть профиль.","common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.general.motionSection":"Анимации","settings.general.motion":"Отключить анимации на сайте","settings.general.motionHint":"Включая переходы между страницами, просмотрщик и элементы управления скрипта.","settings.images.viewer":"Просмотр изображений","settings.images.wheel":"Листать изображения колёсиком мыши","settings.images.wheelHint":"Вниз — следующее изображение, вверх — предыдущее. Для масштабирования удерживайте Ctrl.","settings.images.static":"Отключить анимации просмотрщика","settings.images.staticHint":"Мгновенное открытие, листание и масштабирование, даже если на сайте включены анимации.","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","dms.copyCardLinks":"Скопировать {count, plural, one{# ссылку} few{# ссылки} many{# ссылок} other{# ссылки}}","dms.copyAllLinks":"Скопировать все ссылки ({count})","dms.showAllLinks":"Все ссылки на странице ({count})","dms.allLinksTitle":"Ссылки на странице ({count})","dms.linksCopied":"{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}","dms.openLink":"Открыть ссылку","dms.openLinks":"Открыть {count} ссылки","dms.openLinksBatch":"Открыть {from}–{to} из {total}","dms.openedPartial":"Открыты первые {opened} из {total} ссылок","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","importer.empty.search":"В этом виде ничего не найдено по «{query}».","importer.empty.problems":"Проблем нет: в логе ни ошибок, ни предупреждений.","importer.empty.creators":"В логе нет авторов.","importer.empty.log":"Лог пуст.","importer.empty.running":"Пока пусто: импорт ещё идёт.","importer.empty.postsRunning":"Посты пока не выгружены: импорт ещё идёт.","importer.empty.postsError":"Посты не выгружены. Импорт остановился на ошибке: {reason}","importer.empty.postsNothingNew":"Посты не выгружены: нового нет. {reason}.","importer.empty.skipped":"{count, plural, one{# пост уже есть} few{# поста уже есть} many{# постов уже есть} other{# поста уже есть}} в архиве без изменений","importer.empty.flagged":"{count, plural, one{# пост отправлен} few{# поста отправлены} many{# постов отправлены} other{# поста отправлены}} на проверку","importer.empty.postsNoCreators":"Посты не выгружены: импорт не нашёл ни одного автора. Проверьте, что ключ действителен и у него есть подписки.","importer.empty.posts":"Посты не выгружены: импорт не нашёл постов, которые можно добавить.","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lightbox.retry":"Повторить","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.cast":"Воспроизвести на другом устройстве","kui.player.quality":"Качество","kui.player.auto":"Авто","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.temporaryFile":"Доступен временно (превышен лимит размера)","kui.embeds.filesSummary":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}","kui.embeds.filesSummaryTemp":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} ({temp} врем.)","kui.embeds.showAllFiles":"Показать все ({count})","kui.embeds.showLessFiles":"Свернуть","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.dms.viewer.setting.linkChips":"Ссылки чипсами сверху","mod.dms.viewer.setting.linkChips.hint":"Выносить внешние ссылки в виде чипсов над текстом сообщения, сохраняя сам текст и ссылки внутри него без изменений.","mod.kui.fancards.name":"Галерея фан-карт","mod.kui.fancards.description":"На странице фан-карт автора: открывает карточки во встроенном просмотрщике и добавляет кнопки скачивания, поиска и перевода при наведении.","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Начинает загрузку при нажатии на ссылку. Ненадолго сохраняет страницы авторов в памяти вкладки, если это разрешено сервером.","mod.nav.prefetch.setting.warmCreator":"Загружать страницу автора во время чтения поста","mod.nav.prefetch.setting.warmCreator.hint":"Возможен один дополнительный запрос на пост. Отключается при экономии трафика и на медленном соединении.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.hidePreview":"Свернуть","settings.appearance.showPreview":"Развернуть","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
+  const ruPack = JSON.parse(`{"code":"ru","name":"Русский","version":52,"ui":{"creator.headerToggle":"Показать или скрыть профиль автора","mod.creator.autoHide.name":"Автоматически скрывать шапку автора","mod.creator.autoHide.description":"На вкладке постов наведите указатель на верхнюю часть страницы или панель вкладок либо нажмите стрелку, чтобы открыть профиль.","common.close":"Закрыть","common.dismiss":"Скрыть","common.notifications":"Уведомления","common.api.fetchingPage":"{count, plural, one{Загрузка страницы {page}… Найден # пост.} few{Загрузка страницы {page}… Найдено # поста.} many{Загрузка страницы {page}… Найдено # постов.} other{Загрузка страницы {page}… Найдено # поста.}}","common.api.fetchListFailed":"Не удалось загрузить полный список постов.","common.api.fetchPostsError":"Ошибка загрузки постов: {error}","common.api.fetchComplete":"{count, plural, one{Готово! Найден # пост.} few{Готово! Найдено # поста.} many{Готово! Найдено # постов.} other{Готово! Найдено # поста.}}","common.api.favAuthFailed":"Избранное: вы не вошли. Войдите на сайте или проверьте cookie сессии в настройках.","common.api.favNeedsSession":"Чтобы управлять избранным, войдите на сайте (или укажите cookie сессии в настройках).","common.api.favAdded":"Добавлено в избранное!","common.api.favRemoved":"Удалено из избранного!","common.api.favFailed":"Не удалось обновить избранное.","common.lang.section":"Язык","common.lang.label":"Язык интерфейса","common.lang.description":"Для скрипта и, с переключателем ниже, для самого сайта.","common.lang.auto":"Автоматически ({name})","common.lang.site.label":"Переводить сайт","common.lang.site.description":"Меню, заголовки, кнопки и пагинация сайта. Посты, комментарии, имена и теги остаются как есть.","common.lang.update":"Обновить переводы","common.lang.status.english":"Английский встроен.","common.lang.status.bundled":"{name}, версия {version}: встроенная копия.","common.lang.status.downloaded":"{name}, версия {version}: загружен и проверен ✓","common.lang.status.missing":"{name}: ещё не загружен.","common.lang.status.never":"Обновления ещё не проверялись.","common.lang.status.checked":"Последняя проверка: {time}.","common.lang.status.rejected":"Последнее обновление: файл некорректен ✗: {error}","common.lang.status.dropped":"{count, plural, one{# строка некорректна и показана по-английски.} few{# строки некорректны и показаны по-английски.} many{# строк некорректны и показаны по-английски.} other{# строки некорректны и показаны по-английски.}}","common.lang.status.failed":"Последнее обновление не удалось: {error}","common.lang.result.updated":"Переводы обновлены","common.lang.result.current":"Переводы актуальны","common.lang.result.rejected":"Загруженный перевод некорректен: {error}","common.lang.result.failed":"Не удалось обновить переводы: {error}","settings.dialog.title":"Настройки","settings.dialog.description":"Изменения сохраняются сразу.","settings.dialog.sectionsAria":"Разделы настроек","settings.search.label":"Поиск по всем настройкам","settings.search.placeholder":"Поиск настроек…","settings.search.count":"{count, plural, one{# совпадение. Нажмите на название, чтобы открыть его на своей вкладке.} few{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.} many{# совпадений. Нажмите на название, чтобы открыть его на своей вкладке.} other{# совпадения. Нажмите на название, чтобы открыть его на своей вкладке.}}","settings.search.empty":"По запросу «{query}» ничего не найдено","settings.search.emptyHint":"Попробуйте другое или более короткое слово.","settings.general.layoutSection":"Расположение блоков","settings.general.layout.button":"Кнопка расположения на страницах","settings.general.layout.buttonDescription":"Значок в шапке страницы автора и поста, который включает и выключает настройку расположения.","settings.saved":"Сохранено","settings.common.cancel":"Отмена","settings.footer.export":"Экспорт","settings.footer.import":"Импорт","settings.footer.reset":"Сбросить","settings.footer.done":"Готово","settings.reset.title":"Сбросить настройки?","settings.reset.description":"Все настройки загрузчика и интерфейса вернутся к значениям по умолчанию, включая сохранённые шаблоны. Cookie сессии и правила для ссылок останутся.","settings.reset.confirm":"Сбросить","settings.reset.done":"Настройки сброшены","settings.import.done":"{count, plural, one{Импортирована # настройка} few{Импортировано # настройки} many{Импортировано # настроек} other{Импортировано # настройки}}","settings.import.failed":"Не удалось импортировать: {error}","settings.import.notSettings":"это не файл настроек","settings.import.notJson":"это не JSON-файл","settings.import.newerVersion":"файл сделан более новой версией скрипта, сначала обновите его","settings.import.skipped":"{count, plural, one{Пропущен # неверный или неизвестный ключ} few{Пропущено # неверных или неизвестных ключа} many{Пропущено # неверных или неизвестных ключей} other{Пропущено # неверного или неизвестного ключа}}: {keys}","settings.export.title":"Экспорт настроек","settings.export.description":"Сохраните резервную копию, копию, которой можно поделиться, или часть настроек, чтобы её отредактировал чат-ИИ.","settings.export.backupSection":"Резервная копия","settings.export.full":"Полная копия","settings.export.fullHint":"Всё, включая cookie сессии и API-ключи. Никому не передавайте этот файл.","settings.export.safe":"Без секретов","settings.export.safeHint":"Всё, кроме cookie сессии и API-ключей. Можно делиться; при импорте ваши ключи останутся.","settings.export.aiSection":"Для ИИ","settings.export.aiHint":"Часть настроек с инструкцией для чат-ИИ (ChatGPT, Claude, Gemini…). Скопируйте или сохраните, вставьте в чат, опишите на любом языке, что нужно, и импортируйте ответ.","settings.restore.title":"Восстановить настройки?","settings.restore.full":"Полная резервная копия","settings.restore.safe":"Настройки без секретов","settings.restore.legacy":"Файл настроек старой версии","settings.restore.count":"{count, plural, one{Будет восстановлена # настройка.} few{Будут восстановлены # настройки.} many{Будут восстановлены # настроек.} other{Будут восстановлены # настройки.}}","settings.restore.from":"Сохранено версией {version}, {date}.","settings.restore.secrets":"{count, plural, one{В нём # закрытый ключ} few{В нём # закрытых ключа} many{В нём # закрытых ключей} other{В нём # закрытого ключа}} (cookie сессии, API-ключи): они заменят текущие.","settings.restore.keepsSecrets":"В нём нет cookie сессии и API-ключей: текущие останутся.","settings.restore.replace":"Настройки из файла заменят текущие; тех, которых в нём нет, это не коснётся.","settings.restore.confirm":"Восстановить","ai.pack.packaging":"Правила упаковки","ai.pack.themes":"Темы","ai.pack.embedRules":"Правила для ссылок","ai.pack.searchSites":"Сайты для поиска","ai.pack.imageTranslation":"Отображение перевода картинок","ai.actions.title":"Спросить ИИ","ai.actions.hint":"Скопируйте эти настройки с инструкцией в любой чат-ИИ, опишите, что нужно, и импортируйте ответ.","ai.copy":"Копировать для ИИ","ai.save":"Сохранить для ИИ в файл","ai.import":"Импорт ответа ИИ","ai.copied":"Скопировано. Вставьте в чат-ИИ и опишите, что нужно","ai.copyFailed":"Не удалось скопировать в буфер обмена","ai.import.title":"Импорт ответа ИИ","ai.import.titleFor":"Импорт ответа ИИ: {title}","ai.import.description":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки той части, которую он называет.","ai.import.descriptionFor":"Вставьте ответ ИИ (JSON, блок кода или всё сообщение) или выберите сохранённый файл. Изменятся только настройки «{title}».","ai.import.placeholder":"Вставьте ответ сюда","ai.import.file":"Выбрать файл","ai.import.apply":"Применить","ai.import.empty":"Сначала вставьте ответ","ai.import.done":"{title}: {count, plural, one{применена # настройка} few{применены # настройки} many{применено # настроек} other{применено # настройки}}","ai.import.nothing":"{title}: ничего не применено, в ответе нет подходящих настроек","ai.import.failed":"Не удалось применить ответ: {error}","ai.error.noJson":"в нём не найден JSON-объект","ai.error.notObject":"это не JSON-объект","ai.error.unknownPack":"неизвестная часть настроек «{pack}»","ai.error.noPack":"не сказано, к каким настройкам он относится; импортируйте кнопкой рядом с этими настройками","ai.error.otherPack":"он для «{title}»; импортируйте его там или кнопкой «Импорт»","ai.error.version":"сделан для более новой версии скрипта ({version})","ai.error.noSettings":"в нём нет объекта «settings»","settings.nav.title":"Настройки Kemono DL","settings.nav.label":"Настройки","settings.general.sessionSection":"Сессия и API","settings.general.session.label":"Сессия","settings.general.session.placeholder":"Ключ сессии или строка cookie целиком","settings.general.session.description":"Нужна для закрытых и платных постов, а также как запасной вариант, если файлы не скачиваются автоматически. Вставьте значение cookie «session» (сохраняется как session=<ключ>) или всю строку cookie.","settings.general.api.label":"Использовать API сайта","settings.general.api.description":"Загружать посты через быстрый REST API, а не разбирать HTML-страницы.","settings.general.cacheSection":"Кэш","settings.general.cache.duration":"Срок кэша загрузок и списков автора (часы)","settings.general.cache.durationDescription":"0 — без кэша.","settings.general.cache.loading":"Кэш: загрузка…","settings.general.cache.stats":"{count, plural, one{Кэш: # запись ({size} МБ)} few{Кэш: # записи ({size} МБ)} many{Кэш: # записей ({size} МБ)} other{Кэш: # записи ({size} МБ)}}","settings.general.cache.clear":"Очистить кэш","settings.general.cache.cleared":"Кэш полностью очищен","settings.general.apiCache.lifetime":"Срок кэша API","settings.general.apiCache.lifetimeDescription":"Сколько времени профили авторов, теги, посты и другие ответы сайта используются повторно, прежде чем спросить сайт снова. Данные аккаунта, например избранное, не кэшируются.","settings.general.apiCache.off":"Выключен","settings.general.apiCache.short":"Короткий (четверть от обычного)","settings.general.apiCache.normal":"Обычный","settings.general.apiCache.long":"Длинный (в четыре раза дольше)","settings.general.apiCache.loading":"Кэш API: загрузка…","settings.general.apiCache.stats":"{count, plural, one{Кэш API: # запись ({size} МБ)} few{Кэш API: # записи ({size} МБ)} many{Кэш API: # записей ({size} МБ)} other{Кэш API: # записи ({size} МБ)}}","settings.general.apiCache.clear":"Очистить кэш API","settings.general.apiCache.cleared":"Кэш API очищен","settings.general.debugSection":"Отладка","settings.general.debug.label":"Режим отладки","settings.general.debug.description":"Пишет в консоль браузера и показывает отладчик на странице.","settings.general.debug.verbose":"Подробно","settings.general.debug.verboseDescription":"Также пишет в консоль (F12) каждый запрос к API и ответ.","settings.downloads.panelSection":"Панель загрузок","settings.downloads.panelPosition":"Расположение","settings.downloads.panelPositionDescription":"Где находятся панель загрузок и её кнопка. На телефонах нижние позиции встают над панелью выделения.","settings.downloads.panelPosition.bottomRight":"Снизу справа","settings.downloads.panelPosition.bottomLeft":"Снизу слева","settings.downloads.panelPosition.topRight":"Сверху справа","settings.downloads.panelPosition.topLeft":"Сверху слева","settings.downloads.panelPosition.bottomCenter":"Снизу по центру (над панелью выделения)","settings.downloads.panelAutoOpen":"Открывать при начале загрузки","settings.downloads.panelAutoOpenDescription":"Иначе прогресс видно только на кнопке; нажмите её, чтобы открыть список.","settings.downloads.panelAutoClear":"Убирать завершённые загрузки","settings.downloads.panelAutoClearDescription":"Готовые и отменённые загрузки пропадают из списка через несколько секунд. Неудачные остаются, пока вы их не уберёте.","settings.downloads.namingSection":"Имена файлов","settings.downloads.templateTags":"Теги: {tags}","settings.downloads.template":"Шаблон для отдельных загрузок","settings.downloads.resetTemplate":"По умолчанию","settings.downloads.savedTemplates":"Сохранённые шаблоны","settings.downloads.savedTemplatesDescription":"Выберите шаблон, чтобы применить его, или сохраните текущий под своим именем.","settings.downloads.loadTemplate":"-- Загрузить сохранённый шаблон --","settings.downloads.templateName":"Имя шаблона","settings.downloads.templateNamePlaceholder":"Имя нового шаблона…","settings.downloads.savePreset":"Сохранить шаблон","settings.downloads.delete":"Удалить","settings.downloads.needNameAndTemplate":"Укажите имя и сам шаблон.","settings.downloads.templateSaved":"Шаблон «{name}» сохранён","settings.downloads.selectToDelete":"Выберите сохранённый шаблон для удаления.","settings.downloads.templateDeleted":"Шаблон «{name}» удалён","settings.downloads.folder":"Папка","settings.downloads.folderTitle":"Выбрать папку…","settings.downloads.bulkSection":"Массовая загрузка","settings.downloads.bulkMode":"Режим массовой загрузки","settings.downloads.bulkModeDescription":"Один большой ZIP на все выбранные посты или отдельный ZIP на каждый пост.","settings.downloads.bulkSingle":"Один большой архив","settings.downloads.bulkMultiple":"Несколько архивов (по одному на пост)","settings.downloads.singlePath":"Путь к большому архиву","settings.downloads.singlePathDescription":"Куда сохраняется общий ZIP, относительно папки загрузок.","settings.downloads.singleInternal":"Структура внутри большого архива","settings.downloads.singleInternalDescription":"Иерархия папок для каждого файла внутри ZIP.","settings.downloads.multiplePath":"Путь к архиву каждого поста","settings.downloads.multiplePathDescription":"Куда сохраняется ZIP каждого поста.","settings.downloads.performanceSection":"Производительность","settings.downloads.concurrent":"Одновременные загрузки","settings.downloads.concurrentDescription":"Параллельные загрузки файлов (1–10).","settings.downloads.concurrentZip":"Файлов на ZIP одновременно","settings.downloads.concurrentZipDescription":"Сколько файлов одного архива качается сразу (1–10).","settings.downloads.concurrentJobs":"Одновременные задачи очереди","settings.downloads.concurrentJobsDescription":"Сколько постов или архивов обрабатывается сразу (1–5).","settings.downloads.timeout":"Тайм-аут файла (мс)","settings.downloads.timeoutDescription":"Максимальное время без прогресса загрузки файла перед повторной попыткой.","settings.downloads.retry":"Повторять неудачные загрузки","settings.downloads.retryDescription":"Автоматически повторяет при сетевых ошибках.","settings.downloads.retries":"Повторы","settings.downloads.retriesDescription":"Попыток после первой неудачи (0–5).","settings.downloads.retryDelay":"Пауза между повторами (мс)","settings.downloads.retryDelayDescription":"Ожидание между попытками.","settings.downloads.historySection":"История скачиваний","settings.downloads.skipDownloaded":"Пропускать уже скачанные файлы","settings.downloads.skipDownloadedDescription":"Файлы, которые уже скачивались (по хешу содержимого, в каком бы посте и под каким бы именем они ни были), не попадают в загрузки и ZIP-архивы. Скачанные файлы помечаются в выборе файлов и на страницах постов.","settings.downloads.history.stats":"Запомнено: {count, plural, one{# файл} few{# файла} other{# файлов}}","settings.downloads.history.loading":"Загрузка...","settings.downloads.history.clear":"Очистить историю скачиваний","settings.downloads.history.cleared":"История скачиваний очищена.","settings.downloads.zipSection":"ZIP-архивы","settings.downloads.compression":"Уровень сжатия","settings.downloads.compressionDescription":"0 — файлы сохраняются как есть: мгновенно и лучше всего для изображений и видео.","settings.downloads.compression0":"0 — Без сжатия (мгновенно, рекомендуется)","settings.downloads.compression1":"1 — Быстрое","settings.downloads.compression4":"4 — Обычное","settings.downloads.compression6":"6 — Стандартное","settings.downloads.compression9":"9 — Максимальное","settings.downloads.saveContent":"Сохранять текст поста в .txt","settings.downloads.addMetadata":"Добавлять metadata.json","settings.downloads.addIndex":"Добавлять _index.html в массовые архивы","settings.downloads.addTags":"Добавлять tags.txt","settings.downloads.addComments":"Добавлять comments.txt","settings.downloads.ignored":"Исключённые расширения","settings.downloads.ignoredDescription":"Файлы с этими расширениями не попадают в ZIP-архивы. Регистр не важен.","settings.downloads.extensionPlaceholder":"Введите расширение (например, psd) и нажмите Enter","settings.downloads.removeExtension":"Убрать {ext}","settings.translation.providerSection":"Сервис","settings.translation.provider":"Сервис перевода","settings.translation.providerDescription":"Сервис, который переводит заголовки, текст постов и комментарии.","settings.translation.providerNone":"Нет","settings.translation.providerGoogle":"Google Переводчик (бесплатно, без ключа)","settings.translation.providerYandex":"Яндекс Переводчик (бесплатно, без ключа)","settings.translation.providerLara":"Lara Translate (бесплатно, без ключа)","settings.translation.providerDeeplFree":"DeepL (бесплатно, без ключа)","settings.translation.providerDeepl":"DeepL API (с ключом)","settings.translation.fallback":"При ошибке пробовать другие сервисы","settings.translation.fallbackDescription":"Если сервис выше вернул ошибку или не ответил, текст отправляется следующему в списке.","settings.translation.fallbackNote":"Сервисы пробуются сверху вниз, пока один не сработает. Каждый из них получает текст, поэтому снимите галочку с тех, кому не хотите его отправлять.","settings.translation.fallbackNotReady":"(не настроен, пропускается)","settings.translation.fallbackUp":"Поднять выше: {provider}","settings.translation.fallbackDown":"Опустить ниже: {provider}","settings.translation.providerOpenai":"LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)","settings.translation.providerGemini":"Gemini AI (родной API)","settings.translation.target":"Язык перевода","settings.translation.targetDescription":"Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».","settings.translation.freeNote":"Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.","settings.translation.preset":"Пресет","settings.translation.presetDescription":"Подставляет базовый URL и модель по умолчанию для известного провайдера.","settings.translation.presetPlaceholder":"-- Заполнить из пресета --","settings.translation.baseUrl":"Базовый URL","settings.translation.baseUrlDescription":"Корень API; к нему добавляется /chat/completions.","settings.translation.apiKey":"Ключ API","settings.translation.apiKeyDescription":"Для локальных серверов не нужен.","settings.translation.model":"Модель","settings.translation.geminiKey":"Ключ API Gemini","settings.translation.deeplKey":"Ключ API DeepL","settings.translation.deeplTier":"Тариф API","settings.translation.tierFree":"Бесплатный","settings.general.motionSection":"Анимации","settings.general.motion":"Отключить анимации на сайте","settings.general.motionHint":"Включая переходы между страницами, просмотрщик и элементы управления скрипта.","settings.images.viewer":"Просмотр изображений","settings.images.wheel":"Листать изображения колёсиком мыши","settings.images.wheelHint":"Вниз — следующее изображение, вверх — предыдущее. Для масштабирования удерживайте Ctrl.","settings.images.static":"Отключить анимации просмотрщика","settings.images.staticHint":"Мгновенное открытие, листание и масштабирование, даже если на сайте включены анимации.","settings.images.section":"Перевод изображений (Google Lens)","settings.images.showButton":"Кнопка «Перевести» на изображениях постов","settings.images.showButtonDescription":"Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».","settings.images.target":"Язык перевода картинок","settings.images.targetDescription":"Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».","settings.images.persist":"Помнить после перезагрузки","settings.images.persistDescription":"Узнаёт картинку по пикселям, поэтому при повторном открытии поста Lens не запрашивается. Хранится в этом браузере, отдельно для каждого сайта.","settings.images.note":"Настройки отображения (режим манги, стирание, обводка, интервалы…) находятся в просмотрщике: откройте изображение и нажмите кнопку с ползунками рядом с «Перевести».","settings.images.clearCache":"Очистить кэш перевода изображений","settings.images.cleared":"Кэш перевода изображений очищен","settings.images.forgot":"{count, plural, one{Удалён # перевод изображения} few{Удалено # перевода изображений} many{Удалено # переводов изображений} other{Удалено # перевода изображений}}","settings.interface.redesignSection":"Загрузка и приветствие","settings.interface.redesign":"Новый дизайн сайта","mod.onboarding.name":"Приветствие","mod.onboarding.description":"Показывается один раз после установки: переключатель нового дизайна и необязательный стиль против мелькания.","onboarding.title":"Добро пожаловать в Kemono Download Button","onboarding.intro":"Кнопки скачивания, галерея с плеером и новый вид сайта уже включены. Стоит взглянуть сразу:","onboarding.settingsHint":"Всё остальное — в настройках: пункт «Настройки» в боковом меню сайта или меню менеджера скриптов.","onboarding.done":"Понятно","onboarding.reopen":"Показать приветствие","preload.title":"Без мелькания при загрузке (необязательно)","preload.description":"Менеджеры скриптов запускают скрипты, когда страница уже нарисована, поэтому на мгновение видна старая вёрстка. Крошечный стиль для менеджера стилей (расширения Stylus или AdGuard с его пользовательскими стилями) прячет её с первого кадра, пока новый дизайн не готов.","preload.install":"Установить стиль","preload.getStylus":"Установить Stylus","preload.installed":"Стиль установлен","preload.outdated":"Вышла новая версия","preload.update":"Обновить стиль","preload.updateTitle":"Для стиля загрузки есть обновление","preload.updateDescription":"Менеджер стилей (Stylus или AdGuard) покажет новую версию — подтвердите её там.","settings.interface.redesignDescription":"Перерисовывает сайт и добавляет похожих авторов, обзор автора, информационные бейджи, меню ссылок автора, порядок блоков и страницу статуса импорта. Если выключить, всё это отключится и сайт вернётся к своему виду.","settings.interface.listsSection":"Списки постов","settings.interface.cardSize":"Размер карточки поста","settings.interface.cardSizeDescription":"Ширина карточек в списках постов.","settings.interface.viewed.note":"Открытые посты в списках затемняются.","settings.interface.viewed.count":"Запомнено просмотренных постов: {count}","settings.interface.viewed.clear":"Очистить историю","settings.interface.viewed.cleared":"История просмотров очищена","settings.interface.postSection":"Страницы постов","settings.interface.hideEmpty":"Скрывать пустые разделы поста","settings.interface.hideEmptyDescription":"Скрывает разделы вроде «Содержимое» или «Комментарии», если в них нет текста, ссылок или комментариев.","settings.interface.preload":"Предзагрузка изображений галереи","settings.interface.preloadDescription":"Загружает все изображения поста в фоне при открытии галереи. Может расходовать много трафика.","settings.interface.embed.label":"Правила для ссылок","settings.interface.embed.description":"Ссылки на подходящие домены в тексте поста превращаются в кнопки или скрываются. Нажмите на действие правила, чтобы переключить его.","settings.interface.embed.domain":"Домен","settings.interface.embed.domainPlaceholder":"например, *.mega.nz","settings.interface.embed.action":"Действие","settings.interface.embed.toButton":"Превратить в кнопку","settings.interface.embed.hideLink":"Скрыть ссылку","settings.interface.embed.add":"Добавить","settings.interface.embed.toggleTitle":"Переключить: кнопка или скрыть","settings.interface.embed.button":"Кнопка","settings.interface.embed.hide":"Скрыть","settings.interface.embed.removeRule":"Удалить правило для {domain}","settings.interface.siteSection":"Сайт","settings.interface.hideAds":"Скрывать рекламу сайта","settings.interface.hideAdsDescription":"Скрывает баннерные, нативные и полноэкранные рекламные блоки и не даёт попандеру Pawchive загружаться на следующих страницах.","settings.interface.buttonsSection":"Видимые кнопки","settings.interface.buttons.zip":"Скачать ZIP","settings.interface.buttons.images":"Изображения","settings.interface.buttons.files":"Вложения","settings.interface.buttons.copyLinks":"Копировать ссылки","settings.interface.buttons.share":"Поделиться ссылками","settings.interface.buttons.translate":"Перевести","settings.interface.buttons.translateDescription":"Заголовок, текст и комментарии.","settings.modules.page.any":"Все страницы","settings.modules.page.post":"Пост","settings.modules.page.creator":"Автор","settings.modules.page.list":"Списки постов","settings.modules.page.artists":"Авторы","settings.modules.page.search":"Поиск","settings.modules.page.other":"Прочие страницы","settings.modules.alwaysOn":"Всегда включён","settings.modules.enable":"Включить «{name}»","settings.modules.needs":"Нужно включить: {names}.","settings.modules.needsInactive":"Нужно включить: {names}; до тех пор модуль неактивен.","settings.modules.moreSettings":"Другие настройки","settings.modules.none":"Нет зарегистрированных модулей","settings.modules.noMatch":"Ничего не найдено","settings.modules.search":"Поиск модулей","settings.modules.searchPlaceholder":"Поиск модулей…","settings.swatches.accent":"Акцент","settings.swatches.base":"Базовый тон","themes.own.title":"Ваши темы","themes.own.description":"CSS, цвета и преобразования разметки поверх сайта. Темы ниже по списку перекрывают те, что выше.","themes.presets.title":"Пресеты","themes.presets.description":"Встроенные варианты оформления. Включайте сколько угодно или дублируйте, чтобы изменить.","themes.scripts.title":"Скрипты","themes.scripts.warning":"Скрипты получают полный доступ к странице. Они могут вовсе не запуститься, если CSP сайта запрещает eval, или под AdGuard.","themes.new":"Новая тема","themes.defaultName":"Моя тема","themes.copyName":"{name} (копия)","themes.import":"Импорт","themes.import.done":"{count, plural, one{Импортирована # тема} few{Импортировано # темы} many{Импортировано # тем} other{Импортировано # темы}}","themes.import.disabled":"Импортированные темы изначально выключены.","themes.exportAll":"Экспортировать все","themes.empty.title":"Тем пока нет","themes.empty.description":"Создайте тему, импортируйте файл или продублируйте пресет.","themes.scope.allSites":"все сайты","themes.scope.allPages":"все страницы","themes.badge.preset":"Пресет","themes.badge.imported":"Импорт","themes.badge.script":"Скрипт","themes.action.edit":"Изменить","themes.action.editNamed":"Изменить «{name}»","themes.action.duplicate":"Дублировать","themes.action.duplicateToEdit":"Дублировать для правки","themes.action.duplicateNamed":"Дублировать «{name}»","themes.action.export":"Экспорт","themes.action.exportNamed":"Экспортировать «{name}»","themes.action.delete":"Удалить","themes.action.deleteNamed":"Удалить «{name}»","themes.action.enableNamed":"Включить «{name}»","themes.delete.confirm":"Удалить тему «{name}»? Это нельзя отменить.","themes.error":"Ошибка темы","themes.error.tooBig":"«{name}» весит {size} КБ, а тема может быть не больше {max} КБ. Сократите CSS или скрипт.","themes.error.readOnly":"Встроенные темы только для чтения: продублируйте, чтобы изменить.","themes.error.fileTooLarge":"Файл слишком большой для экспорта тем.","themes.error.invalidJson":"Файл не является корректным JSON.","themes.error.notTheme":"Это не файл kdl-theme (нет \\"format\\": \\"kdl-theme\\").","themes.error.version":"Неподдерживаемая версия файла темы: {version}.","themes.error.noThemes":"В файле нет тем.","themes.peek.label":"Удерживайте, чтобы примерить «{name}» на этой странице","themes.peek.title":"Удерживайте для предпросмотра на этой странице (CSS, цвета, hide/sticky; остальные преобразования не показываются)","themes.peek.notHere":"Эта тема не применяется к текущей странице","themes.peek.hint":"Предпросмотр «{name}» · отпустите, чтобы вернуться","themes.preview.note":"Набросок страницы с цветами, скруглением и отступами карточек этой темы. Страницей поста или автора рисуется, только если она указана в «Страницах».","themes.preview.caption.denseGrid":"Больше карточек, мельче","themes.preview.caption.clutterOff":"Панель-иконки, без баннеров и подвала","themes.preview.caption.compactHeader":"Тонкая закреплённая шапка","themes.preview.caption.reader":"Колонка для чтения по центру","themes.preview.caption.compactCreator":"Узкая шапка, вкладки-таблетки","themes.preview.caption.dimViewed":"Просмотренные посты бледнеют","themes.back":"К списку тем","themes.size":"{size} КБ из {max} КБ","themes.editor.title":"Тема","themes.editor.name":"Название","themes.editor.enabled":"Включена","themes.editor.sites":"Сайты","themes.editor.sites.hint":"Ничего не отмечено: все сайты.","themes.editor.pages":"Страницы","themes.editor.pages.hint":"Ничего не отмечено: все страницы.","themes.editor.vars":"Переменные","themes.editor.vars.hint":"Значения для всего сайта; цвета перекрашивают и панели скрипта. Оставьте пустым, чтобы сохранить значение сайта.","themes.editor.css.note":"Каждый селектор автоматически ограничивается сайтами и страницами темы (включая \`:root\`/\`html\`). Изменения видны сразу по мере ввода.","themes.editor.transforms":"Преобразования","themes.editor.transforms.hint":"hide и sticky превращаются в CSS; остальные меняют страницу и откатываются, когда тема выключается.","themes.editor.script":"Скрипт","themes.editor.script.off":"Скрипты выключены: включите «Разрешить скрипты тем» в списке тем.","themes.editor.script.note":"Выполняется как new Function(kdl), где kdl = { page, site, theme, root, onCleanup(fn) }, один раз на страницу. Может не сработать при строгом CSP или под AdGuard. Не экспортируется.","themes.var.unset":"не задано","themes.var.colourOf":"{name}: цвет","themes.var.bg":"Фон","themes.var.surface":"Поверхности (боковая панель, шапка, карточки)","themes.var.text":"Текст","themes.var.muted":"Приглушённый текст","themes.var.accent":"Акцент (ссылки, кнопки)","themes.var.radius":"Скругление углов","themes.var.contentWidth":"Ширина контента","themes.var.gridGap":"Отступ между карточками","themes.var.font":"Шрифт","themes.var.fontSize":"Размер шрифта","themes.transform.selector":"Селектор","themes.transform.selector.placeholder":"CSS-селектор","themes.transform.action":"Действие","themes.transform.argument":"Аргумент","themes.transform.pages":"Страницы через запятую","themes.transform.pages.placeholder":"страницы (все)","themes.transform.remove":"Удалить преобразование","themes.transform.add":"Добавить преобразование","themes.transform.hint.hide":"без аргумента (CSS display:none)","themes.transform.hint.remove":"без аргумента","themes.transform.hint.addClass":"имена классов","themes.transform.hint.setAttr":"имя=значение","themes.transform.hint.target":"селектор цели","themes.transform.hint.wrap":"классы обёртки","themes.transform.hint.setText":"текст","themes.transform.hint.sticky":"отступ сверху, например 0 или 3rem","info.posts":"{count, plural, one{# пост} few{# поста} other{# постов}}","info.dms":"ЛС: {count}","info.shares":"Шары: {count}","info.chats":"Чаты: {count}","info.edited":"Изменён","info.edited.revisions":"Изменён · {count, plural, one{# ревизия} few{# ревизии} other{# ревизий}}","info.flagged":"Помечен: битые файлы","info.files":"{count, plural, one{# файл} few{# файла} other{# файлов}}","info.prev":"Предыдущий","info.next":"Следующий","tags.filter.placeholder":"Фильтр тегов…","tags.filter.label":"Фильтр тегов","tags.sort.label":"Сортировка тегов","tags.script.label":"Фильтр по письменности","tags.script.all":"Любая письменность","tags.script.latin":"Латиница","tags.script.cyrillic":"Кириллица","tags.script.cjk":"CJK (иероглифы, кана, хангыль)","tags.script.other":"Другое","tags.group.button":"Группы А–Я","tags.group.title":"Группировать по первой букве","tags.layout.title":"Список в колонках или облако","hash.drop.title":"Перетащите файл сюда или нажмите, чтобы выбрать","hash.drop.hint":"SHA-256 считается прямо в браузере, файл никуда не загружается.","creators.hide.hide":"Скрыть этого автора","creators.hide.unhide":"Снова показывать этого автора","creators.hide.badge":"скрыт","creators.hide.chip":"Скрыто: {count} · показать","creators.hide.chipOff":"Скрыто: {count} · спрятать снова","dms.read":"Читать","dms.message":"Сообщение","dms.creator":"Страница автора","dms.original":"Исходный профиль","dms.prev":"Предыдущее сообщение (←)","dms.next":"Следующее сообщение (→)","dms.copy":"Копировать текст","dms.copied":"Сообщение скопировано","dms.position":"{index} / {total}","dms.copyCardLinks":"Скопировать {count, plural, one{# ссылку} few{# ссылки} many{# ссылок} other{# ссылки}}","dms.copyAllLinks":"Скопировать все ссылки ({count})","dms.showAllLinks":"Все ссылки на странице ({count})","dms.allLinksTitle":"Ссылки на странице ({count})","dms.linksCopied":"{count, plural, one{Скопирована # ссылка} few{Скопированы # ссылки} many{Скопировано # ссылок} other{Скопировано # ссылки}}","dms.openLink":"Открыть ссылку","dms.openLinks":"Открыть {count} ссылки","dms.openLinksBatch":"Открыть {from}–{to} из {total}","dms.openedPartial":"Открыты первые {opened} из {total} ссылок","xlinks.pixiv":"Pixiv","xlinks.ehArtist":"E-Hentai: {name}","xlinks.ehGroup":"Группа E-Hentai: {name}","xlinks.suggest":"Предложить связь","xlinks.suggest.title":"Открывает форму на GitHub, чтобы добавить связь этого автора в общую базу","tags.jump.label":"Перейти к букве","tags.jump.key":"{letter}: {count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.count":"{count, plural, one{# тег} few{# тега} many{# тегов} other{# тега}}","tags.countFiltered":"{shown} из {count, plural, one{# тега} few{# тегов} many{# тегов} other{# тега}}","tags.empty":"Подходящих тегов нет","tagsdl.button":"Теги","tagsdl.buttonHint":"Скачать посты с выбранными тегами","tagsdl.title":"Скачать по тегам","tagsdl.description":"Выберите теги автора: каждый пост хотя бы с одним из них скачается один раз.","tagsdl.loading":"Загрузка тегов…","tagsdl.empty":"У этого автора нет тегов","tagsdl.error":"Не удалось загрузить теги","tagsdl.retry":"Повторить","tagsdl.filter":"Фильтр тегов…","tagsdl.filterLabel":"Фильтр тегов","tagsdl.listLabel":"Теги","tagsdl.shown":"{shown} из {count, plural, one{# тега} other{# тегов}}","tagsdl.selectAll":"Выбрать все","tagsdl.selectNone":"Снять выбор","tagsdl.selected":"Выбрано: {count, plural, one{# тег} few{# тега} other{# тегов}}","tagsdl.download":"Скачать {count, plural, one{# пост} few{# поста} other{# постов}}","tagsdl.downloadUpTo":"Скачать до {count, plural, one{# поста} other{# постов}}","tagsdl.mode":"Режим массовой загрузки: {mode}","tagsdl.collecting":"Собираю посты…","tagsdl.progress":"Тег «{tag}» ({done}/{total}): найдено постов: {count}","tagsdl.cancelling":"Отмена…","tagsdl.noPosts":"По этим тегам постов не нашлось","tagsdl.failed":"Не удалось собрать посты","search.noResults":"По запросу «{query}» ничего нет","search.results":"{count, plural, one{# результат} few{# результата} many{# результатов} other{# результата}}","search.resultsMore":"{count}+ результатов","search.hint":"Enter: полный поиск · Esc: сброс","search.clear":"Сбросить","search.loadMore":"Загрузить ещё","search.loadingMore":"{results} · загружаем ещё…","search.searching":"Ищем…","search.failed":"Поиск не удался: {error}. Нажмите Enter для поиска сайта.","search.networkError":"ошибка сети","search.untitled":"Без названия","faq.filter.placeholder":"Фильтр вопросов…","faq.filter.label":"Фильтр вопросов","faq.expandAll":"Развернуть все","faq.collapseAll":"Свернуть все","faq.empty":"Подходящих ответов нет.","favsearch.placeholder":"Поиск по избранному: латиницей, кириллицей, японским…","favsearch.loading":"Загружаю избранное…","favsearch.failed":"Не удалось загрузить избранное. Вы вошли в аккаунт?","favsearch.found":"Найдено {n} из {total}","favsearch.capped":"(показаны первые {n})","favsearch.none":"Среди {total} избранных ничего не нашлось","keys.empty.import":"Добавить ключ через импорт","home.artView.show":"Скрыть интерфейс и посмотреть арт","home.artView.hint":"Нажмите в любом месте или Esc, чтобы вернуться","importer.line.creator":"Проверка автора","importer.line.done":"Готово:","importer.filter.all":"Все","importer.filter.posts":"Посты","importer.filter.creators":"Авторы","importer.filter.problems":"Проблемы","importer.search":"Поиск по логу…","importer.follow":"Следить","importer.copy":"Копировать лог","importer.copied":"Лог скопирован","importer.view.label":"Вид лога","importer.view.list":"Список","importer.view.compact":"Компактно","importer.view.cards":"Карточки с миниатюрами","importer.preview.noImage":"В посте нет картинок","importer.stat.creators":"авторов","importer.stat.posts":"постов добавлено","importer.stat.skipped":"без изменений","importer.stat.flagged":"на проверке","importer.stat.errors":"ошибок","importer.empty.search":"В этом виде ничего не найдено по «{query}».","importer.empty.problems":"Проблем нет: в логе ни ошибок, ни предупреждений.","importer.empty.creators":"В логе нет авторов.","importer.empty.log":"Лог пуст.","importer.empty.running":"Пока пусто: импорт ещё идёт.","importer.empty.postsRunning":"Посты пока не выгружены: импорт ещё идёт.","importer.empty.postsError":"Посты не выгружены. Импорт остановился на ошибке: {reason}","importer.empty.postsNothingNew":"Посты не выгружены: нового нет. {reason}.","importer.empty.skipped":"{count, plural, one{# пост уже есть} few{# поста уже есть} many{# постов уже есть} other{# поста уже есть}} в архиве без изменений","importer.empty.flagged":"{count, plural, one{# пост отправлен} few{# поста отправлены} many{# постов отправлены} other{# поста отправлены}} на проверку","importer.empty.postsNoCreators":"Посты не выгружены: импорт не нашёл ни одного автора. Проверьте, что ключ действителен и у него есть подписки.","importer.empty.posts":"Посты не выгружены: импорт не нашёл постов, которые можно добавить.","similar.title":"Похожие авторы","similar.score":"Схожесть {value}","dl.queue.status":"Очередь: активных {active}, ожидают {waiting}","dl.post.copyLinks":"Копировать ссылки","dl.post.copyLinks.hint":"Левый клик: копировать для aria2c/IDM. Правый клик: скачать .txt для ADM.","dl.post.shareLinks":"Поделиться ссылками","dl.post.downloadImages":"Скачать изображения","dl.post.downloadAttachments":"Скачать вложения","dl.post.downloadZip":"Скачать (ZIP)","dl.post.groupLabel":"Загрузки поста","dl.card.info":"Название: {title}\\nОпубликовано: {date}\\nВсего файлов: {total} (вложений: {attachments}, основной файл: {main})","dl.card.downloadZip":"Скачать ZIP","dl.card.pickAttachment":"Выбрать и скачать вложение","dl.card.showInfo":"Информация о посте","dl.card.infoLabel":"Информация о посте","dl.common.loading":"Загрузка...","dl.card.infoFailed":"Не удалось загрузить информацию.","dl.card.toggleFavorite":"В избранное / из избранного","dl.links.none":"В этом посте не найдено ссылок для скачивания.","dl.links.copied":"Скопировано {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в формате aria2c/IDM!","dl.links.copyFailed":"Не удалось скопировать ссылки в буфер обмена.","dl.links.txtSaved":"Сохранено {count, plural, one{# ссылка} few{# ссылки} many{# ссылок} other{# ссылки}} в текстовый файл для ADM!","dl.links.shareText":"Ссылки для скачивания: {title} — {author}:","dl.links.shared":"Ссылки отправлены!","dl.links.shareUnsupported":"Этот браузер не поддерживает Web Share API.","dl.queue.queued":"В очереди...","dl.queue.processing":"Обработка...","dl.progress.region":"Загрузки","dl.progress.initializing":"Подготовка...","dl.progress.cancelTask":"Отменить: {title}","dl.common.cancel":"Отмена","dl.progress.cancelling":"Отмена...","dl.panel.open":"Показать загрузки","dl.panel.collapse":"Скрыть загрузки","dl.panel.clear":"Очистить готовые","dl.panel.clearHint":"Убрать завершённые загрузки из списка","dl.panel.dismiss":"Убрать из списка","dl.panel.files":"Показать файлы","dl.panel.active":"{count} в работе","dl.panel.finished":"{count} готово","dl.panel.failed":"{count} с ошибками","dl.panel.files.count":"{done}/{total} файлов","dl.panel.files.errors":"{count, plural, one{# ошибка} few{# ошибки} other{# ошибок}}","dl.picker.typeMedia":"МЕДИА","dl.picker.typeFile":"ФАЙЛ","dl.picker.loading":"Загрузка вложений...","dl.picker.loadingLabel":"Загрузка вложений","dl.picker.noneFound":"Вложения не найдены","dl.picker.nothing":"Нечего скачивать","dl.picker.noneInPost":"В этом посте нет вложений или файлов для скачивания.","dl.picker.selectOne":"Выберите файл для скачивания ({count})","dl.picker.starting":"Начинается загрузка: {name}","dl.picker.attachments":"Вложения","dl.picker.loadFailed":"Не удалось загрузить вложения","dl.picker.fetchingPosts":"Получение вложений для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.picker.fetchingMeta":"Получение данных (загружено постов: {loaded}/{total})...","dl.picker.fetchingLabel":"Получение вложений","dl.picker.noneDownloadable":"Вложения для скачивания не найдены","dl.picker.noneInSelection":"Ни в одном из выбранных постов нет вложений для скачивания.","dl.picker.pickTitle":"Выбор вложений ({files, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} в {posts, plural, one{# посте} few{# постах} many{# постах} other{# поста}})","dl.picker.downloadSelected":"Скачать выбранное","dl.picker.selectedCount":"Выбрано {count} из {total}","dl.picker.selectAllFiles":"Выбрать все файлы","dl.picker.selectAllOf":"Выбрать все файлы поста «{title}»","dl.picker.selectAtLeastOne":"Выберите хотя бы один файл для скачивания.","dl.picker.startingMany":"Запуск параллельных загрузок: {count}...","dl.picker.bulkTitle":"Выборочная загрузка ({count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}})","dl.common.selectAll":"Выбрать все","dl.picker.byPost":"Вложения по постам","dl.picker.fetchFailed":"Не удалось получить вложения","dl.bulk.selected":"Выбрано: {count}","dl.bulk.order":"Порядок загрузки","dl.bulk.order.selection":"По порядку выбора","dl.bulk.order.oldest":"Сначала старые","dl.bulk.order.newest":"Сначала новые","dl.bulk.pick":"Выбрать вложения","dl.bulk.download":"Скачать","dl.bulk.deselectAll":"Снять выбор","dl.bulk.toolbar":"Выбранные посты","dl.manager.sort.titleAsc":"Название (А–Я)","dl.manager.sort.titleDesc":"Название (Я–А)","dl.manager.sort.filesDesc":"Больше файлов","dl.manager.sort.filesAsc":"Меньше файлов","dl.manager.selectedCount":"Выбрано: {count}","dl.manager.search":"Поиск по названию...","dl.manager.searchLabel":"Поиск постов по названию","dl.manager.sortLabel":"Сортировка постов","dl.manager.posts":"Посты","dl.manager.loadingPosts":"Загрузка постов","dl.manager.title":"Управление постами","dl.manager.description":"Ищите, сортируйте и отмечайте посты, затем скачивайте. Shift-клик выделяет диапазон.","dl.manager.refreshLabel":"Принудительно обновить","dl.manager.refresh":"Обновить заново","dl.manager.selectVisible":"Выбрать видимые","dl.common.close":"Закрыть","dl.manager.titleLoaded":"{author}: {count, plural, one{# пост} few{# поста} many{# постов} other{# поста}}","dl.manager.titleLoading":"Загрузка постов: {author}","dl.manager.fetching":"Получение всех постов через API...","dl.manager.titleFailed":"Не удалось загрузить посты: {author}","dl.manager.listFailed":"Не удалось получить список постов.","dl.manager.noDate":"Без даты","dl.manager.openPost":"Открыть пост в новой вкладке","dl.manager.openPostLabel":"Открыть «{title}» в новой вкладке","dl.manager.meta":"{date} | Файлов: {files} | ID: {id}","dl.manager.button":"Менеджер постов","dl.manager.buttonHint":"Загрузить все посты автора в менеджер с поиском и массовым выбором.","dl.task.downloadingDone":"{prefix}Загрузка... {done}/{total}","dl.task.zipTitle":"ZIP: {title}","dl.task.fetchingMeta":"Получение данных поста...","dl.task.noZipContent":"Нечего добавить в ZIP (все файлы отфильтрованы или пусты).","dl.task.downloadingFiles":"Загрузка {count, plural, one{# файла} few{# файлов} many{# файлов} other{# файла}}...","dl.task.allFailed":"Не удалось скачать ни одного файла","dl.task.zipping":"Упаковка в ZIP...","dl.task.zipEmpty":"Созданный ZIP пуст.","dl.task.complete":"Готово!","dl.task.completeFails":"Готово! (ошибок: {count})","dl.task.cancelled":"Отменено","dl.task.error":"Ошибка: {message}","dl.task.imagesTitle":"Изображения: {title}","dl.task.attachmentsTitle":"Вложения: {title}","dl.task.noImages":"Нет изображений для скачивания.","dl.task.noAttachments":"Нет вложений для скачивания.","dl.task.starting":"Начинается загрузка: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.downloadedOf":"Скачано {done}/{total}","dl.task.allTriggered":"Все загрузки запущены!","dl.task.skippedSuffix":"(уже скачано, пропущено: {count})","dl.task.allSkipped":"Нечего скачивать: {count, plural, one{# файл уже скачан} few{# файла уже скачаны} other{# файлов уже скачаны}}.","dl.history.downloaded":"Скачано","dl.history.downloadedTitle":"Этот файл есть в истории скачиваний","dl.history.findElsewhere":"Найти в других постах","dl.history.elsewhere":"Ещё в {count, plural, one{# посте} other{# постах}}","dl.history.onlyHere":"Только в этом посте","dl.history.failed":"Поиск не удался","dl.history.elsewhereTitle":"Посты с этим же файлом (по хешу)","dl.task.queuedFiles":"В очереди: {count, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}...","dl.task.doneOf":"Готово {done}/{total}","dl.task.doneOfFailed":"Готово {done}/{total}, ошибок: {failed}","dl.task.allSaved":"Сохранено файлов: {count}","dl.task.doneSummary":"Готово: успешно {ok}, ошибок {failed}","dl.task.noZipContentShort":"Нечего добавить в ZIP.","dl.task.bulkArchive":"Общий архив ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.fetchingPost":"{prefix}Получение: {title}","dl.task.finalizing":"Сборка ZIP для {count, plural, one{# поста} few{# постов} many{# постов} other{# поста}}...","dl.task.bulkQueuing":"Постановка в очередь ({count, plural, one{# пост} few{# поста} many{# постов} other{# поста}})","dl.task.addingToQueue":"Добавление постов в очередь загрузки...","dl.task.queuedPosts":"В очереди {done}/{total} постов...","dl.task.queueCancelled":"Отменено: остальные посты не добавлены в очередь.","dl.task.allQueued":"Все посты в очереди! Загрузки начнутся согласно настройкам параллельности.","dl.bulk.noneSelected":"Посты не выбраны.","dl.bulk.critical":"Критическая ошибка при массовой загрузке.","dl.bulk.downloadSelected":"Скачать выбранное ({count})","dl.card.selectPost":"Выбрать пост","kui.menu.downloadSettings":"Настройки загрузки","kui.menu.uiSettings":"Настройки интерфейса","kui.media.downloadOriginal":"Скачать оригинал","kui.media.searchLens":"Найти через Google Объектив","kui.lensSearch.ask":"Спросить ИИ об этом изображении","kui.lensSearch.askPlaceholder":"Кто это нарисовал? Что это?","kui.lensSearch.askSubmit":"Спросить","kui.lensSearch.waiting":"Ищем через Google Объектив…","kui.lensSearch.ready":"Результаты Google Объектива готовы","kui.lensSearch.open":"Открыть","kui.lens.translateImage":"Перевести текст на изображении","kui.lens.translateToggle":"Перевести / показать оригинал","kui.lens.showOriginal":"Показать оригинал","kui.lens.error":"Объектив: {message}","kui.lens.imageLoadFailed":"Не удалось загрузить изображение","kui.lens.noTranslation":"Объектив распознал текст, но не вернул перевод (тот же язык?)","kui.lens.noText":"Объектив не нашёл текста на этом изображении","kui.lightbox.label":"Просмотр изображений","kui.lightbox.copyLink":"Копировать ссылку на оригинал","kui.lightbox.displaySettings":"Настройки отображения перевода","kui.lightbox.previousImage":"Предыдущее изображение","kui.lightbox.nextImage":"Следующее изображение","kui.lightbox.previousHint":"Назад (←)","kui.lightbox.nextHint":"Вперёд (→)","kui.lightbox.close":"Закрыть (Esc)","kui.lightbox.loadFailed":"Не удалось загрузить это изображение","kui.lightbox.retry":"Повторить","kui.lensPanel.title":"Отображение перевода","kui.lensPanel.reset":"Сбросить по умолчанию","kui.lensPanel.close":"Закрыть","kui.lensPanel.group.paragraphs":"Абзацы","kui.lensPanel.group.manga":"Манга и вертикальный текст","kui.lensPanel.group.erasing":"Стирание оригинала","kui.lensPanel.group.text":"Текст","kui.lensPanel.reflow":"Перекомпоновать горизонтальный текст","kui.lensPanel.reflow.hint":"Верстать каждый абзац одним блоком текста вместо повторения строк, найденных Объективом. Настройкам ниже это нужно для горизонтального текста","kui.lensPanel.align":"Выравнивание","kui.lensPanel.align.option.auto":"Как в оригинале","kui.lensPanel.align.option.left":"По левому краю","kui.lensPanel.align.option.center":"По центру","kui.lensPanel.align.option.right":"По правому краю","kui.lensPanel.lineSpacing":"Межстрочный интервал","kui.lensPanel.fitToBox":"Не заходить в соседний пузырь","kui.lensPanel.fitToBox.hint":"Уменьшать абзац, который не помещается между соседями, вплоть до минимального размера","kui.lensPanel.manga":"Режим манги","kui.lensPanel.manga.hint":"Всегда перекомпоновывать вертикальный текст, закрашивать его вместо заплаток, расширять место под него и повышать минимальный размер","kui.lensPanel.mangaGrowth":"Заполнение пузыря","kui.lensPanel.mangaGrowth.hint":"Насколько перекомпонованный абзац может выходить за пределы найденного текста","kui.lensPanel.vertical":"Вертикальный текст CJK","kui.lensPanel.vertical.hint":"В режиме манги текст всегда перекомпонуется","kui.lensPanel.vertical.option.auto":"Вертикально только для CJK-языков перевода","kui.lensPanel.vertical.option.keep":"Всегда вертикально","kui.lensPanel.vertical.option.horizontal":"Всегда горизонтально","kui.lensPanel.drawBackground":"Стирать исходный текст","kui.lensPanel.erase":"Способ","kui.lensPanel.erase.hint":"В режиме манги текст всегда закрашивается","kui.lensPanel.erase.option.patch":"Заплатки Объектива, как в Chrome","kui.lensPanel.erase.option.hull":"Закрасить область текста её фоном","kui.lensPanel.hullPadding":"Запас закраски","kui.lensPanel.hullPadding.hint":"Насколько закраска выходит за текст, в высотах строки","kui.lensPanel.font":"Шрифт","kui.lensPanel.font.hint":"Семейство шрифтов CSS; пусто — системный шрифт","kui.lensPanel.outline":"Обводка","kui.lensPanel.outline.hint":"Утолщает обводку цветом фона вокруг текста; 0 убирает её. У строк, нарисованных без стирания, обводки нет","kui.lensPanel.minPx":"Минимальный размер","kui.lensPanel.minPx.hint":"Наименьший размер текста на экране, когда изображение вписано в окно; 0 отключает. Текст такого размера может выходить за пузырь","kui.lensPanel.sharpness":"Чёткость","kui.lensPanel.sharpness.hint":"Отрисовка с этим множителем размера изображения, чтобы при увеличении текст оставался чётким","kui.gallery.toggleThumbnails":"Показать/скрыть миниатюры","kui.content.showMore":"Показать полностью","kui.content.showLess":"Свернуть","kui.content.openFull":"Открыть весь текст","kui.content.dialogTitle":"Текст поста","kui.video.seekSeconds":"{n} с","kui.video.untitled":"Видео {n}","kui.player.play":"Воспроизвести (k)","kui.player.pause":"Пауза (k)","kui.player.mute":"Выключить звук (m)","kui.player.unmute":"Включить звук (m)","kui.player.volume":"Громкость","kui.player.seek":"Перемотка","kui.player.speed":"Скорость","kui.player.normal":"Обычная","kui.player.loop":"Повтор (l)","kui.player.captions":"Субтитры (c)","kui.player.pip":"Картинка в картинке","kui.player.fullscreen":"Во весь экран (f)","kui.player.exitFullscreen":"Выйти из полноэкранного режима (f)","kui.player.playlist":"Плейлист","kui.player.player":"Видеоплеер","kui.player.captionsOff":"Выкл.","kui.player.airplay":"AirPlay","kui.player.remaining":"Показать оставшееся время","kui.player.error":"Это видео не получается воспроизвести здесь.","kui.player.openFile":"Открыть файл","kui.player.cast":"Воспроизвести на другом устройстве","kui.player.quality":"Качество","kui.player.auto":"Авто","kui.player.defaultSpeed":"Скорость по умолчанию","kui.player.defaultVolume":"Громкость по умолчанию","kui.player.autoplay":"Воспроизводить автоматически","kui.player.gestures":"Жесты касанием и свайпом","kui.player.gesturesHint":"Касание в центре запускает видео, двойное касание по краям перематывает; во весь экран свайп вверх и вниз меняет громкость и яркость.","kui.player.seekStep":"Шаг перемотки","kui.player.rememberPosition":"Продолжать с места остановки","kui.player.seconds":"с","kui.player.section":"Видеоплеер","kui.player.replace":"Заменять видеоплеер сайта","kui.player.replaceDescription":"Видео в посте играют в плеере скрипта: с плейлистом, клавишами и жестами. Если выключить, останется плеер самого сайта. Действует на посты, открытые после изменения.","kui.translate.translate":"Перевести","kui.translate.translating":"Перевод…","kui.translate.showOriginal":"Показать оригинал","kui.translate.failed":"Ошибка перевода: {message}","kui.translate.error.unsupported":"Сервис {provider} не поддерживается.","kui.translate.error.empty":"пустой ответ","kui.translate.error.language":"этот язык перевода не поддерживается","kui.translate.error.deeplKey":"В настройках не указан ключ API DeepL.","kui.translate.error.geminiKey":"В настройках не указан ключ API Gemini.","kui.translate.error.openaiUrl":"В настройках не указан базовый URL OpenAI-совместимого API.","kui.translate.error.openaiModel":"В настройках не указано название модели.","kui.comments.layout":"Вид","kui.comments.layout.list":"Список","kui.comments.layout.grid":"Сетка","kui.comments.layout.carousel":"Карусель","kui.comments.show":"Показывать","kui.comments.limitAll":"Все","kui.comments.previous":"Назад","kui.comments.next":"Вперёд","kui.comments.collapse":"Свернуть","kui.comments.expand":"Развернуть","kui.comments.expandReplies":"Развернуть ({count, plural, one{# ответ} few{# ответа} many{# ответов} other{# ответа}})","kui.comments.showingThreads":"Показано {shown} из {count} веток","kui.comments.showingComments":"Показано {shown} из {count} комментариев","kui.comments.total":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}}","kui.comments.totalInThreads":"{count, plural, one{# комментарий} few{# комментария} many{# комментариев} other{# комментария}} в {threads, plural, one{# ветке} other{# ветках}}","kui.comments.showMore":"Показать ещё {count} (осталось {left})","kui.embeds.downloadFile":"Скачать {name}","kui.embeds.temporaryFile":"Доступен временно (превышен лимит размера)","kui.embeds.filesSummary":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}}","kui.embeds.filesSummaryTemp":"{total, plural, one{# файл} few{# файла} many{# файлов} other{# файла}} ({temp} врем.)","kui.embeds.showAllFiles":"Показать все ({count})","kui.embeds.showLessFiles":"Свернуть","kui.embeds.passwordCopied":"Пароль скопирован в буфер обмена","kui.embeds.passwordCopyFailed":"Не удалось скопировать пароль","kui.embeds.passwordTitle":"Пароль: {password} (копируется по клику)","kui.user.copyNickname":"Копировать ник","kui.viewed.tag":"Просмотрено","mod.adblock.description":"Скрывает рекламные блоки сайтов и блокирует попандер Pawchive.","mod.adblock.name":"Скрыть рекламу","mod.copyUsername.description":"Добавляет кнопку копирования рядом с именем автора.","mod.copyUsername.name":"Копировать имя автора","mod.core.description":"Стили, панели и ссылки настроек, плавающие кнопки, просмотрщик, команды меню.","mod.core.name":"Ядро","mod.creators.hide.description":"Прячет карточки заблокированных авторов везде: список блокировок самого Pawchive (берётся со страницы /artists) плюс свой список, который пополняется кнопкой на странице автора.","mod.creators.hide.name":"Скрытые авторы","mod.creators.hide.setting.local":"Свой список","mod.creators.hide.setting.local.hint":"По одному «сервис:id» на строку, например patreon:12345. Кнопка с глазом на странице автора правит этот список.","mod.creators.hide.setting.mode":"Скрытых авторов","mod.creators.hide.setting.mode.option.dim":"Затемнять","mod.creators.hide.setting.mode.option.hide":"Прятать","mod.creators.similar.description":"На вкладке «Посты» автора: прокручиваемая лента похожих авторов (рекомендации сайта) под шапкой.","mod.creators.similar.name":"Похожие авторы","mod.creators.similar.setting.limit":"Сколько авторов показывать","mod.creators.xlinks.description":"Клик по нику автора (или по значку ссылки рядом) открывает меню: исходный профиль, связи из общей базы (E-Hentai, Pixiv), поиск по имени на других сайтах и кнопка, чтобы предложить связь. К самим этим сайтам скрипт запросов не делает.","mod.creators.xlinks.name":"Автор на других сайтах","mod.dms.viewer.description":"На страницах личных сообщений: ровная сетка карточек с аватаркой и коротким превью; по клику сообщение целиком открывается в боковой панели или окне, с переходом к предыдущему и следующему и копированием.","mod.dms.viewer.name":"Сообщения карточками","mod.dms.viewer.setting.preview":"Длина превью","mod.dms.viewer.setting.preview.option.compact":"Короткое (5 строк)","mod.dms.viewer.setting.preview.option.normal":"Среднее (9 строк)","mod.dms.viewer.setting.preview.option.tall":"Длинное (15 строк)","mod.dms.viewer.setting.viewer":"Открывать сообщения","mod.dms.viewer.setting.viewer.option.dialog":"В окне","mod.dms.viewer.setting.viewer.option.sheet":"В боковой панели","mod.dms.viewer.setting.linkChips":"Ссылки чипсами сверху","mod.dms.viewer.setting.linkChips.hint":"Выносить внешние ссылки в виде чипсов над текстом сообщения, сохраняя сам текст и ссылки внутри него без изменений.","mod.kui.fancards.name":"Галерея фан-карт","mod.kui.fancards.description":"На странице фан-карт автора: открывает карточки во встроенном просмотрщике и добавляет кнопки скачивания, поиска и перевода при наведении.","mod.downloader.creator.description":"Кнопки загрузки на карточках, флажки выбора, панель массовой загрузки и менеджер авторов на страницах авторов.","mod.downloader.creator.name":"Массовая загрузка у автора","mod.downloader.history.description":"Помечает на страницах постов вложения, которые вы уже скачивали, и ищет тот же файл в других постах.","mod.downloader.history.name":"Отметки истории скачиваний","mod.downloader.list.description":"Кнопки загрузки, ZIP, выбора файлов и информации на карточках постов в списках: посты, популярное, поиск и избранные посты.","mod.downloader.list.name":"Загрузка из списков","mod.downloader.post.description":"Кнопки загрузки, ZIP, выбора файлов и копирования ссылок на страницах постов.","mod.downloader.post.name":"Кнопки загрузки на посте","mod.downloader.tags.description":"Кнопка «Теги» на странице автора: выберите его теги и скачайте все посты с ними.","mod.downloader.tags.name":"Скачивание по тегам","mod.favorites.quick.description":"Кнопка-звёздочка на карточках авторов и постов в списках, чтобы добавить в избранное, не открывая.","mod.favorites.quick.name":"Быстрое избранное","mod.gridSize.description":"Задаёт ширину карточек постов в списках.","mod.gridSize.name":"Размер сетки карточек","mod.gridSize.setting.size":"Размер карточки поста (px)","mod.i18n.site.description":"Показывает меню, заголовки, кнопки и пагинацию сайта на языке интерфейса. Посты, комментарии, имена и теги остаются как есть.","mod.i18n.site.name":"Перевод сайта","mod.favorites.search.description":"Поиск на странице избранного: ищет среди всех избранных авторов или постов, а не только на открытой странице.","mod.favorites.search.name":"Поиск по избранному","mod.favorites.search.setting.translateNames":"Находить японские, корейские и китайские имена по латинице и кириллице","mod.favorites.search.setting.translateNames.hint":"Кана переводится в ромадзи прямо на устройстве. Имена с кандзи или хангылем один раз отправляются в Google Переводчик (только сами имена), чтобы получить их английскую форму, и запоминаются.","mod.importer.status.description":"Лог импорта с цветным статусом, сводкой, разобранными строками со ссылками на посты и авторов, фильтрами, поиском, слежением и копированием.","mod.importer.status.name":"Страница статуса импорта","mod.info.badges.description":"Небольшие значки из API: число постов, ЛС, шар и чатов под именем автора; «изменён», «битые файлы» и число файлов у постов; кнопки «предыдущий / следующий», где сайт их не показывает.","mod.info.badges.name":"Сведения о постах и авторах","mod.kui.post.description":"Галерея изображений, видеоплеер, встраивания, раскладка комментариев и перевод на страницах постов.","mod.kui.post.name":"Оформление страницы поста","mod.kui.post.setting.hideEmptySections":"Скрывать пустые разделы поста","mod.kui.post.setting.preloadImages":"Предзагрузка изображений галереи","mod.kui.post.setting.preloadImages.hint":"Загружает все изображения поста в фоне при открытии галереи.","mod.kui.post.setting.contentLines":"Текст поста: строк до «Показать полностью»","mod.kui.post.setting.contentLines.hint":"0 всегда показывает весь текст.","mod.posts.search.description":"Поле «поиск постов…» на страницах авторов и в /posts показывает результаты прямо на месте по мере ввода, с кнопкой «Загрузить ещё». Enter по-прежнему запускает полный поиск сайта; Esc или «Сбросить» возвращают страницу.","mod.posts.search.name":"Живой поиск постов","mod.posts.search.setting.delay":"Пауза после ввода перед поиском (мс)","mod.restyle.description":"Пользовательские темы: CSS, цветовые переменные и декларативные преобразования разметки, плюс встроенные пресеты. Редактируются в «Настройки → Темы».","mod.restyle.name":"Темы и переоформление","mod.restyle.setting.allowScripts":"Разрешить скрипты тем","mod.restyle.setting.allowScripts.hint":"Выполняет поле скрипта у тем, созданных в этом браузере. Импортированные темы никогда не содержат скриптов.","mod.tags.tools.description":"На страницах тегов: фильтр облака по мере ввода, сортировка по числу постов или имени, группы по первой букве с навигацией и показ только латинских, кириллических, CJK или прочих тегов.","mod.tags.tools.name":"Инструменты тегов","mod.tags.tools.setting.group":"Группировать по первой букве","mod.tags.tools.setting.layout":"Вид","mod.tags.tools.setting.layout.option.cloud":"Облако (как на сайте)","mod.tags.tools.setting.layout.option.grid":"Список в колонках","mod.tags.tools.setting.sort":"Сортировка по умолчанию","mod.tags.tools.setting.sort.option.az":"А → Я","mod.tags.tools.setting.sort.option.count-asc":"Сначала редкие","mod.tags.tools.setting.sort.option.count-desc":"Сначала популярные","mod.tags.tools.setting.sort.option.site":"Как на сайте","mod.tags.tools.setting.sort.option.za":"Я → А","mod.ui.shadcn.cards.description":"Карточки постов с превью сверху и строкой данных снизу; карточки авторов, личных сообщений и прочие; облака тегов.","mod.ui.shadcn.cards.name":"shadcn: карточки","mod.ui.shadcn.creator.description":"Шапка автора как карточка профиля: баннер, аватар, имя и действия.","mod.ui.shadcn.creator.name":"shadcn: страница автора","mod.ui.shadcn.description":"Переоформляет сам сайт в стиле приложения shadcn/ui: тема и акцент на ваш выбор (вкладка «Оформление»), боковое меню, шапка, поля, кнопки, пагинация и вкладки. Части ниже можно отключать по одной. Пользовательские темы применяются поверх.","mod.ui.shadcn.name":"Оформление сайта в стиле shadcn","mod.ui.shadcn.pages.description":"Заметки импортёра, ЧаВо, контакты и страницы аккаунта как панели-карточки; ЧаВо в виде аккордеона с фильтром; карточки ключей со статусами; главная поверх размытого фона.","mod.ui.shadcn.pages.name":"shadcn: страницы","mod.ui.shadcn.post.description":"Шапка поста в виде карточки, теги как бейджи, типографика текста и комментарии.","mod.ui.shadcn.post.name":"shadcn: страница поста","mod.ui.shadcn.setting.accent":"Акцентный цвет","mod.ui.shadcn.setting.accent.hint":"Основные кнопки, рамки фокуса, выделение и подсветка при наведении. Диалог настроек и панели загрузки тоже следуют ему.","mod.ui.shadcn.setting.accent.option.amber":"Янтарный","mod.ui.shadcn.setting.accent.option.blue":"Синий","mod.ui.shadcn.setting.accent.option.custom":"Свой","mod.ui.shadcn.setting.accent.option.green":"Зелёный","mod.ui.shadcn.setting.accent.option.orange":"Оранжевый","mod.ui.shadcn.setting.accent.option.rose":"Малиновый","mod.ui.shadcn.setting.accent.option.violet":"Фиолетовый","mod.ui.shadcn.setting.accent.option.zinc":"Монохром","mod.ui.shadcn.setting.accentCustom":"Свой акцент","mod.ui.shadcn.setting.base":"Тема","mod.ui.shadcn.setting.base.option.black":"Чёрный (OLED)","mod.ui.shadcn.setting.base.option.dim":"Приглушённый (мягкий)","mod.ui.shadcn.setting.base.option.neutral":"Нейтральный серый","mod.ui.shadcn.setting.base.option.slate":"Сланец","mod.ui.shadcn.setting.base.option.stone":"Камень","mod.ui.shadcn.setting.base.option.zinc":"Цинк (как в shadcn)","mod.ui.shadcn.setting.headerAlign":"Выравнивание верхней панели","mod.ui.shadcn.setting.headerAlign.option.center":"По центру","mod.ui.shadcn.setting.headerAlign.option.left":"Слева","mod.ui.shadcn.setting.headerLabels":"Ссылки верхней панели","mod.ui.shadcn.setting.headerLabels.option.both":"Иконка и текст","mod.ui.shadcn.setting.headerLabels.option.icons":"Только иконки","mod.ui.shadcn.setting.headerLabels.option.text":"Только текст","mod.ui.shadcn.setting.headerPinned":"Закрепить верхнюю панель","mod.ui.shadcn.setting.headerPinned.hint":"Верхняя панель с кнопкой меню остаётся на месте при прокрутке.","mod.ui.shadcn.setting.sidebar":"Боковое меню на широких экранах","mod.ui.shadcn.setting.sidebar.hint":"Поверх страницы: меню по умолчанию закрыто, открывается кнопкой меню и закрывается кликом мимо него.","mod.ui.shadcn.setting.sidebar.option.overlay":"Открывается поверх страницы","mod.ui.shadcn.setting.sidebar.option.push":"Сдвигает страницу","mod.ui.shadcn.setting.surfaces":"Контраст поверхностей","mod.ui.shadcn.setting.surfaces.hint":"Насколько боковая панель, карточки и разделы страницы выделяются на фоне.","mod.ui.shadcn.setting.surfaces.option.flat":"Плоский (только рамки)","mod.ui.shadcn.setting.surfaces.option.strong":"Сильный","mod.ui.shadcn.setting.surfaces.option.subtle":"Мягкий","mod.ui.shadcn.setting.thumb":"Форма превью в карточках","mod.ui.shadcn.setting.thumb.hint":"Соотношение сторон превью постов; картинка обрезается по рамке.","mod.ui.shadcn.setting.thumb.option.landscape":"Альбом (4:3)","mod.ui.shadcn.setting.thumb.option.portrait":"Портрет (3:4)","mod.ui.shadcn.setting.thumb.option.square":"Квадрат (1:1)","mod.ui.shadcn.setting.thumb.option.tall":"Высокий (2:3)","mod.ui.shadcn.setting.thumb.option.wide":"Широкий (16:9)","mod.ui.shadcn.setting.width":"Ширина страницы","mod.ui.shadcn.setting.width.hint":"Ширина страницы поста и её текста на больших экранах.","mod.ui.shadcn.setting.width.option.full":"Во всю ширину","mod.ui.shadcn.setting.width.option.normal":"Обычная (1100 px)","mod.ui.shadcn.setting.width.option.wide":"Широкая (1600 px)","mod.ui.pageTransitions.description":"Переходы между страницами анимированы: следующая вкладка автора или страница постов въезжает со своей стороны, пост поднимается снизу, при возврате страница опускается сверху, а карточки появляются каскадом, пока растворяется скелетон загрузки. Учитывает системную настройку «уменьшить движение».","mod.ui.pageTransitions.name":"Анимация переходов","mod.ui.smoothThumbs.description":"Превью в карточках уменьшаются с качественной интерполяцией, поэтому линии и текст на них остаются гладкими, без лесенок.","mod.ui.smoothThumbs.name":"Сглаживание превью","mod.viewedPosts.description":"Отмечает карточки постов, страницу которых вы уже открывали.","mod.viewedPosts.name":"Отмечать просмотренные посты","mod.viewedPosts.setting.look":"Как выглядят просмотренные посты","mod.viewedPosts.setting.look.option.dim":"Затемнены (проясняются при наведении)","mod.viewedPosts.setting.look.option.label":"Метка «Просмотрено»","mod.viewedPosts.setting.look.option.none":"Без изменений (только запоминать)","modules.group.Creator page":"Страница автора","modules.group.Downloader":"Загрузчик","modules.group.General":"Общее","modules.group.Interface":"Интерфейс","modules.group.Lists":"Списки","modules.group.Other":"Прочее","modules.group.Post page":"Страница поста","settings.tab.downloads":"Загрузки","settings.tab.general":"Общие","settings.tab.images":"Изображения","settings.tab.interface":"Интерфейс","settings.tab.modules":"Модули","settings.tab.themes":"Темы","settings.tab.translation":"Перевод","settings.tab.ui.shadcn":"Цвета оформления shadcn","themes.preset.builtin-clutter-off.description":"Скрывает объявления, подвал, ссылки и вкладки ЛС, блоки сообщества и промо; боковая панель сворачивается в ряд иконок и раскрывается при наведении.","themes.preset.builtin-clutter-off.name":"Без лишнего","themes.preset.builtin-compact-creator.description":"Баннер автора скрыт, узкая строка шапки с маленьким аватаром, вкладки страницы в виде таблеток.","themes.preset.builtin-compact-creator.name":"Компактная шапка автора","themes.preset.builtin-compact-header.description":"Тонкая полупрозрачная верхняя панель, которая остаётся на экране при прокрутке.","themes.preset.builtin-compact-header.name":"Компактная закреплённая шапка","themes.preset.builtin-dense-grid.description":"Карточки на 80% от размера сетки, отступы 4px, подписи тоньше и не длиннее двух строк.","themes.preset.builtin-dense-grid.name":"Плотная сетка","themes.preset.builtin-dim-viewed.description":"Открытые ранее посты становятся серыми и бледными, получают метку «Viewed» и проясняются при наведении.","themes.preset.builtin-dim-viewed.name":"Приглушать просмотренные","themes.preset.builtin-reader.description":"Посты в колонке по центру с крупным шрифтом, без баннеров и рамок; комментарии свёрнуты до короткого превью (нажмите на заголовок, чтобы развернуть).","themes.preset.builtin-reader.name":"Режим чтения","mod.kui.post.setting.hideDownloads":"Скрыть: загрузки (вложения)","mod.kui.post.setting.hideContent":"Скрыть: текст поста","mod.kui.post.setting.hideFiles":"Скрыть: файлы и галерею","mod.kui.post.setting.hideVideos":"Скрыть: видео","mod.kui.post.setting.hideComments":"Скрыть: комментарии","mod.kui.post.setting.hideTags":"Скрыть: теги","overview.announcements":"{count, plural, one{Объявление} other{Объявления (#)}}","overview.tags":"Теги","overview.links":"Связанные аккаунты","overview.expand":"Нажмите, чтобы показать объявление целиком","settings.modules.related":"Связанные модули и их настройки","dl.direct.title":"Открыть файлы в браузере","dl.direct.description":"Загрузчику не удалось получить эти файлы. Нажмите на каждую ссылку, чтобы открыть её через браузер; сохранением и статусом управляет браузер.","dl.direct.files":"Файлы для открытия в браузере","dl.task.pawchiveForbidden":"Pawchive отказал в доступе к файлу (HTTP 403). Проверьте доступ к сайту или попробуйте позже.","mod.ui.shadcn.setting.headerLabels.option.auto":"Автоматически","overview.creatorBlock":"Обзор автора","overview.postsBlock":"Посты","mod.creator.blockOrder.name":"Порядок блоков автора","mod.creator.blockOrder.setting.editMode":"Режим настройки расположения блоков","mod.creator.blockOrder.setting.editMode.hint":"Показывать ручки перетаскивания и кнопки перемещения блоков автора и поста.","mod.creator.blockOrder.description":"Меняйте порядок рекомендаций, обзора автора и списка постов.","overview.moveUp":"Переместить «{section}» выше","overview.hideBlock":"Скрыть «{section}»","overview.showBlock":"Показать «{section}»","mod.creator.blockOrder.setting.hideSimilar":"Скрыть похожих авторов","mod.creator.blockOrder.setting.hideOverview":"Скрыть обзор автора","mod.creator.blockOrder.setting.hidePosts":"Скрыть посты","overview.moveDown":"Переместить «{section}» ниже","overview.drag":"Перетащите, чтобы переместить «{section}»","mod.layout.editButton.name":"Кнопка расположения блоков","mod.layout.editButton.description":"Кнопка в шапке страницы автора и поста, которая включает и выключает настройку расположения блоков, и панель «Готово» во время настройки.","layout.edit.button":"Настроить расположение блоков","layout.edit.short":"Блоки","layout.edit.nav":"Расположение блоков","layout.edit.buttonHint":"Настроить расположение: перемещайте и скрывайте блоки","layout.edit.done":"Готово","layout.edit.doneHint":"Закончить настройку расположения","layout.edit.active":"Настройка расположения блоков","layout.edit.activeHint":"Перемещайте блоки стрелками или перетаскиванием; глаз скрывает блок.","mod.post.blockOrder.name":"Порядок блоков поста","mod.post.blockOrder.description":"Меняйте порядок текста, загрузок, файлов и видео в посте.","mod.creators.overview.name":"Обзор автора","mod.creators.overview.description":"На вкладке «Посты» автора: последнее объявление, теги автора (тег фильтрует посты) и связанные аккаунты прямо из API, без перехода по вкладкам.","mod.creators.overview.setting.announcements":"Последнее объявление","mod.creators.overview.setting.tags":"Лента тегов","mod.creators.overview.setting.links":"Связанные аккаунты","xlinks.menu":"Автор на других сайтах","xlinks.profile":"Исходный профиль","xlinks.known":"Известные связи","xlinks.searchBy":"Искать «{name}»","mod.creators.xlinks.setting.nameOpensMenu":"Клик по нику открывает меню","mod.creators.xlinks.setting.nameOpensMenu.hint":"Иначе ник ведёт на исходный сайт, а меню открывается значком ссылки. Ctrl+клик всегда ведёт на сайт.","mod.creators.xlinks.setting.searches":"Сайты для поиска","mod.creators.xlinks.setting.searches.hint":"Сайты, на которых меню ищет автора. В ссылке {name} — имя автора, {tag} — оно же строчными с подчёркиваниями (теги бору).","xlinks.editor.empty":"Сайтов для поиска нет. Пока вы не добавите сайт, меню их не показывает.","xlinks.editor.count":"{count, plural, one{# сайт} few{# сайта} many{# сайтов} other{# сайта}}","xlinks.editor.add":"Добавить сайт","xlinks.editor.addConfirm":"Добавить","xlinks.editor.save":"Сохранить","xlinks.editor.cancel":"Отмена","xlinks.editor.reset":"Сбросить по умолчанию","xlinks.editor.resetDone":"Сайты для поиска сброшены по умолчанию","xlinks.editor.removed":"Удалено: {label}","xlinks.editor.undo":"Отменить","xlinks.editor.untitled":"Без названия","xlinks.editor.edit":"Изменить {label}","xlinks.editor.remove":"Удалить {label}","xlinks.editor.moveUp":"Поднять {label}","xlinks.editor.moveDown":"Опустить {label}","xlinks.editor.label":"Название","xlinks.editor.labelPlaceholder":"Danbooru","xlinks.editor.url":"Ссылка поиска","xlinks.editor.urlPlaceholder":"https://example.com/search?q={name}","xlinks.editor.insert":"Вставить:","xlinks.editor.nameHint":"Имя автора как на странице","xlinks.editor.tagHint":"Имя строчными с подчёркиваниями (теги бору)","xlinks.editor.problem.labelMissing":"Дайте сайту название.","xlinks.editor.problem.labelPipe":"В названии не может быть «|».","xlinks.editor.problem.urlMissing":"Введите ссылку поиска.","xlinks.editor.problem.urlScheme":"Ссылка должна начинаться с http:// или https://.","xlinks.editor.problem.urlInvalid":"Это не похоже на ссылку.","xlinks.editor.problem.placeholderMissing":"Поставьте {name} или {tag} туда, где должно быть имя автора.","mod.nav.prefetch.name":"Быстрые переходы","mod.nav.prefetch.description":"Начинает загрузку при нажатии на ссылку. Ненадолго сохраняет страницы авторов в памяти вкладки, если это разрешено сервером.","mod.nav.prefetch.setting.warmCreator":"Загружать страницу автора во время чтения поста","mod.nav.prefetch.setting.warmCreator.hint":"Возможен один дополнительный запрос на пост. Отключается при экономии трафика и на медленном соединении.","mod.nav.prefetch.setting.hover":"Ещё и при наведении на ссылку","mod.nav.prefetch.setting.hover.hint":"Страницы, на которые вы наводите курсор, начинают загружаться заранее. Быстрее, но сайт получает запросы и тех страниц, которые вы можете не открыть. Выключено в режиме экономии трафика.","updates.auto":"Автоматически проверять обновления скрипта","updates.hint":"Раз в шесть часов, пока сайт открыт. Проверка начинается после загрузки страницы.","updates.check":"Проверить обновления","updates.checking":"Проверяем…","updates.current":"Установлена последняя версия.","updates.failed":"Не удалось проверить обновления. Попробуйте позже.","updates.available":"Доступно обновление скрипта · v{version}","updates.details":"Что нового","updates.skip":"Пропустить версию","updates.later":"Напомнить позже","updates.install":"Обновить","updates.snoozed":"Напомним через 6 часов","updates.skipped":"Версия пропущена","updates.source":"Источник обновления — {host}. Подтвердите установку в менеджере скриптов.","updates.empty":"Для этой версии нет описания изменений.","settings.about.section":"О проекте","settings.about.name":"Kemono & Pawchive Download Button","settings.about.description":"Скачивает посты, файлы и авторов целиком с Kemono, Coomer и Pawchive и переоформляет сам сайт. Бесплатно и с открытым кодом.","settings.about.whatsNew":"Что нового в {version}","settings.about.link.github":"GitHub","settings.about.link.releases":"Релизы","settings.about.link.changelog":"Список изменений","settings.about.link.bug":"Сообщить о баге","settings.about.link.translations":"Переводы","settings.about.link.creatorLinks":"База связей авторов","settings.about.donate.title":"Поддержать проект","settings.about.donate.description":"Скрипт бесплатный. Если он экономит вам время, можно поддержать разработку.","sk.logout.title":"Выйти из {site}?","sk.logout.description":"Чтобы снова видеть избранное и импорты, придётся войти заново.","sk.logout.confirm":"Выйти","iscroll.loading":"Загружаю ещё…","iscroll.loadMore":"Загрузить ещё","iscroll.end":"Конец списка","iscroll.failed":"Не удалось загрузить следующую страницу","iscroll.retry":"Повторить","iscroll.openPage":"Открыть следующую страницу","iscroll.range":"Показаны {from}–{to} из {total}","iscroll.rangeNoTotal":"Показаны {from}–{to}","iscroll.waiting":"Сайт занят, повтор через {seconds} с…","mod.lists.infiniteScroll.name":"Бесконечная прокрутка","mod.lists.infiniteScroll.description":"Списки сами подгружают следующую страницу, когда вы доходите до конца (посты, популярное, посты автора, ЛС, избранное), вместо переключения страниц. Адрес остаётся на первой странице, «Назад» возвращает туда, где вы были.","mod.lists.infiniteScroll.setting.auto":"Подгружать автоматически при прокрутке","mod.lists.infiniteScroll.setting.auto.hint":"Если выключено, в конце списка будет кнопка «Загрузить ещё».","mod.lists.infiniteScroll.setting.delay":"Пауза между страницами (секунды)","mod.lists.infiniteScroll.setting.delay.hint":"Следующая страница запрашивается не раньше, чем через столько после предыдущей; если сайт занят, пауза сама растёт.","mod.lists.infiniteScroll.setting.cacheMb":"Кеш прокрученных авторов (МБ)","mod.lists.infiniteScroll.setting.cacheMb.hint":"Уже прокрученные страницы автора берутся из кеша, без запросов. Сжато: в 1 МБ помещается около 150 страниц. 0 — выключено.","mod.lists.infiniteScroll.setting.cacheDays":"Хранить страницы в кеше (дни)","mod.lists.infiniteScroll.setting.cacheDays.hint":"Как только у автора выходят новые посты, его страницы в кеше сбрасываются.","mod.lists.infiniteScroll.setting.maxCards":"Спрашивать, прежде чем загрузить больше стольких карточек","mod.lists.infiniteScroll.setting.maxCards.hint":"После этого числа — кнопка «Загрузить ещё», чтобы долгая прокрутка не тормозила.","sidebar.profile":"Профиль","sidebar.resize":"Потяните, чтобы изменить ширину панели. Двойной клик вернёт обычную","sidebar.toggleSection":"Показать или скрыть раздел","blocks.collapse":"Свернуть «{section}»","blocks.expand":"Развернуть «{section}»","mod.creators.overview.setting.order":"Порядок разделов","mod.creators.overview.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creator.blockOrder.setting.order":"Порядок блоков","mod.creator.blockOrder.setting.order.hint":"Его меняют и кнопки перемещения в режиме настройки расположения блоков.","mod.creators.overview.setting.order.option.announcements-tags-links":"Объявление, Теги, Связанные аккаунты","mod.creators.overview.setting.order.option.announcements-links-tags":"Объявление, Связанные аккаунты, Теги","mod.creators.overview.setting.order.option.tags-announcements-links":"Теги, Объявление, Связанные аккаунты","mod.creators.overview.setting.order.option.tags-links-announcements":"Теги, Связанные аккаунты, Объявление","mod.creators.overview.setting.order.option.links-announcements-tags":"Связанные аккаунты, Объявление, Теги","mod.creators.overview.setting.order.option.links-tags-announcements":"Связанные аккаунты, Теги, Объявление","mod.creator.blockOrder.setting.order.option.similar-overview-posts":"Похожие авторы, Обзор автора, Посты","mod.creator.blockOrder.setting.order.option.similar-posts-overview":"Похожие авторы, Посты, Обзор автора","mod.creator.blockOrder.setting.order.option.overview-similar-posts":"Обзор автора, Похожие авторы, Посты","mod.creator.blockOrder.setting.order.option.overview-posts-similar":"Обзор автора, Посты, Похожие авторы","mod.creator.blockOrder.setting.order.option.posts-similar-overview":"Посты, Похожие авторы, Обзор автора","mod.creator.blockOrder.setting.order.option.posts-overview-similar":"Посты, Обзор автора, Похожие авторы","settings.tab.appearance":"Оформление","settings.modules.openAppearance":"Цвета, тема и раскладка: вкладка «Оформление»","settings.appearance.skin":"Оформление сайта","settings.appearance.skinDescription":"Перерисовывает сайт в стиле приложения shadcn/ui в выбранном ниже виде. Если выключить, сайт остаётся в своём виде, а панели скрипта всё равно следуют теме.","settings.appearance.preview":"Предпросмотр","settings.appearance.hidePreview":"Свернуть","settings.appearance.showPreview":"Развернуть","settings.appearance.colours":"Тема и цвета","settings.appearance.surface":"Поверхности и углы","settings.appearance.backdrop":"Фон","settings.appearance.layout":"Раскладка","settings.appearance.own":"Свои темы","settings.appearance.ownDescription":"CSS-темы и пресеты, которые вы пишете или импортируете, ложатся поверх всего этого, отдельно для сайта и типа страницы.","settings.appearance.openThemes":"Открыть «Темы»","settings.appearance.mock.search":"Поиск","settings.appearance.mock.posts":"Посты","settings.appearance.mock.about":"О сайте","settings.appearance.mock.download":"Скачать","settings.appearance.mock.files":"Файлы","settings.appearance.mock.link":"ссылка","mod.ui.shadcn.setting.base.hint":"Цвета сайта и панелей самого скрипта.","mod.ui.shadcn.setting.base.option.dark":"Тёмная","mod.ui.shadcn.setting.base.option.midnight":"Полночь (чёрный OLED)","mod.ui.shadcn.setting.base.option.dimblue":"Приглушённая синяя","mod.ui.shadcn.setting.base.option.nord":"Nord","mod.ui.shadcn.setting.base.option.dusk":"Сумерки (фиолетовая)","mod.ui.shadcn.setting.base.option.forest":"Лес","mod.ui.shadcn.setting.base.option.rose":"Роза","mod.ui.shadcn.setting.base.option.coffee":"Кофе","mod.ui.shadcn.setting.base.option.sepia":"Сепия (светлая)","mod.ui.shadcn.setting.base.option.paper":"Мягкая светлая","mod.ui.shadcn.setting.base.option.custom":"Свои цвета","mod.ui.shadcn.setting.base.option.custom.example":"Выберите ниже цвета страницы, карточек, текста и акцента, остальное выводится из них.","mod.ui.shadcn.setting.customBg":"Страница","mod.ui.shadcn.setting.customSurface":"Карточки и панели","mod.ui.shadcn.setting.customText":"Текст","mod.ui.shadcn.setting.customAccent":"Акцент темы","mod.ui.shadcn.setting.accent.option.theme":"Из темы","mod.ui.shadcn.setting.accent.option.theme.example":"Акцент, который идёт с темой; у первых базовых тонов он монохромный.","mod.ui.shadcn.setting.accent.option.cyan":"Бирюзовый","mod.ui.shadcn.setting.accent.option.pink":"Розовый","mod.ui.shadcn.setting.accent.option.red":"Красный","mod.ui.shadcn.setting.accent.option.yellow":"Жёлтый","mod.ui.shadcn.setting.radius":"Углы","mod.ui.shadcn.setting.radius.hint":"Скругление карточек, кнопок и полей на сайте и в панелях скрипта.","mod.ui.shadcn.setting.radius.option.sharp":"Острые (2px)","mod.ui.shadcn.setting.radius.option.small":"Малые (5px)","mod.ui.shadcn.setting.radius.option.default":"Обычные (8px)","mod.ui.shadcn.setting.radius.option.round":"Круглые (12px)","mod.ui.shadcn.setting.radius.option.soft":"Мягче (16px)","mod.ui.shadcn.setting.backdrop":"Фон","mod.ui.shadcn.setting.backdrop.hint":"Картинка или мягкий градиент за каждой страницей; карточки и панели могут его просвечивать.","mod.ui.shadcn.setting.backdrop.option.none":"Нет","mod.ui.shadcn.setting.backdrop.option.aurora":"Сияние","mod.ui.shadcn.setting.backdrop.option.sunset":"Закат","mod.ui.shadcn.setting.backdrop.option.ocean":"Океан","mod.ui.shadcn.setting.backdrop.option.nebula":"Туманность","mod.ui.shadcn.setting.backdrop.option.dots":"Точки","mod.ui.shadcn.setting.backdrop.option.grid":"Сетка","mod.ui.shadcn.setting.backdrop.option.image":"Своя картинка","mod.ui.shadcn.setting.backdrop.option.image.example":"Вставьте ниже ссылку на картинку (https:// или data:image).","mod.ui.shadcn.setting.backdropImage":"Ссылка на картинку","mod.ui.shadcn.setting.backdropImage.hint":"Ссылка https:// или data:image. Браузер загружает картинку по этому адресу.","mod.ui.shadcn.setting.backdropDim":"Вуаль поверх картинки","mod.ui.shadcn.setting.backdropDim.hint":"Приглушает картинку к цвету страницы, чтобы текст оставался читаемым.","mod.ui.shadcn.setting.glass":"Непрозрачность карточек","mod.ui.shadcn.setting.glass.hint":"Ниже 100% фон просвечивает сквозь карточки, панели и боковое меню.","mod.ui.shadcn.setting.width.option.normal.example":"Текст поста до 80 символов в строке: легко читать.","mod.ui.shadcn.setting.width.option.wide.example":"Больше места под картинки; строки текста до 120 символов.","mod.ui.shadcn.setting.width.option.full.example":"Страница и текст занимают всё окно.","mod.ui.shadcn.setting.headerLabels.option.auto.example":"Иконка и текст, когда хватает места, на узких экранах только иконки."},"site":{"Home":"Главная","Creators":"Авторы","Artists":"Авторы","Search":"Поиск","Recent":"Недавние","Missing":"Ждут импорта","Random":"Случайный","Posts":"Посты","DMs":"Сообщения","Popular":"Популярное","Hash Lookup":"Хеш-поиск","Search Hash":"Хеш-поиск","Tags":"Теги","Importer":"Импортёр","Import":"Импорт","FAQ":"ЧаВо","Account":"Аккаунт","Register":"Регистрация","Login":"Вход","Log in":"Войти","Logout":"Выход","Favorites":"Избранное","Favourites":"Избранное","Keys":"Ключи","Review DMs":"Проверить ЛС","Community":"Сообщество","Upload":"Загрузить","Contact":"Контакты","Documentation":"Документация","[Contact]":"[Контакты]","[Documentation]":"[Документация]","Popular Posts":"Популярные посты","Popular Posts for":"Популярные посты за","the past 24 hours":"последние 24 часа","the past week":"последнюю неделю","the past month":"последний месяц","Popular tags":"Популярные теги","Recent Posts":"Недавние посты","Random Post":"Случайный пост","Random Artist":"Случайный автор","Favorite creators":"Избранные авторы","Favorite posts":"Избранные посты","search for posts...":"поиск постов…","search for creators...":"поиск авторов…","search for dms...":"поиск сообщений…","Search...":"Поиск…","Search…":"Поиск…","Filters":"Фильтры","AI-generated":"Сгенерировано ИИ","Show":"Показывать","Hide":"Скрывать","Only":"Только","Search tips":"Подсказки по поиску","each word must appear (in title or content)":"каждое слово должно встречаться (в заголовке или тексте)","exclusions":"исключения","must appear in title (also -intitle:word)":"должно быть в заголовке (также -intitle:word)","exact phrase":"точная фраза","Service":"Сервис","Popularity":"Популярность","Date Indexed":"Дата добавления","Date Updated":"Дата обновления","Alphabetical Order":"По алфавиту","Name":"Имя","Sort by":"Сортировка","Sort direction":"Направление сортировки","Toggle sort direction":"Сменить направление сортировки","Ascending":"По возрастанию","Descending":"По убыванию","Loading creators... please wait!":"Загружаем авторов… подождите!","No results found.":"Ничего не найдено.","Nobody here but us chickens!":"Здесь никого, кроме нас, цыплят!","There are no posts for your query.":"По вашему запросу постов нет.","Showing {from} - {to} of {total}":"Показаны {from}–{to} из {total}","« prev":"« назад","next »":"вперёд »","‹ previous":"‹ предыдущий","next ›":"следующий ›","Day":"День","Week":"Неделя","Month":"Месяц","Announcements":"Объявления","Linked Accounts":"Связанные аккаунты","Linked Accounts ({count})":"Связанные аккаунты ({count})","Status":"Статус","Priority":"Приоритет","Subscriptions":"Подписки","Submitted at":"Отправлено","Reverse order":"Обратный порядок","Hey!":"Привет!","You gave the importer permission to access your messages. To protect your anonymity, you must manually approve each one. Wait until":"Вы дали импортёру доступ к своим сообщениям. Чтобы сохранить вашу анонимность, каждое нужно одобрить вручную. Подождите,","after":"пока","the importer says":"импортёр не напишет",", then go":", а затем перейдите","here":"сюда","to choose which ones you wish to import.":"и выберите, какие из них импортировать.","Loading logs…":"Загружаем лог…","No logs yet":"Лога пока нет","Waiting for a worker…":"Ждём свободного обработчика…","Failed to fetch the logs, try reloading the page.":"Не удалось получить лог, обновите страницу.","Done":"Готово","Failed":"Ошибка","In Progress":"В процессе","Fetching":"Получение","Error":"Ошибка","Import {id}":"Импорт {id}","Linked Accounts (✔️)":"Связанные аккаунты","Linked Accounts (✔)":"Связанные аккаунты","Similar Creators":"Похожие авторы","Fancards":"Фанкарты","Upload file":"Загрузить файл","Favorite":"В избранное","Unfavorite":"Убрать из избранного","Favorited":"В избранном","Published:":"Опубликовано:","Imported:":"Импортировано:","Added:":"Добавлено:","Edited:":"Изменено:","Tags:":"Теги:","Flag":"Пожаловаться","Videos":"Видео","Downloads":"Загрузки","Content":"Текст поста","Files":"Файлы","Comments":"Комментарии","Comment edits":"Правки комментария","No comments found for this post.":"У этого поста нет комментариев.","No attachments":"Нет вложений","1 attachment":"1 вложение","{count} attachments":"{count, plural, one{# вложение} few{# вложения} many{# вложений} other{# вложения}}","1 favorite":"1 в избранном","{count} favorites":"{count, plural, one{# в избранном} few{# в избранном} many{# в избранном} other{# в избранном}}","Close":"Закрыть","is only available to registered users.":"доступно только зарегистрированным пользователям.","Visit the":"Перейдите на","login page":"страницу входа","if you have an account.":"если у вас есть аккаунт.","Otherwise visit the":"Иначе перейдите на","registration page":"страницу регистрации","to create one.":"чтобы создать его.","Username":"Имя пользователя","Password":"Пароль","Confirm Password":"Подтвердите пароль","Confirm password":"Подтвердите пароль","Submit":"Отправить","Session key":"Ключ сессии","Session Key":"Ключ сессии","Get started":"Начать","Remember me":"Запомнить меня","Flagged":"Отмечено","Flag this post":"Пожаловаться на пост","Favorite Creators":"Избранные авторы","Favorite Posts":"Избранные посты","Type:":"Тип:","Sort by:":"Сортировка:","Order:":"Порядок:","Import from paysite":"Импорт с платного сайта","Session key:":"Ключ сессии:","Submit key":"Отправить ключ","Important information":"Важная информация","Auto-import":"Автоимпорт","Stored service keys":"Сохранённые ключи сервисов","Revoke":"Отозвать","Revoke selected keys":"Отозвать выбранные ключи","Status:":"Статус:","Logs":"Логи","Alive":"Активен","Dead":"Недействителен","Service:":"Сервис:","Frequently Asked Questions":"Частые вопросы","Paysite:":"Платный сайт:","Learn how to get your session key.":"Как получить ключ сессии.","Session key.":"Ключ сессии.","Alternative method:":"Другой способ:","Code:":"Код:","Device ID:":"ID устройства:","Detailed steps.":"Подробная инструкция.","Detailed steps in how to get your fanbox session ID.":"Подробно о том, как получить ID сессии Fanbox.","Detailed steps in how to get your Pixiv session ID.":"Подробно о том, как получить ID сессии Pixiv.","Allow the importer to access your direct messages":"Разрешить импортёру доступ к личным сообщениям","You must be logged in to import DMs, so that you can approve them.":"Чтобы импортировать ЛС, нужно войти в аккаунт: так вы сможете их одобрить.","You will be able to manually approve or discard messages before they are publicly displayed.":"Вы сможете вручную одобрить или отклонить сообщения, прежде чем они станут видны всем.","Allow administrator to use my session for debugging":"Разрешить администратору использовать мою сессию для отладки","Contributed debugging keys are encrypted using a strong RSA 4096 key that only the administrator can decipher.":"Переданные для отладки ключи шифруются надёжным ключом RSA 4096, который может расшифровать только администратор.","Allow the importer to save my session key for auto-import":"Разрешить импортёру сохранить мой ключ для автоимпорта","If enabled, new posts will automatically be imported every 24 hours without manual intervention. Direct message importing still requires manual import. See notes below for security information.":"Если включено, новые посты будут импортироваться автоматически каждые 24 часа без вашего участия. Личные сообщения по-прежнему импортируются вручную. О безопасности читайте ниже.","Your session key is used to scrape paid posts from your account's feed. After downloading missing posts, the key is immediately discarded and never stored without permission.":"Ключ сессии используется, чтобы собрать платные посты из ленты вашего аккаунта. После загрузки недостающих постов ключ сразу удаляется и без разрешения нигде не хранится.","While we take steps to prevent detection and association of accounts with importing, we can not make any guarantees, note everything is at your own risk.":"Мы принимаем меры, чтобы импорт нельзя было обнаружить и связать с аккаунтом, но гарантий дать не можем: всё на ваш страх и риск.","If you submit your key while logged into a Pawchive account, and with auto-import enabled, you become a contributor. As a contributor, you unlock access to exclusive benefits, currently including disabling advertisements on your account. Manage this in the Settings section of your Account tab.":"Если вы отправите ключ, войдя в аккаунт Pawchive и включив автоимпорт, вы станете контрибьютором. Контрибьюторам доступны особые возможности, сейчас это отключение рекламы в аккаунте. Управлять этим можно в разделе «Настройки» вкладки «Аккаунт».","The auto-import feature allows users to give Pawchive permission to automatically detect and retrieve new posts and creators by storing session keys long-term, without need for manual key submission. All keys are encrypted using a strong RSA 4096 key. When the administrators start a new autoimport round, a computer outside of Pawchive's infrastucture sends the private key to the backend, allowing it to decrypt all working keys and start import tasks. Even if Pawchive's private database were to somehow be compromised, your tokens would remain anonymous and secure.":"Автоимпорт позволяет разрешить Pawchive самостоятельно находить и забирать новые посты и авторов: ключи сессии хранятся долго, и отправлять их вручную не нужно. Все ключи шифруются надёжным ключом RSA 4096. Когда администраторы запускают новый раунд автоимпорта, компьютер вне инфраструктуры Pawchive передаёт серверу закрытый ключ, сервер расшифровывает рабочие ключи и запускает задачи импорта. Даже если закрытую базу данных Pawchive каким-то образом взломают, ваши токены останутся анонимными и защищёнными.","If you are logged into Pawchive, any key you submit with autoimport enabled can be managed under the":"Если вы вошли в Pawchive, каждым ключом, отправленным с включённым автоимпортом, можно управлять в разделе","section of your":"на вкладке","tab in the header. There, you will be able to view import logs or revoke access.":"в шапке. Там можно смотреть журналы импорта или отозвать доступ.","Please note that anonymously-submitted keys cannot be managed.":"Ключами, отправленными анонимно, управлять нельзя.","DM import":"Импорт ЛС","How to get your session key":"Как получить ключ сессии","Pawchive needs your session key in order to access posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии, чтобы получить доступ к постам авторов, на которых вы подписаны.","Below are the respective cookies for the supported paysites.":"Ниже указаны нужные куки для поддерживаемых платных сайтов.","For":"Для","your session key is under":"ключ сессии хранится в куки","submit your":"отправьте ключ сессии","session key, found on pixiv.net under":"— он хранится на pixiv.net в куки","After going to the paysite you want to import and signing in, (":"Откройте платный сайт, с которого хотите импортировать, войдите в аккаунт (",") you'll need to find where cookies are located in your browser.":") и найдите, где ваш браузер хранит куки.","Press F12 to open Developer tools. If it didn't work for you, try Ctrl+Shift+I or right click on the page and select Inspect.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или щёлкните правой кнопкой по странице и выберите «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab. If this isn't visible at a first glance, simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","1. In the \\"Application\\" tab, go to \\"Cookies\\".":"1. На вкладке «Application» откройте «Cookies».","2. Within the \\"Cookies\\" dropdown, select the website you are importing from (e.g. \\"patreon.com\\").":"2. В списке «Cookies» выберите сайт, с которого импортируете (например, «patreon.com»).","3. In the list of cookies, find the cookie you are looking for (e.g. \\"session_id\\") and select it":"3. В списке куки найдите нужную (например, «session_id») и выберите её","4. Copy the contents under \\"Value\\", and that will be the key you will submit.":"4. Скопируйте содержимое поля «Value»: это и есть ключ, который нужно отправить.","Then, paste the content of the cookie you copied and submit in the Pawchive import page.":"Затем вставьте скопированное значение на странице импорта Pawchive и отправьте.","For other browsers, please consult browser documentation on how to access stored cookies.":"Для других браузеров смотрите в их документации, как открыть сохранённые куки.","Getting your token":"Как получить токен","Open Discord in browser of your choice":"Откройте Discord в любом браузере","Open DevTools (F12, Safari see above)":"Откройте инструменты разработчика (F12; для Safari см. выше)","Go to Console Tab":"Перейдите на вкладку Console","Paste and execute the following snippet:":"Вставьте и выполните этот код:","Open DevTools by pressing F12 and open the Storage tab":"Откройте инструменты разработчика клавишей F12 и перейдите на вкладку Storage","Double click the cookie for your service and copy everything for \\"Value\\"":"Дважды щёлкните по куки вашего сервиса и скопируйте всё содержимое «Value»","File:":"Файл:","—or—":"или","SHA256 hash:":"Хеш SHA256:","[Account]":"[Аккаунт]","Username:":"Имя пользователя:","Password:":"Пароль:","Confirm Password:":"Повторите пароль:","Don't have an account?":"Нет аккаунта?","Register!":"Зарегистрируйтесь!","Your favorites will automatically be saved.":"Ваше избранное сохранится автоматически.","Already have an account?":"Уже есть аккаунт?","Log in!":"Войдите!","3-15 characters":"3–15 символов","Contains only letters, numbers, or @+.-":"Только буквы, цифры или @+.-","5+ characters":"Не меньше 5 символов","Matches password":"Совпадает с паролем","Ensure \\"Show features for web developers\\" is enabled at the bottom of Preferences (":"Убедитесь, что внизу Настроек (",") > Advanced":") > Дополнения включён пункт «Показывать функции для веб-разработчиков»","Open Web Inspector (":"Откройте Web Inspector (","Go to Storage > double click Cookies > [site]":"Перейдите в Storage, дважды щёлкните Cookies > [сайт]","Go to Cookies > [site]":"Перейдите в Cookies > [сайт]","Go to Storage > Cookies":"Перейдите в Storage > Cookies","Right-click the cookie for your service and click \\"Copy\\"":"Щёлкните правой кнопкой по куки вашего сервиса и выберите «Copy»","A \\"":"Внизу консоли появится строка «","\\" will be returned at the bottom of the console. Copy the contents between":"». Скопируйте то, что между кавычками",". This is your self token.":": это и есть ваш токен.","The above should work with most browsers and the official Discord App, although you open the DevTools via the following combination in the App":"Это работает в большинстве браузеров и в официальном приложении Discord; в приложении инструменты разработчика открываются сочетанием","Instructions on how to get the channel IDs can be found":"Как узнать ID каналов, написано","here.":"здесь.","How to get your Fanbox session key":"Как получить ключ сессии Fanbox","How to get your Pixiv session key":"Как получить ключ сессии Pixiv","Pawchive needs your Pixiv session key in order to access the Fanbox posts from the creators you are subscribed to.":"Pawchive нужен ваш ключ сессии Pixiv, чтобы получить доступ к постам Fanbox авторов, на которых вы подписаны.","After signing in to Pixiv (":"Войдите в аккаунт Pixiv (",") you need to find where cookies are located in your browser, follow the instructions bellow.":") и найдите, где браузер хранит куки, по инструкции ниже.","Press F12 to open Developer tools. If it didn't work for you try Ctrl+Shift+I or right click > inspect element.":"Нажмите F12, чтобы открыть инструменты разработчика. Если не сработало, попробуйте Ctrl+Shift+I или правый клик > «Просмотреть код».","In the menu at the top, navigate to the \\"Application\\" tab, if this isn't visible at a first glance simply press >> for more tabs.":"В меню сверху откройте вкладку «Application». Если её не видно, нажмите >>, чтобы показать остальные вкладки.","In the \\"Application\\" tab, go to \\"Cookies\\".":"На вкладке «Application» откройте «Cookies».","Within the \\"Cookies\\" dropdown, select \\"fanbox.cc\\".":"В списке «Cookies» выберите «fanbox.cc».","Within the \\"Cookies\\" dropdown, select \\"pixiv.net\\".":"В списке «Cookies» выберите «pixiv.net».","Now in list of cookies find FANBOXSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите FANBOXSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Now in list of cookies find PHPSESSID and select it, copy the contents and that will be the value you will use.":"В списке куки найдите PHPSESSID, выберите её и скопируйте содержимое: это и есть нужное значение.","Paste the content of the cookie you copied and submit in the Pawchive import page":"Вставьте скопированное значение на странице импорта Pawchive и отправьте","Double click FANBOXSESSID and copy everything for \\"Value\\"":"Дважды щёлкните FANBOXSESSID и скопируйте всё содержимое «Value»","Double click PHPSESSID and copy everything for \\"Value\\"":"Дважды щёлкните PHPSESSID и скопируйте всё содержимое «Value»","Block":"Заблокировать","Unblock":"Разблокировать","Blocked":"Заблокирован","⊘ Block":"⊘ Заблокировать","⊘ Unblock":"⊘ Разблокировать","is a public archiver based on Kemono for:":"— публичный архив на движке Kemono для:","is a public archiver for:":"— публичный архив для:","Contributors here upload content and share it here for easy searching and organization. To get started viewing content, either search for creators on the":"Участники загружают сюда контент, чтобы его было удобно искать и упорядочивать. Чтобы начать, ищите авторов на","creators page":"странице авторов",", or search for content on the":", а контент — на","posts page":"странице постов",". If you want to contribute content, head over to the":". Если хотите поделиться контентом, перейдите на","import page":"страницу импорта","Background by":"Фон:","[Source code]":"[Исходный код]","Recently updated creators":"Недавно обновлённые авторы","Creators not yet imported":"Ещё не импортированные авторы","Creators that Pawchive knows exist, but have never been imported before. If you'd like to support Pawchive with its goal of archival and gain access to contributor benefits, use the":"Авторы, о которых Pawchive знает, но которых ещё ни разу не импортировали. Если хотите помочь Pawchive с архивированием и получить привилегии контрибьютора, воспользуйтесь","importer":"импортёром","Link another account":"Привязать другой аккаунт","No artists found for your query.":"По вашему запросу авторов не найдено.","No artists found.":"Авторы не найдены.","previews only (not yet imported by a user)":"только превью (пользователи ещё не импортировали)","Leave blank to list all":"Оставьте пустым, чтобы показать всех","Go!":"Перейти","Contact Us":"Связаться с нами","Inquiries:":"Общие вопросы:","Legal:":"Юридические вопросы:","Don't ask for password resets, make a new account. Don't ask for account deletions, change your password to something random and logout. Do not ask for creators to be added or updated, you will be blocked and ignored (that's your job, not ours!). Please allow up to 3-5 working days for your request to be processed. You may not receive a response if we are not interested.":"Не просите сбросить пароль: заведите новый аккаунт. Не просите удалить аккаунт: смените пароль на случайный и выйдите. Не просите добавить или обновить авторов: вас заблокируют и проигнорируют (это ваша задача, а не наша!).\\n\\nНа обработку запроса может уйти 3–5 рабочих дней. Если запрос нам неинтересен, ответа может не быть.","Type":"Тип","Order":"Порядок","New post date":"Дата нового поста","Faved date":"Дата добавления в избранное","Reimported date":"Дата повторного импорта","Last updated":"Последнее обновление","Published":"Дата публикации","Updated":"Обновлено","Favorite Artists":"Избранные авторы","This feature requires Javascript.":"Для этой функции нужен JavaScript.","There are no artists.":"Авторов нет.","There are no more posts.":"Больше постов нет.","There are no items found.":"Ничего не найдено.","You haven't blocked anyone.":"Вы никого не заблокировали.","DM Review for {name}":"Проверка ЛС: {name}","Approve DMs for import to Pawchive.":"Одобрите ЛС для импорта в Pawchive.","Pending":"В ожидании","Approved":"Одобренные","Rejected":"Отклонённые","Discarded":"Отклонённые","Ignored":"Пропущенные","All":"Все","There are no DMs waiting for approval.":"Нет ЛС, ожидающих одобрения.","There are no DMs.":"Сообщений нет.","There are no DMs for your query.":"По вашему запросу сообщений нет.","Approve":"Одобрить","Reject":"Отклонить","Discard":"Отклонить","Submit approved DMs.":"Отправить одобренные ЛС.","Redact":"Скрыть","Reset":"Сбросить","Select text to redact it, or click redacted text to restore it":"Выделите текст, чтобы скрыть его, или нажмите на скрытый текст, чтобы вернуть его","Added: {date}":"Добавлено: {date}","Published: {date}":"Опубликовано: {date}","Hello,":"Здравствуйте,","Blocked creators":"Заблокированные авторы","Ads":"Реклама","Currently disabled":"Сейчас отключена","Currently enabled":"Сейчас включена","Enable":"Включить","Disable":"Выключить","Joined a few seconds ago |":"Регистрация: несколько секунд назад |","a few seconds ago":"несколько секунд назад","Joined a minute ago |":"Регистрация: минуту назад |","a minute ago":"минуту назад","Joined an hour ago |":"Регистрация: час назад |","an hour ago":"час назад","Joined a day ago |":"Регистрация: день назад |","a day ago":"день назад","Joined a week ago |":"Регистрация: неделю назад |","a week ago":"неделю назад","Joined a month ago |":"Регистрация: месяц назад |","a month ago":"месяц назад","Joined a year ago |":"Регистрация: год назад |","a year ago":"год назад","Joined {n} seconds ago |":"Регистрация: {n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад |","{n} seconds ago":"{n, plural, one{# секунду} few{# секунды} many{# секунд} other{# секунды}} назад","Joined {n} minutes ago |":"Регистрация: {n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад |","{n} minutes ago":"{n, plural, one{# минуту} few{# минуты} many{# минут} other{# минуты}} назад","Joined {n} hours ago |":"Регистрация: {n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад |","{n} hours ago":"{n, plural, one{# час} few{# часа} many{# часов} other{# часа}} назад","Joined {n} days ago |":"Регистрация: {n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад |","{n} days ago":"{n, plural, one{# день} few{# дня} many{# дней} other{# дня}} назад","Joined {n} weeks ago |":"Регистрация: {n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад |","{n} weeks ago":"{n, plural, one{# неделю} few{# недели} many{# недель} other{# недели}} назад","Joined {n} months ago |":"Регистрация: {n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад |","{n} months ago":"{n, plural, one{# месяц} few{# месяца} many{# месяцев} other{# месяца}} назад","Joined {n} years ago |":"Регистрация: {n, plural, one{# год} few{# года} many{# лет} other{# года}} назад |","{n} years ago":"{n, plural, one{# год} few{# года} many{# лет} other{# года}} назад","Change Password":"Смена пароля","Current password:":"Текущий пароль:","New password:":"Новый пароль:","Confirm new password:":"Повторите новый пароль:","DM Review for":"Проверка ЛС","Blocked creators are left out of creator lists, posts page and search results.":"Заблокированные авторы не показываются в списках авторов, ленте постов и результатах поиска.","You have not blocked anyone.":"Вы никого не заблокировали.","with a key that currently has a paid subscription to at least one creator in order to gain access. It must have auto-import enabled. Keys are managed under":"ключа с действующей платной подпиской хотя бы на одного автора открывает доступ. У ключа должен быть включён автоимпорт. Ключами можно управлять в разделе","Joined {when} |":"Регистрация: {when} |","Notifications":"Уведомления","Notifications:":"Уведомления:","There are no notifications.":"Уведомлений нет.","Your role was changed from {from} to {to}.":"Ваша роль изменена с {from} на {to}.","Role:":"Роль:","Settings":"Настройки","Change password":"Сменить пароль","Current password":"Текущий пароль","New password":"Новый пароль","Confirm new password":"Подтвердите новый пароль","Save":"Сохранить","Username or password is incorrect":"Неверное имя пользователя или пароль","You're doing that too much. Try again in a little bit.":"Слишком много попыток. Попробуйте чуть позже.","Username cannot be empty":"Имя пользователя не может быть пустым","Password cannot be empty":"Пароль не может быть пустым","Passwords do not match":"Пароли не совпадают","Username already taken":"Это имя пользователя уже занято","We've detected that password was compromised in a data breach on another site. Please choose a different password.":"Этот пароль засветился в утечке данных с другого сайта. Выберите другой пароль.","Account created successfully.":"Аккаунт создан.","Please contact the administrator to change your role.":"Чтобы сменить роль, свяжитесь с администратором.","This key is already being used for an import. Redirecting to logs...":"Этот ключ уже используется для импорта. Переходим к логам…","Session key missing.":"Нет ключа сессии.","You must be logged in to import direct messages.":"Чтобы импортировать личные сообщения, нужно войти в аккаунт.","Redirecting you back...":"Возвращаем вас назад…","Success!":"Готово!","Success":"Готово","Your session key has been submitted to the server. Posts will be added soon. Thank you for contributing!":"Ключ сессии отправлен на сервер. Посты скоро появятся. Спасибо за вклад!","If you're having trouble with the importer, contact admin.":"Если с импортёром что-то не так, напишите администратору.","Importer logs for {id}":"Логи импорта {id}","Wait until logs load...":"Подождите, пока загрузятся логи…","Total:":"Всего:","Title":"Название","Description":"Описание","example, \\"February 2020 Rewards\\"":"например, «Награды за февраль 2020»","Specify what the file/archive is, where the original data can be found, include relevant keys/passwords, etc.":"Укажите, что это за файл или архив, где найти исходные данные, добавьте нужные ключи и пароли и т. п.","Add files":"Добавить файлы","Finish":"Завершить","Up to 10 files permitted.":"Можно добавить не больше 10 файлов.","Uploads ({count})":"Загруженное ({count})","There are no uploads.":"Загруженного нет.","There are no uploads for your query.":"По вашему запросу ничего не загружено.","You need JavaScript to view archived Discord messages.":"Чтобы смотреть архив сообщений Discord, нужен JavaScript.","Flag for reimport":"Отметить для повторного импорта","On desktop/mobile right click copy the link of this":"На компьютере или телефоне скопируйте (правый клик) ссылку этого","then on the Fansly webpage enter":"затем на сайте Fansly введите","into your browser url bar and then paste the previously copied string. This will output a result that is your session key":"в адресную строку браузера и вставьте скопированную строку. Результат и будет вашим ключом сессии","Copy the code string below and post this into the browser console. (Open with keyboard F12 or right click > Inspect Element)":"Скопируйте строку кода ниже и вставьте её в консоль браузера (откройте клавишей F12 или правый клик > «Просмотреть код»).","Session key. Can be found in Cookies -> sess.":"Ключ сессии. Находится в Cookies -> sess.","On Fanbox page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> fanbox.cc -> FANBOXSESSID value":"На странице Fanbox нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> fanbox.cc -> значение FANBOXSESSID","On Pixiv.net page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> pixiv.net -> PHPSESSID value":"На странице Pixiv.net нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> pixiv.net -> значение PHPSESSID","On CandFans page, Press F12 -> \\"Application\\" tab (check >> if its hidden) -> Storage: Cookies -> candfans.jp -> secure_candfans_session value.":"На странице CandFans нажмите F12 -> вкладка «Application» (если её не видно, нажмите >>) -> Storage: Cookies -> candfans.jp -> значение secure_candfans_session.","Cookies -> fanbox.cc -> p_ab_d_id value":"Cookies -> fanbox.cc -> значение p_ab_d_id","User ID":"ID пользователя","Your user ID. Can be found in Cookies -> auth_id.":"Ваш ID пользователя. Находится в Cookies -> auth_id.","BC Token":"BC-токен","BC token. Can be found in Local Storage -> bcTokenSha, or the headers of an XHR request -> x-bc.":"BC-токен. Находится в Local Storage -> bcTokenSha или в заголовках XHR-запроса -> x-bc.","Paste this on the console":"Вставьте в консоль","This needs to be set to the":"Укажите","of the last device that logged into your OnlyFans account; leave it as the default value if you are on it right now.":"устройства, с которого последний раз входили в аккаунт OnlyFans; если это текущее устройство, оставьте значение по умолчанию.","YYYY-MM-DD":"ГГГГ-ММ-ДД","Revisions":"Версии","No linked accounts found.":"Связанных аккаунтов не найдено."}}`);
   const common = {
     "creator.headerToggle": "Toggle creator profile",
     // Kit
@@ -880,6 +881,21 @@ ${body2}`;
     "settings.general.debug.verbose": "Verbose",
     "settings.general.debug.verboseDescription": "Also logs every API request and response in the F12 console.",
     // About card at the end of the General tab
+    "updates.auto": "Check for script updates automatically",
+    "updates.hint": "Every six hours while the site is open. Checks start after the page loads.",
+    "updates.check": "Check for updates",
+    "updates.checking": "Checking…",
+    "updates.current": "You have the latest version.",
+    "updates.failed": "Could not check for updates. Try again later.",
+    "updates.available": "Script update available · v{version}",
+    "updates.details": "What’s new",
+    "updates.skip": "Skip this version",
+    "updates.later": "Remind me later",
+    "updates.install": "Update",
+    "updates.snoozed": "Reminder in 6 hours",
+    "updates.skipped": "Version skipped",
+    "updates.source": "Update via {host}. Confirm installation in your userscript manager.",
+    "updates.empty": "No release notes provided.",
     "settings.about.section": "About",
     "settings.about.name": "Kemono & Pawchive Download Button",
     "settings.about.description": "Downloads posts, files and whole creators from Kemono, Coomer and Pawchive, and redesigns the site. Free and open source.",
@@ -2969,7 +2985,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.25";
+    return "2.2.26";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -3410,13 +3426,13 @@ ${pseudo} { content: ""; position: absolute; visibility: visible; pointer-events
     return clean.split("/").filter(Boolean).slice(0, 2).join("-") || "home";
   }
   const builtin = JSON.parse('{"home|desktop":{"v":1,"pad":[24,32,32],"h":822,"shapes":[{"k":"s","x":[0.5,-320],"w":[0,640],"y":231,"h":336,"r":16,"f":"color(srgb 0.0672549 0.0672549 0.0672549 / 0.72)","s":"color(srgb 0.14902 0.14902 0.14902 / 0.8)"},{"k":"i","x":[0.5,-25],"w":[0,50],"y":260,"h":50,"r":0},{"k":"t","x":[0.5,-222],"w":[0,270],"y":329,"h":9,"r":4.5},{"k":"t","x":[0.5,-287],"w":[0,65],"y":329,"h":9,"r":4.5},{"k":"t","x":[0.5,-267],"w":[0,50],"y":357,"h":9,"r":4.5},{"k":"t","x":[0.5,-267],"w":[0,80],"y":378,"h":9,"r":4.5},{"k":"t","x":[0.5,-267],"w":[0,50],"y":399,"h":9,"r":4.5},{"k":"t","x":[0.5,-287],"w":[0,564],"y":427,"h":9,"r":4.5},{"k":"t","x":[0.5,-287],"w":[0,416],"y":448,"h":9,"r":4.5},{"k":"t","x":[0.5,222],"w":[0,21],"y":448,"h":9,"r":4.5},{"k":"t","x":[0.5,-287],"w":[0,167],"y":469,"h":9,"r":4.5},{"k":"t","x":[0.5,-45],"w":[0,331],"y":469,"h":9,"r":4.5},{"k":"t","x":[0.5,-205],"w":[0,4],"y":490,"h":9,"r":4.5},{"k":"t","x":[0.5,131],"w":[0,89],"y":448,"h":9,"r":4.5},{"k":"t","x":[0.5,-118],"w":[0,72],"y":469,"h":9,"r":4.5},{"k":"t","x":[0.5,-285],"w":[0,78],"y":490,"h":9,"r":4.5},{"k":"t","x":[0.5,161],"w":[0,88],"y":524,"h":8,"r":4},{"k":"t","x":[0.5,251],"w":[0,34],"y":524,"h":8,"r":4}]},"posts|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-46],"w":[0,91],"y":8,"h":20,"r":6},{"k":"c","x":[0.5,-224],"w":[0,448],"y":62,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"s","x":[0,590],"w":[0,82],"y":113,"h":34,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,603],"w":[0,56],"y":126,"h":8,"r":4},{"k":"s","x":[0,693],"w":[0,161],"y":113,"h":34,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,706],"w":[0,135],"y":126,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":166,"h":46,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,165],"y":185,"h":8,"r":4},{"k":"t","x":[1,-542],"w":[0,17],"y":185,"h":8,"r":4},{"k":"t","x":[1,-500],"w":[0,8],"y":185,"h":8,"r":4},{"k":"s","x":[1,-476],"w":[0,32],"y":173,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[1,-463],"w":[0,6],"y":185,"h":8,"r":4},{"k":"t","x":[1,-428],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-392],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-356],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-320],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-284],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-248],"w":[0,7],"y":185,"h":8,"r":4},{"k":"t","x":[1,-212],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-176],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-143],"w":[0,15],"y":185,"h":8,"r":4},{"k":"t","x":[1,-106],"w":[0,12],"y":185,"h":8,"r":4},{"k":"t","x":[1,-68],"w":[0,8],"y":185,"h":8,"r":4},{"k":"t","x":[1,-35],"w":[0,17],"y":185,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":232,"tw":208,"th":318,"gap":16,"shapes":[{"k":"s","x":[0,0],"w":[0,193],"y":0,"h":303,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,133.5703125],"y":206,"h":9,"r":4.5},{"k":"t","x":[0,13],"w":[0,82],"y":225,"h":9,"r":4.5},{"k":"s","x":[0,1],"w":[0,190.5703125],"y":1,"h":191,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[0,190.5703125],"y":1,"h":191,"r":0},{"k":"t","x":[0,13],"w":[0,101.5703125],"y":252,"h":8,"r":4},{"k":"s","x":[0,13],"w":[0,81.5703125],"y":269,"h":20,"r":10,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,22],"w":[0,63.5703125],"y":276,"h":7,"r":3.5},{"k":"i","x":[0,163.5703125],"w":[0,16],"y":261,"h":16,"r":4}],"fit":1}},"posts-popular|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0,432],"w":[0,313],"y":8,"h":20,"r":6},{"k":"t","x":[0,745],"w":[0,267],"y":8,"h":20,"r":6},{"k":"s","x":[0,389],"w":[0,208],"y":62,"h":36,"r":8,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,403],"w":[0,49],"y":76,"h":8,"r":4},{"k":"c","x":[0,463],"w":[0,51],"y":66,"h":28,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0,475],"w":[0,27],"y":76,"h":8,"r":4},{"k":"t","x":[0,526],"w":[0,58],"y":76,"h":8,"r":4},{"k":"s","x":[0,605],"w":[0,224],"y":62,"h":36,"r":8,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,619],"w":[0,49],"y":76,"h":8,"r":4},{"k":"c","x":[0,679],"w":[0,67],"y":66,"h":28,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0,691],"w":[0,42],"y":76,"h":8,"r":4},{"k":"t","x":[0,758],"w":[0,58],"y":76,"h":8,"r":4},{"k":"s","x":[0,837],"w":[0,218],"y":62,"h":36,"r":8,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,851],"w":[0,49],"y":76,"h":8,"r":4},{"k":"c","x":[0,911],"w":[0,61],"y":66,"h":28,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0,924],"w":[0,35],"y":76,"h":8,"r":4},{"k":"t","x":[0,984],"w":[0,58],"y":76,"h":8,"r":4},{"k":"t","x":[0.5,-66],"w":[0,132],"y":123,"h":8,"r":4},{"k":"t","x":[0,496],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"s","x":[0,522],"w":[0,36],"y":144,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,537],"w":[0,7],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,576],"w":[0,8],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,616],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,655],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,696],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,736],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,776],"w":[0,8],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,815],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,856],"w":[0,9],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,892],"w":[0,15],"y":157,"h":9,"r":4.5},{"k":"t","x":[0,936],"w":[0,9],"y":157,"h":9,"r":4.5}],"grid":{"x":[0,0],"w":[1,0],"y":196,"tw":208,"th":332,"gap":16,"shapes":[{"k":"s","x":[0,0],"w":[0,193],"y":0,"h":317,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,151.5703125],"y":206,"h":9,"r":4.5},{"k":"s","x":[0,1],"w":[0,190.5703125],"y":1,"h":191,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[0,190.5703125],"y":1,"h":191,"r":0},{"k":"t","x":[0,13],"w":[0,102.5703125],"y":252,"h":8,"r":4},{"k":"s","x":[0,13],"w":[0,113.5703125],"y":269,"h":35,"r":10,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,22],"w":[0,64.5703125],"y":276,"h":7,"r":3.5},{"k":"t","x":[0,22],"w":[0,95.5703125],"y":290,"h":7,"r":3.5},{"k":"i","x":[0,163.5703125],"w":[0,16],"y":268,"h":16,"r":4}],"fit":1}},"posts-tags|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-80],"w":[0,160],"y":7,"h":13,"r":6},{"k":"s","x":[0,42],"w":[1,-84],"y":42,"h":54,"r":8,"f":"color(srgb 0.0392157 0.0392157 0.0392157 / 0.88)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,61],"w":[0,16],"y":61,"h":16,"r":4},{"k":"c","x":[0,51],"w":[0,749],"y":51,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0,808],"w":[0,132],"y":51,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,820],"w":[0,108],"y":65,"h":8,"r":4},{"k":"c","x":[0,948],"w":[0,190],"y":51,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,960],"w":[0,166],"y":65,"h":8,"r":4},{"k":"c","x":[0,1146],"w":[0,125],"y":53,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,1173],"w":[0,70],"y":65,"h":8,"r":4},{"k":"c","x":[0,1279],"w":[0,36],"y":51,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-121],"w":[0,70],"y":65,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":122,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,217],"y":122,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,29],"y":133,"h":8,"r":4},{"k":"t","x":[0,206],"w":[0,45],"y":133,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":122,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,164],"y":122,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,21],"y":133,"h":8,"r":4},{"k":"t","x":[0,435],"w":[0,45],"y":133,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":122,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,128],"y":122,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,72],"y":133,"h":8,"r":4},{"k":"t","x":[0,663],"w":[0,45],"y":133,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":122,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,126],"y":122,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,40],"y":133,"h":8,"r":4},{"k":"t","x":[0,892],"w":[0,45],"y":133,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":122,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,115],"y":122,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,36],"y":133,"h":8,"r":4},{"k":"t","x":[0,1121],"w":[0,45],"y":133,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":122,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,113],"y":122,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,22],"y":133,"h":8,"r":4},{"k":"t","x":[1,-95],"w":[0,45],"y":133,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":154,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,105],"y":154,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,17],"y":165,"h":8,"r":4},{"k":"t","x":[0,206],"w":[0,45],"y":165,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":154,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,104],"y":154,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,25],"y":165,"h":8,"r":4},{"k":"t","x":[0,435],"w":[0,45],"y":165,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":154,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,102],"y":154,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,36],"y":165,"h":8,"r":4},{"k":"t","x":[0,663],"w":[0,45],"y":165,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":154,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,102],"y":154,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,59],"y":165,"h":8,"r":4},{"k":"t","x":[0,892],"w":[0,45],"y":165,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":154,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,100],"y":154,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,36],"y":165,"h":8,"r":4},{"k":"t","x":[0,1121],"w":[0,45],"y":165,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":154,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,94],"y":154,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,15],"y":165,"h":8,"r":4},{"k":"t","x":[1,-95],"w":[0,45],"y":165,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":186,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,93],"y":186,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,30],"y":197,"h":8,"r":4},{"k":"t","x":[0,206],"w":[0,45],"y":197,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":186,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,91],"y":186,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,21],"y":197,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":197,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":186,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,88],"y":186,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,75],"y":197,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":197,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":186,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,87],"y":186,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,29],"y":197,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":197,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":186,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,82],"y":186,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,42],"y":197,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":197,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":186,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,81],"y":186,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,33],"y":197,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":197,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":218,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,81],"y":218,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,41],"y":229,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":229,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":218,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,75],"y":218,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,63],"y":229,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":229,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":218,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,74],"y":218,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,64],"y":229,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":229,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":218,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,74],"y":218,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,47],"y":229,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":229,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":218,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,73],"y":218,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,28],"y":229,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":229,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":218,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,73],"y":218,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,56],"y":229,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":229,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":250,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,70],"y":250,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,19],"y":261,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":261,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":250,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,69],"y":250,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,24],"y":261,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":261,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":250,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,68],"y":250,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,37],"y":261,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":261,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":250,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,67],"y":250,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,47],"y":261,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":261,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":250,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,67],"y":250,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,24],"y":261,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":261,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":250,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,65],"y":250,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,51],"y":261,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":261,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":282,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,65],"y":282,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,10],"y":293,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":293,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":282,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,65],"y":282,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,93],"y":293,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":293,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":282,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,64],"y":282,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,21],"y":293,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":293,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":282,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,64],"y":282,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,89],"y":293,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":293,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":282,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,61],"y":282,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,20],"y":293,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":293,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":282,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,60],"y":282,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,38],"y":293,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":293,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":314,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,60],"y":314,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,55],"y":325,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":325,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":314,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,60],"y":314,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,31],"y":325,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":325,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":314,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,59],"y":314,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,16],"y":325,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":325,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":314,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,59],"y":314,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,49],"y":325,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":325,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":314,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,59],"y":314,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,24],"y":325,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":325,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":314,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,58],"y":314,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,54],"y":325,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":325,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":346,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,58],"y":346,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,43],"y":357,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":357,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":346,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,58],"y":346,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,26],"y":357,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":357,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":346,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,57],"y":346,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,29],"y":357,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":357,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":346,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,57],"y":346,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,39],"y":357,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":357,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":346,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,57],"y":346,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,39],"y":357,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":357,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":346,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,57],"y":346,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,34],"y":357,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":357,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":378,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,56],"y":378,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,59],"y":389,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":389,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":378,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,56],"y":378,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,51],"y":389,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":389,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":378,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,55],"y":378,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,39],"y":389,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":389,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":378,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,55],"y":378,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,22],"y":389,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":389,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":378,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,55],"y":378,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,46],"y":389,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":389,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":378,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,55],"y":378,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,25],"y":389,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":389,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":410,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,54],"y":410,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,46],"y":421,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":421,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":410,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,54],"y":410,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,44],"y":421,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":421,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":410,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,54],"y":410,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,79],"y":421,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":421,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":410,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,53],"y":410,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,22],"y":421,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":421,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":410,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,52],"y":410,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,102],"y":421,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":421,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":410,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,52],"y":410,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,44],"y":421,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":421,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":442,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,52],"y":442,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,19],"y":453,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":453,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":442,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,51],"y":442,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,43],"y":453,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":453,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":442,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,51],"y":442,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,15],"y":453,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":453,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":442,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,50],"y":442,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,53],"y":453,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":453,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":442,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,50],"y":442,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,90],"y":453,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":453,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":442,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,50],"y":442,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,51],"y":453,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":453,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":474,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,50],"y":474,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,32],"y":485,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":485,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":474,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,49],"y":474,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,23],"y":485,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":485,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":474,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,49],"y":474,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,59],"y":485,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":485,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":474,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,49],"y":474,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,37],"y":485,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":485,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":474,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,49],"y":474,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,34],"y":485,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":485,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":474,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,49],"y":474,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,44],"y":485,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":485,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":506,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,48],"y":506,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,41],"y":517,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":517,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":506,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,48],"y":506,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,30],"y":517,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":517,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":506,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,48],"y":506,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,17],"y":517,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":517,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":506,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,47],"y":506,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,37],"y":517,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":517,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":506,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,47],"y":506,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,33],"y":517,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":517,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":506,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,47],"y":506,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,42],"y":517,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":517,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":538,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,47],"y":538,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,51],"y":549,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":549,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":538,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,47],"y":538,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,29],"y":549,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":549,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":538,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,46],"y":538,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,45],"y":549,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":549,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":538,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,46],"y":538,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,46],"y":549,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":549,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":538,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,46],"y":538,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,44],"y":549,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":549,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":538,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,46],"y":538,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,64],"y":549,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":549,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":570,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,46],"y":570,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,25],"y":581,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":581,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":570,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,46],"y":570,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,63],"y":581,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":581,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":570,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,46],"y":570,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,47],"y":581,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":581,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":570,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,46],"y":570,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,41],"y":581,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":581,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":570,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,46],"y":570,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,40],"y":581,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":581,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":570,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,45],"y":570,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,26],"y":581,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":581,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":602,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,45],"y":602,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,25],"y":613,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":613,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":602,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,45],"y":602,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,50],"y":613,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":613,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":602,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,45],"y":602,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,49],"y":613,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":613,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":602,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,44],"y":602,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,20],"y":613,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":613,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":602,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,44],"y":602,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,49],"y":613,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":613,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":602,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,44],"y":602,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,39],"y":613,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":613,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":634,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,44],"y":634,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,25],"y":645,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":645,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":634,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,44],"y":634,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,29],"y":645,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":645,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":634,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,44],"y":634,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,50],"y":645,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":645,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":634,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,44],"y":634,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,103],"y":645,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":645,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":634,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,44],"y":634,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,12],"y":645,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":645,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":634,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,43],"y":634,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,16],"y":645,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":645,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":666,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,43],"y":666,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,26],"y":677,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":677,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":666,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,43],"y":666,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,111],"y":677,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":677,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":666,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,43],"y":666,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,60],"y":677,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":677,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":666,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,43],"y":666,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,48],"y":677,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":677,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":666,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,42],"y":666,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,106],"y":677,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":677,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":666,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,42],"y":666,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,27],"y":677,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":677,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":698,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,42],"y":698,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,46],"y":709,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":709,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":698,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,42],"y":698,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,15],"y":709,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":709,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":698,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,42],"y":698,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,31],"y":709,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":709,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":698,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,42],"y":698,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,43],"y":709,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":709,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":698,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,42],"y":698,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,32],"y":709,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":709,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":698,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,42],"y":698,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,32],"y":709,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":709,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":730,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,42],"y":730,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,22],"y":741,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":741,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":730,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,41],"y":730,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,48],"y":741,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":741,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":730,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,41],"y":730,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,30],"y":741,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":741,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":730,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,41],"y":730,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,25],"y":741,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":741,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":730,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,41],"y":730,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,60],"y":741,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":741,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":730,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,41],"y":730,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,28],"y":741,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":741,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":762,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,41],"y":762,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,46],"y":773,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":773,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":762,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,41],"y":762,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,60],"y":773,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":773,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":762,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,41],"y":762,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,30],"y":773,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":773,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":762,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,40],"y":762,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,38],"y":773,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":773,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":762,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,40],"y":762,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,19],"y":773,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":773,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":762,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,40],"y":762,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,48],"y":773,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":773,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":794,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,40],"y":794,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,31],"y":805,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":805,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":794,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,40],"y":794,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,27],"y":805,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":805,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":794,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,40],"y":794,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,45],"y":805,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":805,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":794,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,39],"y":794,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,25],"y":805,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":805,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":794,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,39],"y":794,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,55],"y":805,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":805,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":794,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,39],"y":794,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,35],"y":805,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":805,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":826,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,39],"y":826,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,56],"y":837,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":837,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":826,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,39],"y":826,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,25],"y":837,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":837,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":826,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,39],"y":826,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,28],"y":837,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":837,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":826,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,39],"y":826,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,32],"y":837,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":837,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":826,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,39],"y":826,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,29],"y":837,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":837,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":826,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,39],"y":826,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,42],"y":837,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":837,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":858,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,39],"y":858,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,22],"y":869,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":869,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":858,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,39],"y":858,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,69],"y":869,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":869,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":858,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,38],"y":858,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,32],"y":869,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":869,"h":8,"r":4},{"k":"s","x":[0,728],"w":[0,217],"y":858,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,728],"w":[0,38],"y":858,"h":30,"r":6},{"k":"t","x":[0,736],"w":[0,108],"y":869,"h":8,"r":4},{"k":"t","x":[0,899],"w":[0,38],"y":869,"h":8,"r":4},{"k":"s","x":[0,957],"w":[0,217],"y":858,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,957],"w":[0,38],"y":858,"h":30,"r":6},{"k":"t","x":[0,965],"w":[0,51],"y":869,"h":8,"r":4},{"k":"t","x":[0,1128],"w":[0,38],"y":869,"h":8,"r":4},{"k":"s","x":[1,-259],"w":[0,217],"y":858,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[1,-259],"w":[0,38],"y":858,"h":30,"r":6},{"k":"t","x":[1,-251],"w":[0,16],"y":869,"h":8,"r":4},{"k":"t","x":[1,-88],"w":[0,38],"y":869,"h":8,"r":4},{"k":"s","x":[0,42],"w":[0,217],"y":890,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,42],"w":[0,38],"y":890,"h":30,"r":6},{"k":"t","x":[0,50],"w":[0,43],"y":901,"h":8,"r":4},{"k":"t","x":[0,213],"w":[0,38],"y":901,"h":8,"r":4},{"k":"s","x":[0,271],"w":[0,217],"y":890,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,271],"w":[0,38],"y":890,"h":30,"r":6},{"k":"t","x":[0,279],"w":[0,42],"y":901,"h":8,"r":4},{"k":"t","x":[0,442],"w":[0,38],"y":901,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,217],"y":890,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,499],"w":[0,38],"y":890,"h":30,"r":6},{"k":"t","x":[0,507],"w":[0,41],"y":901,"h":8,"r":4},{"k":"t","x":[0,670],"w":[0,38],"y":901,"h":8,"r":4}]},"artists|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-54],"w":[0,107],"y":8,"h":20,"r":6},{"k":"s","x":[0.5,-384],"w":[0,768],"y":58,"h":64,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-371],"w":[0,351],"y":72,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-12],"w":[0,121],"y":71,"h":38,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,0],"w":[0,97],"y":86,"h":8,"r":4},{"k":"c","x":[0.5,117],"w":[0,121],"y":71,"h":38,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,129],"w":[0,97],"y":86,"h":8,"r":4},{"k":"c","x":[0.5,245],"w":[0,36],"y":71,"h":38,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,289],"w":[0,82],"y":71,"h":38,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,302],"w":[0,56],"y":86,"h":8,"r":4},{"k":"s","x":[0.5,-384],"w":[0,768],"y":134,"h":46,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-371],"w":[0,146],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,-158],"w":[0,17],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,-116],"w":[0,8],"y":153,"h":8,"r":4},{"k":"s","x":[0.5,-92],"w":[0,32],"y":141,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0.5,-79],"w":[0,6],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,-44],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,-8],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,28],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,64],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,100],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,136],"w":[0,7],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,172],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,208],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,241],"w":[0,15],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,278],"w":[0,12],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,316],"w":[0,8],"y":153,"h":8,"r":4},{"k":"t","x":[0.5,349],"w":[0,17],"y":153,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":200,"tw":364,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,352],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"color(srgb 0.636078 0.431373 0.0854902)"},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,86],"y":17,"h":21,"r":9999,"f":"rgb(44, 51, 60)"},{"k":"t","x":[0,105],"w":[0,70],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,89],"y":47,"h":12,"r":6},{"k":"t","x":[0,138],"w":[0,52],"y":74,"h":8,"r":4},{"k":"t","x":[0,97],"w":[0,41],"y":74,"h":8,"r":4}]}},"artists-updated|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-176],"w":[0,351],"y":8,"h":20,"r":6},{"k":"s","x":[0.5,-41],"w":[0,82],"y":58,"h":34,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-28],"w":[0,56],"y":71,"h":8,"r":4},{"k":"s","x":[0.5,-384],"w":[0,768],"y":104,"h":46,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-371],"w":[0,146],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,-158],"w":[0,17],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,-116],"w":[0,8],"y":123,"h":8,"r":4},{"k":"s","x":[0.5,-92],"w":[0,32],"y":111,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0.5,-79],"w":[0,6],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,-44],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,-8],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,28],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,64],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,100],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,136],"w":[0,7],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,172],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,208],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,241],"w":[0,15],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,278],"w":[0,12],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,316],"w":[0,8],"y":123,"h":8,"r":4},{"k":"t","x":[0.5,349],"w":[0,17],"y":123,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":170,"tw":364,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,352],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,59],"y":17,"h":21,"r":9999,"f":"rgb(250, 87, 66)"},{"k":"t","x":[0,105],"w":[0,43],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,68],"y":47,"h":12,"r":6},{"k":"t","x":[0,97],"w":[0,102],"y":74,"h":8,"r":4}]}},"missing|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-170],"w":[0,340],"y":8,"h":20,"r":6},{"k":"t","x":[0.5,-345],"w":[0,690],"y":50,"h":9,"r":4.5},{"k":"t","x":[0.5,-263],"w":[0,463],"y":71,"h":9,"r":4.5},{"k":"t","x":[0.5,259],"w":[0,4],"y":71,"h":9,"r":4.5},{"k":"t","x":[0.5,202],"w":[0,55],"y":71,"h":9,"r":4.5},{"k":"s","x":[0.5,-384],"w":[0,768],"y":112,"h":46,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-371],"w":[0,146],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,-158],"w":[0,17],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,-116],"w":[0,8],"y":131,"h":8,"r":4},{"k":"s","x":[0.5,-92],"w":[0,32],"y":119,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0.5,-79],"w":[0,6],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,-44],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,-8],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,28],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,64],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,100],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,136],"w":[0,7],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,172],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,208],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,241],"w":[0,15],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,278],"w":[0,12],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,316],"w":[0,8],"y":131,"h":8,"r":4},{"k":"t","x":[0.5,349],"w":[0,17],"y":131,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":178,"tw":364,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,352],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,329],"w":[0,16],"y":7,"h":16,"r":4},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,86],"y":17,"h":21,"r":9999,"f":"rgb(44, 51, 60)"},{"k":"t","x":[0,105],"w":[0,70],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,74],"y":47,"h":12,"r":6},{"k":"t","x":[0,127],"w":[0,53],"y":74,"h":8,"r":4},{"k":"t","x":[0,97],"w":[0,30],"y":74,"h":8,"r":4}]}},"dms|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-83],"w":[0,165],"y":8,"h":20,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":62,"h":50,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,147],"y":83,"h":8,"r":4},{"k":"t","x":[0,433],"w":[0,17],"y":83,"h":8,"r":4},{"k":"t","x":[0,475],"w":[0,8],"y":83,"h":8,"r":4},{"k":"s","x":[0,499],"w":[0,32],"y":71,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,512],"w":[0,6],"y":83,"h":8,"r":4},{"k":"t","x":[0,547],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,583],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,619],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,655],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,691],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,727],"w":[0,7],"y":83,"h":8,"r":4},{"k":"t","x":[0,763],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,799],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,832],"w":[0,15],"y":83,"h":8,"r":4},{"k":"t","x":[0,869],"w":[0,12],"y":83,"h":8,"r":4},{"k":"t","x":[0,907],"w":[0,8],"y":83,"h":8,"r":4},{"k":"t","x":[0,940],"w":[0,17],"y":83,"h":8,"r":4},{"k":"c","x":[1,-215],"w":[0,206],"y":69,"h":36,"r":6,"s":"rgb(38, 38, 38)"}],"grid":{"x":[0,0],"w":[1,0],"y":132,"tw":364,"th":319,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,352],"y":0,"h":307,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,17],"w":[0,36],"y":15,"h":36,"r":9999,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,36],"y":15,"h":36,"r":0},{"k":"t","x":[0,65],"w":[0,80],"y":28,"h":9,"r":4.5},{"k":"t","x":[0,159],"w":[0,53],"y":30,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,299],"y":65,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,305],"y":86,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,295],"y":107,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,95],"y":128,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,314],"y":149,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,314],"y":170,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,314],"y":191,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,146],"y":212,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,238],"y":233,"h":9,"r":4.5},{"k":"t","x":[0,19],"w":[0,307],"y":251,"h":6,"r":3},{"k":"t","x":[0,17],"w":[0,90],"y":276,"h":8,"r":4},{"k":"c","x":[0,271],"w":[0,64],"y":266,"h":28,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,283],"w":[0,40],"y":276,"h":8,"r":4}]}},"search_hash|desktop":{"v":1,"pad":[24,32,32],"h":469,"shapes":[{"k":"t","x":[0.5,-49],"w":[0,99],"y":8,"h":20,"r":6},{"k":"s","x":[0.5,-280],"w":[0,560],"y":72,"h":366,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-259],"w":[0,42],"y":99,"h":9,"r":4.5},{"k":"s","x":[0.5,-259],"w":[0,518],"y":124,"h":136,"r":8,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.55)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-14],"w":[0,28],"y":153,"h":28,"r":0,"f":"rgb(163, 163, 163)"},{"k":"t","x":[0.5,-185],"w":[0,369],"y":194,"h":9,"r":4.5},{"k":"t","x":[0.5,-210],"w":[0,421],"y":219,"h":8,"r":4},{"k":"t","x":[0.5,-14],"w":[0,29],"y":275,"h":8,"r":4},{"k":"t","x":[0.5,-259],"w":[0,94],"y":304,"h":9,"r":4.5},{"k":"c","x":[0.5,-259],"w":[0,518],"y":329,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-259],"w":[0,518],"y":381,"h":36,"r":6,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"}]},"importer|desktop":{"v":1,"pad":[24,32,32],"h":1384,"shapes":[{"k":"t","x":[0.5,-176],"w":[0,352],"y":16,"h":20,"r":6},{"k":"s","x":[0.5,-320],"w":[0,640],"y":60,"h":608,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-295],"w":[0,100],"y":90,"h":9,"r":4.5},{"k":"c","x":[0.5,-295],"w":[0,590],"y":111,"h":40,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-98],"w":[0,196],"y":127,"h":8,"r":4},{"k":"t","x":[0.5,-295],"w":[0,94],"y":172,"h":9,"r":4.5},{"k":"c","x":[0.5,-295],"w":[0,590],"y":192,"h":40,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-293],"w":[0,166],"y":245,"h":8,"r":4},{"k":"s","x":[0.5,-295],"w":[0,590],"y":275,"h":87,"r":8,"s":"color(srgb 0.523137 0.523137 0.523137)"},{"k":"c","x":[0.5,-280],"w":[0,16],"y":290,"h":16,"r":4,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0.5,-252],"w":[0,368],"y":293,"h":9,"r":4.5},{"k":"t","x":[0.5,-252],"w":[0,506],"y":317,"h":8,"r":4},{"k":"t","x":[0.5,-252],"w":[0,76],"y":336,"h":8,"r":4},{"k":"s","x":[0.5,-295],"w":[0,590],"y":378,"h":87,"r":8,"s":"color(srgb 0.523137 0.523137 0.523137)"},{"k":"c","x":[0.5,-280],"w":[0,16],"y":393,"h":16,"r":4,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0.5,-252],"w":[0,470],"y":396,"h":9,"r":4.5},{"k":"t","x":[0.5,-252],"w":[0,510],"y":420,"h":8,"r":4},{"k":"t","x":[0.5,-252],"w":[0,280],"y":439,"h":8,"r":4},{"k":"s","x":[0.5,-295],"w":[0,590],"y":481,"h":106,"r":8,"s":"color(srgb 0.523137 0.523137 0.523137)"},{"k":"c","x":[0.5,-280],"w":[0,16],"y":496,"h":16,"r":4,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0.5,-252],"w":[0,421],"y":499,"h":9,"r":4.5},{"k":"t","x":[0.5,-252],"w":[0,524],"y":523,"h":8,"r":4},{"k":"t","x":[0.5,-252],"w":[0,506],"y":542,"h":8,"r":4},{"k":"t","x":[0.5,-252],"w":[0,177],"y":560,"h":8,"r":4},{"k":"c","x":[0.5,-295],"w":[0,590],"y":603,"h":40,"r":6,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0.5,-49],"w":[0,98],"y":619,"h":8,"r":4},{"k":"s","x":[0.5,-320],"w":[0,640],"y":684,"h":308,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-295],"w":[0,171],"y":711,"h":11,"r":5.5},{"k":"t","x":[0.5,-295],"w":[0,580],"y":744,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,574],"y":768,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,86],"y":792,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,578],"y":825,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,362],"y":849,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,582],"y":883,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,539],"y":907,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,550],"y":931,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,135],"y":954,"h":9,"r":4.5},{"k":"s","x":[0.5,-320],"w":[0,640],"y":1008,"h":336,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-295],"w":[0,99],"y":1035,"h":11,"r":5.5},{"k":"t","x":[0.5,-295],"w":[0,552],"y":1068,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,562],"y":1092,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,570],"y":1116,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,543],"y":1139,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,527],"y":1163,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,549],"y":1187,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,505],"y":1211,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,504],"y":1235,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,298],"y":1258,"h":9,"r":4.5},{"k":"t","x":[0.5,51],"w":[0,81],"y":1258,"h":9,"r":4.5},{"k":"t","x":[0.5,203],"w":[0,91],"y":1258,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,388],"y":1282,"h":9,"r":4.5},{"k":"t","x":[0.5,3],"w":[0,48],"y":1258,"h":9,"r":4.5},{"k":"t","x":[0.5,132],"w":[0,71],"y":1258,"h":9,"r":4.5},{"k":"t","x":[0.5,92],"w":[0,177],"y":1282,"h":9,"r":4.5},{"k":"t","x":[0.5,-295],"w":[0,196],"y":1306,"h":9,"r":4.5}]},"importer-tutorial|desktop":{"v":1,"pad":[24,32,32],"h":673,"shapes":[{"k":"t","x":[0.5,-182],"w":[0,364],"y":16,"h":20,"r":6},{"k":"s","x":[0.5,-384],"w":[0,768],"y":60,"h":54,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549 / 0.88)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-375],"w":[0,495],"y":69,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,128],"w":[0,126],"y":71,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,142],"w":[0,98],"y":83,"h":8,"r":4},{"k":"c","x":[0.5,262],"w":[0,113],"y":71,"h":32,"r":6},{"k":"t","x":[0.5,277],"w":[0,84],"y":83,"h":8,"r":4},{"k":"s","x":[0.5,-384],"w":[0,768],"y":130,"h":235,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-359],"w":[0,700],"y":158,"h":9,"r":4.5},{"k":"t","x":[0.5,-359],"w":[0,453],"y":192,"h":9,"r":4.5},{"k":"t","x":[0.5,-339],"w":[0,29],"y":224,"h":9,"r":4.5},{"k":"t","x":[0.5,-255],"w":[0,205],"y":224,"h":9,"r":4.5},{"k":"t","x":[0.5,31],"w":[0,4],"y":224,"h":9,"r":4.5},{"k":"t","x":[0.5,-310],"w":[0,54],"y":224,"h":9,"r":4.5},{"k":"s","x":[0.5,-51],"w":[0,82],"y":221,"h":17,"r":4,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-47],"w":[0,73],"y":226,"h":8,"r":4},{"k":"t","x":[0.5,-339],"w":[0,29],"y":249,"h":9,"r":4.5},{"k":"t","x":[0.5,-259],"w":[0,205],"y":249,"h":9,"r":4.5},{"k":"t","x":[0.5,43],"w":[0,4],"y":249,"h":9,"r":4.5},{"k":"t","x":[0.5,-310],"w":[0,51],"y":249,"h":9,"r":4.5},{"k":"s","x":[0.5,-54],"w":[0,97],"y":246,"h":17,"r":4,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-50],"w":[0,88],"y":251,"h":8,"r":4},{"k":"t","x":[0.5,-339],"w":[0,29],"y":274,"h":9,"r":4.5},{"k":"t","x":[0.5,-216],"w":[0,205],"y":274,"h":9,"r":4.5},{"k":"t","x":[0.5,138],"w":[0,4],"y":274,"h":9,"r":4.5},{"k":"t","x":[0.5,-310],"w":[0,94],"y":274,"h":9,"r":4.5},{"k":"s","x":[0.5,-11],"w":[0,149],"y":271,"h":17,"r":4,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-7],"w":[0,140],"y":276,"h":8,"r":4},{"k":"t","x":[0.5,-359],"w":[0,541],"y":304,"h":9,"r":4.5},{"k":"t","x":[0.5,236],"w":[0,12],"y":304,"h":9,"r":4.5},{"k":"t","x":[0.5,298],"w":[0,8],"y":304,"h":9,"r":4.5},{"k":"t","x":[0.5,-260],"w":[0,286],"y":328,"h":9,"r":4.5},{"k":"t","x":[0.5,184],"w":[0,50],"y":304,"h":9,"r":4.5},{"k":"t","x":[0.5,249],"w":[0,46],"y":304,"h":9,"r":4.5},{"k":"t","x":[0.5,-357],"w":[0,91],"y":328,"h":9,"r":4.5},{"k":"s","x":[0.5,-384],"w":[0,768],"y":381,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-367],"w":[0,54],"y":399,"h":10,"r":5},{"k":"s","x":[0.5,-384],"w":[0,768],"y":436,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-367],"w":[0,40],"y":454,"h":10,"r":5},{"k":"s","x":[0.5,-384],"w":[0,768],"y":491,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-367],"w":[0,47],"y":509,"h":10,"r":5},{"k":"t","x":[0.5,-384],"w":[0,63],"y":571,"h":8,"r":4},{"k":"s","x":[0.5,-384],"w":[0,768],"y":594,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-367],"w":[0,140],"y":613,"h":10,"r":5}]},"account|desktop":{"v":1,"pad":[24,32,32],"h":301,"shapes":[{"k":"s","x":[0.5,-240],"w":[0,480],"y":16,"h":245,"r":4,"f":"rgb(40, 42, 46)"},{"k":"s","x":[0.5,-240],"w":[0,480],"y":16,"h":245,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-79],"w":[0,62],"y":48,"h":15,"r":6},{"k":"t","x":[0.5,-17],"w":[0,96],"y":48,"h":15,"r":6},{"k":"t","x":[0.5,-102],"w":[0,138],"y":79,"h":8,"r":4},{"k":"t","x":[0.5,38],"w":[0,62],"y":79,"h":8,"r":4},{"k":"t","x":[0.5,-215],"w":[0,89],"y":105,"h":9,"r":4.5},{"k":"t","x":[0.5,-124],"w":[0,9],"y":105,"h":9,"r":4.5},{"k":"t","x":[0.5,-213],"w":[0,44],"y":133,"h":9,"r":4.5},{"k":"t","x":[0.5,-213],"w":[0,97],"y":161,"h":9,"r":4.5},{"k":"t","x":[0.5,-213],"w":[0,109],"y":189,"h":9,"r":4.5},{"k":"t","x":[0.5,-213],"w":[0,53],"y":217,"h":9,"r":4.5}]},"account-keys|desktop":{"v":1,"pad":[24,32,32],"h":415,"shapes":[{"k":"t","x":[0.5,-215],"w":[0,430],"y":8,"h":20,"r":6},{"k":"s","x":[0,0],"w":[0,352],"y":66,"h":277,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,108],"y":110,"h":13,"r":6},{"k":"t","x":[0,17],"w":[0,43],"y":144,"h":8,"r":4},{"k":"s","x":[0,68],"w":[0,48],"y":137,"h":22,"r":9999,"f":"color(srgb 0.133333 0.772549 0.368627 / 0.15)","s":"color(srgb 0.133333 0.772549 0.368627 / 0.4)"},{"k":"t","x":[0,78],"w":[0,28],"y":144,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,29],"y":165,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,264],"y":183,"h":21,"r":4,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,240],"y":189,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,264],"y":208,"h":21,"r":4,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,240],"y":214,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,264],"y":233,"h":21,"r":4,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,240],"y":239,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,40],"y":267,"h":8,"r":4},{"k":"t","x":[0,65],"w":[0,97],"y":267,"h":8,"r":4},{"k":"s","x":[0,17],"w":[0,79],"y":292,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,34],"w":[0,45],"y":306,"h":8,"r":4},{"k":"c","x":[0.5,-114],"w":[0,227],"y":351,"h":40,"r":6,"f":"rgb(127, 29, 29)","s":"rgb(127, 29, 29)"},{"k":"t","x":[0.5,-84],"w":[0,168],"y":367,"h":8,"r":4}]},"account-review_dms|desktop":{"v":1,"pad":[24,32,32],"h":184,"shapes":[{"k":"t","x":[0.5,-95],"w":[0,190],"y":8,"h":20,"r":6},{"k":"s","x":[0.5,-448],"w":[0,896],"y":36,"h":62,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-435],"w":[0,46],"y":62,"h":9,"r":4.5},{"k":"c","x":[0.5,-385],"w":[0,99],"y":49,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-373],"w":[0,75],"y":63,"h":8,"r":4},{"k":"t","x":[0.5,-125],"w":[0,249],"y":138,"h":9,"r":4.5}]},"favorites|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0.5,-135],"w":[0,270],"y":8,"h":20,"r":6},{"k":"s","x":[0.5,-304],"w":[0,608],"y":58,"h":50,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-291],"w":[0,30],"y":79,"h":8,"r":4},{"k":"c","x":[0.5,-241],"w":[0,89],"y":67,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-229],"w":[0,65],"y":79,"h":8,"r":4},{"k":"t","x":[0.5,-136],"w":[0,77],"y":79,"h":8,"r":4},{"k":"c","x":[0.5,-38],"w":[0,130],"y":67,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-26],"w":[0,106],"y":79,"h":8,"r":4},{"k":"t","x":[0.5,108],"w":[0,36],"y":79,"h":8,"r":4},{"k":"c","x":[0.5,163],"w":[0,128],"y":67,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,175],"w":[0,104],"y":79,"h":8,"r":4},{"k":"s","x":[0.5,-384],"w":[0,768],"y":120,"h":46,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-371],"w":[0,130],"y":139,"h":8,"r":4},{"k":"t","x":[0.5,103],"w":[0,8],"y":139,"h":8,"r":4},{"k":"s","x":[0.5,127],"w":[0,32],"y":127,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0.5,140],"w":[0,6],"y":139,"h":8,"r":4},{"k":"t","x":[0.5,175],"w":[0,8],"y":139,"h":8,"r":4},{"k":"t","x":[0.5,211],"w":[0,8],"y":139,"h":8,"r":4},{"k":"t","x":[0.5,247],"w":[0,8],"y":139,"h":8,"r":4},{"k":"t","x":[0.5,283],"w":[0,8],"y":139,"h":8,"r":4},{"k":"t","x":[0.5,319],"w":[0,8],"y":139,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":186,"tw":364,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,352],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"color(srgb 0.636078 0.431373 0.0854902)"},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,85],"y":17,"h":21,"r":9999,"f":"rgb(44, 51, 60)"},{"k":"t","x":[0,105],"w":[0,69],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,77],"y":47,"h":12,"r":6},{"k":"t","x":[0,97],"w":[0,104],"y":74,"h":8,"r":4}]}},"creator|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"s","x":[0.5,-480],"w":[0,960],"y":0,"h":271,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0},{"k":"i","x":[0.5,-455],"w":[0,96],"y":65,"h":96,"r":0},{"k":"i","x":[0.5,-343],"w":[0,20],"y":131,"h":20,"r":0},{"k":"t","x":[0.5,-315],"w":[0,103],"y":133,"h":15,"r":6},{"k":"c","x":[0.5,-206],"w":[0,32],"y":125,"h":32,"r":6},{"k":"c","x":[0.5,-166],"w":[0,28],"y":127,"h":28,"r":6},{"k":"s","x":[0.5,-341],"w":[0,107],"y":175,"h":22,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-314],"w":[0,69],"y":182,"h":8,"r":4},{"k":"t","x":[0.5,-330],"w":[0,12],"y":180,"h":12,"r":4},{"k":"c","x":[0.5,-343],"w":[0,165],"y":220,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-313],"w":[0,105],"y":232,"h":8,"r":4},{"k":"c","x":[0.5,-170],"w":[0,77],"y":220,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-145],"w":[0,28],"y":232,"h":8,"r":4},{"k":"c","x":[0.5,-85],"w":[0,34],"y":220,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-73],"w":[0,10],"y":232,"h":8,"r":4},{"k":"c","x":[0.5,-43],"w":[0,36],"y":218,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,1],"w":[0,32],"y":220,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,13],"w":[0,8],"y":232,"h":8,"r":4},{"k":"c","x":[0.5,41],"w":[0,141],"y":220,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,66],"w":[0,91],"y":232,"h":8,"r":4},{"k":"s","x":[0.5,-296],"w":[0,593],"y":283,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-292],"w":[0,68],"y":287,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,-275],"w":[0,35],"y":298,"h":8,"r":4},{"k":"t","x":[0.5,-210],"w":[0,69],"y":297,"h":9,"r":4.5},{"k":"t","x":[0.5,-114],"w":[0,84],"y":297,"h":9,"r":4.5},{"k":"t","x":[0.5,-5],"w":[0,145],"y":297,"h":9,"r":4.5},{"k":"t","x":[0.5,166],"w":[0,115],"y":297,"h":9,"r":4.5},{"k":"t","x":[0,0],"w":[0,110],"y":342,"h":8,"r":4},{"k":"c","x":[1,-36],"w":[0,36],"y":329,"h":36,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":377,"h":50,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,132],"y":398,"h":8,"r":4},{"k":"t","x":[0,449],"w":[0,8],"y":398,"h":8,"r":4},{"k":"s","x":[0,473],"w":[0,32],"y":386,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,486],"w":[0,6],"y":398,"h":8,"r":4},{"k":"t","x":[0,521],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,557],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,593],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,629],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,665],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,701],"w":[0,7],"y":398,"h":8,"r":4},{"k":"t","x":[0,737],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,773],"w":[0,8],"y":398,"h":8,"r":4},{"k":"t","x":[0,806],"w":[0,15],"y":398,"h":8,"r":4},{"k":"t","x":[0,844],"w":[0,12],"y":398,"h":8,"r":4},{"k":"t","x":[0,882],"w":[0,8],"y":398,"h":8,"r":4},{"k":"c","x":[1,-215],"w":[0,206],"y":384,"h":36,"r":6,"s":"rgb(38, 38, 38)"}],"grid":{"x":[0,0],"w":[1,0],"y":447,"tw":208,"th":306,"gap":16,"shapes":[{"k":"s","x":[0,0],"w":[0,193],"y":0,"h":291,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,151.5703125],"y":206,"h":9,"r":4.5},{"k":"s","x":[0,1],"w":[0,190.5703125],"y":1,"h":191,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[0,190.5703125],"y":1,"h":191,"r":0},{"k":"t","x":[0,13],"w":[0,102.5703125],"y":240,"h":8,"r":4},{"k":"s","x":[0,13],"w":[0,83],"y":257,"h":20,"r":10,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,22],"w":[0,65],"y":264,"h":7,"r":3.5},{"k":"s","x":[0,7],"w":[0,27],"y":7,"h":27,"r":6,"f":"color(srgb 0.0392157 0.0392157 0.0392157 / 0.7)"},{"k":"c","x":[0,11],"w":[0,19],"y":11,"h":19,"r":4,"s":"rgb(250, 250, 250)"}],"fit":1}},"creator-fancards|desktop":{"v":1,"pad":[24,32,32],"h":481,"shapes":[{"k":"s","x":[0.5,-480],"w":[0,960],"y":0,"h":220,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0},{"k":"i","x":[0.5,-455],"w":[0,96],"y":65,"h":96,"r":0},{"k":"i","x":[0.5,-343],"w":[0,20],"y":131,"h":20,"r":0},{"k":"t","x":[0.5,-315],"w":[0,103],"y":133,"h":15,"r":6},{"k":"c","x":[0.5,-206],"w":[0,32],"y":125,"h":32,"r":6},{"k":"c","x":[0.5,-166],"w":[0,28],"y":127,"h":28,"r":6},{"k":"c","x":[0.5,-343],"w":[0,165],"y":169,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-313],"w":[0,105],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-170],"w":[0,77],"y":169,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-145],"w":[0,28],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-85],"w":[0,34],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-73],"w":[0,10],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-43],"w":[0,36],"y":167,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,1],"w":[0,32],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,13],"w":[0,8],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,41],"w":[0,141],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,66],"w":[0,91],"y":181,"h":8,"r":4},{"k":"s","x":[0.5,-296],"w":[0,593],"y":232,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-280],"w":[0,44],"y":247,"h":9,"r":4.5},{"k":"c","x":[0.5,-222],"w":[0,93],"y":236,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,-203],"w":[0,56],"y":247,"h":8,"r":4},{"k":"t","x":[0.5,-114],"w":[0,84],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,-5],"w":[0,145],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,166],"w":[0,115],"y":247,"h":9,"r":4.5},{"k":"s","x":[0,0],"w":[0,196],"y":282,"h":167,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,162],"y":287,"h":101,"r":8},{"k":"t","x":[0,17],"w":[0,79],"y":405,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,15],"y":423,"h":8,"r":4},{"k":"c","x":[0,115],"w":[0,64],"y":404,"h":28,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,127],"w":[0,40],"y":414,"h":8,"r":4}]},"creator-announcements|desktop":{"v":1,"pad":[24,32,32],"h":399,"shapes":[{"k":"s","x":[0.5,-480],"w":[0,960],"y":0,"h":220,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0},{"k":"i","x":[0.5,-455],"w":[0,96],"y":65,"h":96,"r":0},{"k":"i","x":[0.5,-343],"w":[0,20],"y":131,"h":20,"r":0},{"k":"t","x":[0.5,-315],"w":[0,103],"y":133,"h":15,"r":6},{"k":"c","x":[0.5,-206],"w":[0,32],"y":125,"h":32,"r":6},{"k":"c","x":[0.5,-166],"w":[0,28],"y":127,"h":28,"r":6},{"k":"c","x":[0.5,-343],"w":[0,165],"y":169,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-313],"w":[0,105],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-170],"w":[0,77],"y":169,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-145],"w":[0,28],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-85],"w":[0,34],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-73],"w":[0,10],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-43],"w":[0,36],"y":167,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,1],"w":[0,32],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,13],"w":[0,8],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,41],"w":[0,141],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,66],"w":[0,91],"y":181,"h":8,"r":4},{"k":"s","x":[0.5,-296],"w":[0,593],"y":232,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-280],"w":[0,44],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,-210],"w":[0,69],"y":247,"h":9,"r":4.5},{"k":"c","x":[0.5,-126],"w":[0,108],"y":236,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,-107],"w":[0,70],"y":247,"h":8,"r":4},{"k":"t","x":[0.5,-5],"w":[0,145],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,166],"w":[0,115],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,-240],"w":[0,287],"y":304,"h":12,"r":6},{"k":"t","x":[0.5,-240],"w":[0,288],"y":338,"h":9,"r":4.5}]},"creator-links|desktop":{"v":1,"pad":[24,32,32],"h":433,"shapes":[{"k":"s","x":[0.5,-480],"w":[0,960],"y":0,"h":220,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0},{"k":"i","x":[0.5,-455],"w":[0,96],"y":65,"h":96,"r":0},{"k":"i","x":[0.5,-343],"w":[0,20],"y":131,"h":20,"r":0},{"k":"t","x":[0.5,-315],"w":[0,103],"y":133,"h":15,"r":6},{"k":"c","x":[0.5,-206],"w":[0,32],"y":125,"h":32,"r":6},{"k":"c","x":[0.5,-166],"w":[0,28],"y":127,"h":28,"r":6},{"k":"c","x":[0.5,-343],"w":[0,165],"y":169,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-313],"w":[0,105],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-170],"w":[0,77],"y":169,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-145],"w":[0,28],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-85],"w":[0,34],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-73],"w":[0,10],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,-43],"w":[0,36],"y":167,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,1],"w":[0,32],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,13],"w":[0,8],"y":181,"h":8,"r":4},{"k":"c","x":[0.5,41],"w":[0,141],"y":169,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,66],"w":[0,91],"y":181,"h":8,"r":4},{"k":"s","x":[0.5,-296],"w":[0,593],"y":232,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-280],"w":[0,44],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,-210],"w":[0,69],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,-114],"w":[0,84],"y":247,"h":9,"r":4.5},{"k":"c","x":[0.5,-17],"w":[0,169],"y":236,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,4],"w":[0,126],"y":247,"h":8,"r":4},{"k":"t","x":[0.5,166],"w":[0,115],"y":247,"h":9,"r":4.5},{"k":"t","x":[0.5,-68],"w":[0,136],"y":280,"h":9,"r":4.5},{"k":"i","x":[0,0],"w":[0,716],"y":303,"h":98,"r":12}]},"creator-recommended|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"s","x":[0.5,-480],"w":[0,960],"y":0,"h":216,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0.5,-479],"w":[0,958],"y":1,"h":112,"r":0},{"k":"i","x":[0.5,-455],"w":[0,96],"y":65,"h":96,"r":0},{"k":"i","x":[0.5,-343],"w":[0,20],"y":131,"h":20,"r":0},{"k":"t","x":[0.5,-315],"w":[0,103],"y":133,"h":15,"r":6},{"k":"c","x":[0.5,-206],"w":[0,32],"y":125,"h":32,"r":6},{"k":"c","x":[0.5,-166],"w":[0,28],"y":127,"h":28,"r":6},{"k":"c","x":[0.5,-343],"w":[0,165],"y":167,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-313],"w":[0,105],"y":179,"h":8,"r":4},{"k":"c","x":[0.5,-170],"w":[0,77],"y":167,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-145],"w":[0,28],"y":179,"h":8,"r":4},{"k":"c","x":[0.5,-85],"w":[0,34],"y":167,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-73],"w":[0,10],"y":179,"h":8,"r":4},{"k":"c","x":[0.5,-43],"w":[0,32],"y":167,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,-31],"w":[0,8],"y":179,"h":8,"r":4},{"k":"c","x":[0.5,-3],"w":[0,141],"y":167,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,22],"w":[0,91],"y":179,"h":8,"r":4},{"k":"s","x":[0.5,-296],"w":[0,593],"y":228,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-280],"w":[0,44],"y":243,"h":9,"r":4.5},{"k":"t","x":[0.5,-210],"w":[0,69],"y":243,"h":9,"r":4.5},{"k":"t","x":[0.5,-114],"w":[0,84],"y":243,"h":9,"r":4.5},{"k":"t","x":[0.5,-5],"w":[0,145],"y":243,"h":9,"r":4.5},{"k":"c","x":[0.5,154],"w":[0,139],"y":232,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,175],"w":[0,98],"y":243,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":278,"tw":728,"th":110,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,716],"y":0,"h":98,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,64],"y":17,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,59],"y":24,"h":21,"r":9999,"f":"rgb(250, 87, 66)"},{"k":"t","x":[0,105],"w":[0,43],"y":31,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,144],"y":54,"h":12,"r":6}]}},"post|desktop":{"v":1,"pad":[24,32,32],"h":1485,"shapes":[{"k":"t","x":[0,0],"w":[0,97],"y":11,"h":9,"r":4.5},{"k":"c","x":[1,-111],"w":[0,111],"y":0,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-94],"w":[0,77],"y":12,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":44,"h":243,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[0,200],"y":45,"h":241,"r":0,"f":"color(srgb 0.0672549 0.0672549 0.0672549 / 0.55)"},{"k":"i","x":[0,1],"w":[0,199],"y":45,"h":241,"r":0},{"k":"i","x":[0,45],"w":[0,112],"y":93,"h":112,"r":0},{"k":"t","x":[0,67],"w":[0,68],"y":222,"h":10,"r":5},{"k":"t","x":[1,-1219],"w":[0,248],"y":73,"h":15,"r":6},{"k":"t","x":[1,-966],"w":[0,108],"y":77,"h":11,"r":5.5},{"k":"s","x":[1,-1219],"w":[0,93],"y":105,"h":22,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-1192],"w":[0,55],"y":112,"h":8,"r":4},{"k":"t","x":[1,-1208],"w":[0,12],"y":110,"h":12,"r":4},{"k":"s","x":[1,-1120],"w":[0,95],"y":105,"h":22,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-1093],"w":[0,57],"y":112,"h":8,"r":4},{"k":"t","x":[1,-1109],"w":[0,12],"y":110,"h":12,"r":4},{"k":"t","x":[1,-1117],"w":[0,131],"y":141,"h":8,"r":4},{"k":"t","x":[1,-1219],"w":[0,96],"y":141,"h":8,"r":4},{"k":"t","x":[1,-1107],"w":[0,53],"y":170,"h":8,"r":4},{"k":"t","x":[1,-1219],"w":[0,106],"y":170,"h":8,"r":4},{"k":"t","x":[1,-1219],"w":[0,32],"y":202,"h":8,"r":4},{"k":"c","x":[1,-1124],"w":[0,58],"y":194,"h":24,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-1112],"w":[0,34],"y":202,"h":8,"r":4},{"k":"c","x":[1,-1062],"w":[0,132],"y":194,"h":24,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-1051],"w":[0,108],"y":202,"h":8,"r":4},{"k":"c","x":[1,-926],"w":[0,57],"y":194,"h":24,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-914],"w":[0,33],"y":202,"h":8,"r":4},{"k":"c","x":[1,-1219],"w":[0,133],"y":234,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-1202],"w":[0,98],"y":246,"h":8,"r":4},{"k":"c","x":[1,-1078],"w":[0,127],"y":234,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-1060],"w":[0,91],"y":246,"h":8,"r":4},{"k":"c","x":[1,-396],"w":[0,186],"y":72,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-362],"w":[0,119],"y":84,"h":8,"r":4},{"k":"c","x":[1,-396],"w":[0,186],"y":112,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-369],"w":[0,133],"y":124,"h":8,"r":4},{"k":"c","x":[1,-202],"w":[0,186],"y":72,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-175],"w":[0,133],"y":84,"h":8,"r":4},{"k":"c","x":[1,-202],"w":[0,186],"y":112,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-165],"w":[0,112],"y":124,"h":8,"r":4},{"k":"c","x":[1,-202],"w":[0,186],"y":152,"h":32,"r":6,"f":"rgb(250, 250, 250)"},{"k":"t","x":[1,-154],"w":[0,91],"y":164,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":311,"h":160,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,108],"y":334,"h":12,"r":6},{"k":"t","x":[0,17],"w":[0,556],"y":385,"h":10,"r":5},{"k":"t","x":[0,17],"w":[0,691],"y":423,"h":10,"r":5},{"k":"s","x":[0,0],"w":[1,0],"y":487,"h":877,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,59],"y":510,"h":12,"r":6},{"k":"s","x":[0,17],"w":[0,195],"y":555,"h":106,"r":6,"s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"i","x":[0,21],"w":[0,187],"y":559,"h":98,"r":0},{"k":"i","x":[0,21],"w":[0,187],"y":676,"h":123,"r":0},{"k":"i","x":[0,21],"w":[0,187],"y":817,"h":106,"r":0},{"k":"i","x":[0,21],"w":[0,187],"y":941,"h":290,"r":0},{"k":"i","x":[0,21],"w":[0,187],"y":1249,"h":99,"r":0},{"k":"i","x":[1,-1014.5],"w":[0,800],"y":741,"h":420,"r":0},{"k":"c","x":[1,-63],"w":[0,36],"y":565,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"c","x":[1,-1202],"w":[0,36],"y":565,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"s","x":[0,0],"w":[1,0],"y":1388,"h":97,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,17],"w":[1,-34],"y":1421,"h":64,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,34],"w":[0,119],"y":1445,"h":12,"r":6}]},"home|mobile":{"v":1,"pad":[16,10,10],"h":716,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":173,"h":354,"r":16,"f":"color(srgb 0.0672549 0.0672549 0.0672549 / 0.72)","s":"color(srgb 0.14902 0.14902 0.14902 / 0.8)"},{"k":"i","x":[0.5,-25],"w":[0,50],"y":190,"h":50,"r":0},{"k":"t","x":[1,-288],"w":[0,270],"y":259,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,65],"y":259,"h":9,"r":4.5},{"k":"t","x":[0,37],"w":[0,50],"y":287,"h":9,"r":4.5},{"k":"t","x":[0,37],"w":[0,80],"y":308,"h":9,"r":4.5},{"k":"t","x":[0,37],"w":[0,50],"y":329,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-44],"y":357,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-42],"y":378,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-52],"y":399,"h":9,"r":4.5},{"k":"t","x":[1,-260],"w":[0,192],"y":420,"h":9,"r":4.5},{"k":"t","x":[0,51],"w":[1,-80],"y":441,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,41],"y":462,"h":9,"r":4.5},{"k":"t","x":[0,140],"w":[0,4],"y":462,"h":9,"r":4.5},{"k":"t","x":[0,19],"w":[0,89],"y":420,"h":9,"r":4.5},{"k":"t","x":[1,-67],"w":[0,36],"y":420,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,32],"y":441,"h":9,"r":4.5},{"k":"t","x":[0,60],"w":[0,78],"y":462,"h":9,"r":4.5},{"k":"t","x":[1,-143],"w":[0,88],"y":496,"h":8,"r":4},{"k":"t","x":[1,-53],"w":[0,34],"y":496,"h":8,"r":4}]},"posts|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0.5,-36],"w":[0,73],"y":7,"h":15,"r":6},{"k":"c","x":[0,0],"w":[1,0],"y":55,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"s","x":[0,53],"w":[0,82],"y":106,"h":34,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,66],"w":[0,56],"y":119,"h":8,"r":4},{"k":"s","x":[1,-214],"w":[0,161],"y":106,"h":34,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-201],"w":[0,135],"y":119,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":159,"h":72,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-81],"w":[0,165],"y":171,"h":8,"r":4},{"k":"t","x":[0,64],"w":[0,8],"y":204,"h":8,"r":4},{"k":"s","x":[0,86],"w":[0,32],"y":192,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,99],"w":[0,6],"y":204,"h":8,"r":4},{"k":"t","x":[0,132],"w":[0,8],"y":204,"h":8,"r":4},{"k":"t","x":[0,166],"w":[0,8],"y":204,"h":8,"r":4},{"k":"t","x":[0,200],"w":[0,8],"y":204,"h":8,"r":4},{"k":"t","x":[0,234],"w":[0,8],"y":204,"h":8,"r":4},{"k":"t","x":[0,268],"w":[0,8],"y":204,"h":8,"r":4},{"k":"t","x":[1,-72],"w":[0,17],"y":204,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":251,"tw":189,"th":299,"gap":8,"shapes":[{"k":"s","x":[0,0],"w":[0,181],"y":0,"h":291,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,134],"y":195,"h":9,"r":4.5},{"k":"t","x":[0,13],"w":[0,82],"y":214,"h":9,"r":4.5},{"k":"s","x":[0,1],"w":[0,179],"y":1,"h":179,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[0,179],"y":1,"h":179,"r":0},{"k":"t","x":[0,13],"w":[0,102],"y":241,"h":8,"r":4},{"k":"s","x":[0,13],"w":[0,81],"y":258,"h":20,"r":10,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,22],"w":[0,63],"y":264,"h":7,"r":3.5},{"k":"i","x":[0,152],"w":[0,16],"y":249,"h":16,"r":4}],"fit":1}},"posts-popular|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0,62],"w":[1,-124],"y":7,"h":15,"r":6},{"k":"t","x":[0.5,-106],"w":[0,213],"y":35,"h":15,"r":6},{"k":"s","x":[0.5,-104],"w":[0,208],"y":84,"h":36,"r":8,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-90],"w":[0,49],"y":97,"h":8,"r":4},{"k":"c","x":[0.5,-30],"w":[0,51],"y":88,"h":28,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,-18],"w":[0,27],"y":98,"h":8,"r":4},{"k":"t","x":[0.5,33],"w":[0,58],"y":97,"h":8,"r":4},{"k":"s","x":[0.5,-112],"w":[0,224],"y":128,"h":36,"r":8,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-98],"w":[0,49],"y":141,"h":8,"r":4},{"k":"c","x":[0.5,-38],"w":[0,67],"y":132,"h":28,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,-26],"w":[0,42],"y":142,"h":8,"r":4},{"k":"t","x":[0.5,41],"w":[0,58],"y":141,"h":8,"r":4},{"k":"s","x":[0.5,-109],"w":[0,218],"y":172,"h":36,"r":8,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-95],"w":[0,49],"y":185,"h":8,"r":4},{"k":"c","x":[0.5,-35],"w":[0,61],"y":176,"h":28,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0.5,-22],"w":[0,35],"y":186,"h":8,"r":4},{"k":"t","x":[0.5,38],"w":[0,58],"y":185,"h":8,"r":4},{"k":"t","x":[0.5,-66],"w":[0,132],"y":233,"h":8,"r":4},{"k":"t","x":[0,41],"w":[0,17],"y":266,"h":8,"r":4},{"k":"t","x":[0,79],"w":[0,8],"y":266,"h":8,"r":4},{"k":"s","x":[0,101],"w":[0,32],"y":254,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,114],"w":[0,6],"y":266,"h":8,"r":4},{"k":"t","x":[0,147],"w":[0,8],"y":266,"h":8,"r":4},{"k":"t","x":[0.5,-4],"w":[0,8],"y":266,"h":8,"r":4},{"k":"t","x":[0,215],"w":[0,8],"y":266,"h":8,"r":4},{"k":"t","x":[0,249],"w":[0,8],"y":266,"h":8,"r":4},{"k":"t","x":[0,283],"w":[0,8],"y":266,"h":8,"r":4},{"k":"t","x":[1,-57],"w":[0,17],"y":266,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":302,"tw":189,"th":301,"gap":8,"shapes":[{"k":"s","x":[0,0],"w":[0,181],"y":0,"h":293,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,152],"y":195,"h":9,"r":4.5},{"k":"s","x":[0,1],"w":[0,179],"y":1,"h":179,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[0,179],"y":1,"h":179,"r":0},{"k":"t","x":[0,13],"w":[0,103],"y":229,"h":8,"r":4},{"k":"s","x":[0,13],"w":[0,113],"y":246,"h":35,"r":10,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,22],"w":[0,64],"y":252,"h":7,"r":3.5},{"k":"t","x":[0,22],"w":[0,95],"y":267,"h":7,"r":3.5},{"k":"i","x":[0,152],"w":[0,16],"y":244,"h":16,"r":4}],"fit":1}},"posts-tags|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0.5,-80],"w":[0,160],"y":7,"h":13,"r":6},{"k":"s","x":[0,8],"w":[1,-16],"y":35,"h":142,"r":8,"f":"color(srgb 0.0392157 0.0392157 0.0392157 / 0.88)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,27],"w":[0,16],"y":54,"h":16,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":44,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0,17],"w":[0,164],"y":88,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,140],"y":102,"h":8,"r":4},{"k":"c","x":[1,-181],"w":[0,164],"y":88,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-169],"w":[0,140],"y":102,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,125],"y":134,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,44],"w":[0,70],"y":146,"h":8,"r":4},{"k":"c","x":[0,150],"w":[0,36],"y":132,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,194],"w":[0,70],"y":146,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":203,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[1,-58],"y":203,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,29],"y":214,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":214,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":235,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,236],"y":235,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,21],"y":246,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":246,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":267,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,184],"y":267,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,72],"y":278,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":278,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":299,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,182],"y":299,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,40],"y":310,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":310,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":331,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,165],"y":331,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,36],"y":342,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":342,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":363,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,163],"y":363,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,22],"y":374,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":374,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":395,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,151],"y":395,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,17],"y":406,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":406,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":427,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,150],"y":427,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,25],"y":438,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":438,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":459,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,147],"y":459,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,36],"y":470,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":470,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":491,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,147],"y":491,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,59],"y":502,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":502,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":523,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,144],"y":523,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,36],"y":534,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":534,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":555,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,136],"y":555,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,15],"y":566,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":566,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":587,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,134],"y":587,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,30],"y":598,"h":8,"r":4},{"k":"t","x":[1,-82],"w":[0,45],"y":598,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":619,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,132],"y":619,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,21],"y":630,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":630,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":651,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,127],"y":651,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,75],"y":662,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":662,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":683,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,125],"y":683,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,29],"y":694,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":694,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":715,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,118],"y":715,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,42],"y":726,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":726,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":747,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,117],"y":747,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,33],"y":758,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":758,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":779,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,116],"y":779,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,41],"y":790,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":790,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":811,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,108],"y":811,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,63],"y":822,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":822,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":843,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,106],"y":843,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,64],"y":854,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":854,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":875,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,106],"y":875,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,47],"y":886,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":886,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":907,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,105],"y":907,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,28],"y":918,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":918,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":939,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,105],"y":939,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,56],"y":950,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":950,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":971,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,100],"y":971,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,19],"y":982,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":982,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1003,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,100],"y":1003,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,24],"y":1014,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1014,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1035,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,97],"y":1035,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,37],"y":1046,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1046,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1067,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,96],"y":1067,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,47],"y":1078,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1078,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1099,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,96],"y":1099,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,24],"y":1110,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1110,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1131,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,94],"y":1131,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,51],"y":1142,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1142,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1163,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,93],"y":1163,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,10],"y":1174,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1174,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1195,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,93],"y":1195,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,93],"y":1206,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1206,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1227,"h":30,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,92],"y":1227,"h":30,"r":6},{"k":"t","x":[0,37],"w":[0,21],"y":1238,"h":8,"r":4},{"k":"t","x":[1,-75],"w":[0,38],"y":1238,"h":8,"r":4},{"k":"s","x":[0,29],"w":[1,-58],"y":1259,"h":7,"r":6,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.45)"},{"k":"i","x":[0,29],"w":[0,92],"y":1259,"h":7,"r":6}]},"artists|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0.5,-43],"w":[0,86],"y":7,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":51,"h":152,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0,13],"w":[1,-26],"y":64,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0,13],"w":[0,146],"y":108,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,25],"w":[0,122],"y":122,"h":8,"r":4},{"k":"c","x":[1,-203],"w":[0,146],"y":108,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-191],"w":[0,122],"y":122,"h":8,"r":4},{"k":"c","x":[1,-49],"w":[0,36],"y":108,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,13],"w":[0,82],"y":152,"h":38,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,26],"w":[0,56],"y":167,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":215,"h":72,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-71],"w":[0,146],"y":227,"h":8,"r":4},{"k":"t","x":[0,43],"w":[0,17],"y":260,"h":8,"r":4},{"k":"t","x":[0,81],"w":[0,8],"y":260,"h":8,"r":4},{"k":"s","x":[0,103],"w":[0,32],"y":248,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,116],"w":[0,6],"y":260,"h":8,"r":4},{"k":"t","x":[0,149],"w":[0,8],"y":260,"h":8,"r":4},{"k":"t","x":[0.5,-2],"w":[0,8],"y":260,"h":8,"r":4},{"k":"t","x":[0,217],"w":[0,8],"y":260,"h":8,"r":4},{"k":"t","x":[0,251],"w":[0,8],"y":260,"h":8,"r":4},{"k":"t","x":[1,-85],"w":[0,8],"y":260,"h":8,"r":4},{"k":"t","x":[1,-55],"w":[0,17],"y":260,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":307,"tw":382,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,370],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"color(srgb 0.636078 0.431373 0.0854902)"},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,86],"y":17,"h":21,"r":9999,"f":"rgb(44, 51, 60)"},{"k":"t","x":[0,105],"w":[0,70],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,89],"y":47,"h":12,"r":6},{"k":"t","x":[0,138],"w":[0,52],"y":74,"h":8,"r":4},{"k":"t","x":[0,97],"w":[0,41],"y":74,"h":8,"r":4}]}},"artists-updated|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0,45],"w":[1,-90],"y":7,"h":15,"r":6},{"k":"s","x":[0.5,-41],"w":[0,82],"y":51,"h":34,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-28],"w":[0,56],"y":64,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":97,"h":72,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-71],"w":[0,146],"y":109,"h":8,"r":4},{"k":"t","x":[0,43],"w":[0,17],"y":142,"h":8,"r":4},{"k":"t","x":[0,81],"w":[0,8],"y":142,"h":8,"r":4},{"k":"s","x":[0,103],"w":[0,32],"y":130,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,116],"w":[0,6],"y":142,"h":8,"r":4},{"k":"t","x":[0,149],"w":[0,8],"y":142,"h":8,"r":4},{"k":"t","x":[0.5,-2],"w":[0,8],"y":142,"h":8,"r":4},{"k":"t","x":[0,217],"w":[0,8],"y":142,"h":8,"r":4},{"k":"t","x":[0,251],"w":[0,8],"y":142,"h":8,"r":4},{"k":"t","x":[1,-85],"w":[0,8],"y":142,"h":8,"r":4},{"k":"t","x":[1,-55],"w":[0,17],"y":142,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":189,"tw":382,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,370],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,59],"y":17,"h":21,"r":9999,"f":"rgb(250, 87, 66)"},{"k":"t","x":[0,105],"w":[0,43],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,68],"y":47,"h":12,"r":6},{"k":"t","x":[0,97],"w":[0,102],"y":74,"h":8,"r":4}]}},"missing|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0,49],"w":[1,-98],"y":7,"h":15,"r":6},{"k":"t","x":[0,2],"w":[1,-4],"y":43,"h":9,"r":4.5},{"k":"t","x":[0,10],"w":[1,-19],"y":64,"h":9,"r":4.5},{"k":"t","x":[0,27],"w":[1,-53],"y":85,"h":9,"r":4.5},{"k":"t","x":[0,98],"w":[0,112],"y":106,"h":9,"r":4.5},{"k":"t","x":[0,268],"w":[0,4],"y":106,"h":9,"r":4.5},{"k":"t","x":[0,211],"w":[0,55],"y":106,"h":9,"r":4.5},{"k":"s","x":[0,0],"w":[1,0],"y":147,"h":72,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-71],"w":[0,146],"y":159,"h":8,"r":4},{"k":"t","x":[0,64],"w":[0,8],"y":192,"h":8,"r":4},{"k":"s","x":[0,86],"w":[0,32],"y":180,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,99],"w":[0,6],"y":192,"h":8,"r":4},{"k":"t","x":[0,132],"w":[0,8],"y":192,"h":8,"r":4},{"k":"t","x":[0,166],"w":[0,8],"y":192,"h":8,"r":4},{"k":"t","x":[0,200],"w":[0,8],"y":192,"h":8,"r":4},{"k":"t","x":[0,234],"w":[0,8],"y":192,"h":8,"r":4},{"k":"t","x":[0,268],"w":[0,8],"y":192,"h":8,"r":4},{"k":"t","x":[1,-72],"w":[0,17],"y":192,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":239,"tw":382,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,370],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,347],"w":[0,16],"y":7,"h":16,"r":4},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,86],"y":17,"h":21,"r":9999,"f":"rgb(44, 51, 60)"},{"k":"t","x":[0,105],"w":[0,70],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,74],"y":47,"h":12,"r":6},{"k":"t","x":[0,127],"w":[0,53],"y":74,"h":8,"r":4},{"k":"t","x":[0,97],"w":[0,30],"y":74,"h":8,"r":4}]}},"dms|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0.5,-66],"w":[0,132],"y":7,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":55,"h":116,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-72],"w":[0,147],"y":67,"h":8,"r":4},{"k":"t","x":[0,64],"w":[0,8],"y":100,"h":8,"r":4},{"k":"s","x":[0,86],"w":[0,32],"y":88,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,99],"w":[0,6],"y":100,"h":8,"r":4},{"k":"t","x":[0,132],"w":[0,8],"y":100,"h":8,"r":4},{"k":"t","x":[0,166],"w":[0,8],"y":100,"h":8,"r":4},{"k":"t","x":[0,200],"w":[0,8],"y":100,"h":8,"r":4},{"k":"t","x":[0,234],"w":[0,8],"y":100,"h":8,"r":4},{"k":"t","x":[0,268],"w":[0,8],"y":100,"h":8,"r":4},{"k":"t","x":[1,-72],"w":[0,17],"y":100,"h":8,"r":4},{"k":"c","x":[0,13],"w":[1,-22],"y":128,"h":36,"r":6,"s":"rgb(38, 38, 38)"}],"grid":{"x":[0,0],"w":[1,0],"y":191,"tw":382,"th":319,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,370],"y":0,"h":307,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,17],"w":[0,36],"y":15,"h":36,"r":9999,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,36],"y":15,"h":36,"r":0},{"k":"t","x":[0,65],"w":[0,80],"y":28,"h":9,"r":4.5},{"k":"t","x":[0,159],"w":[0,53],"y":30,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,299],"y":65,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,305],"y":86,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,330],"y":107,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,59],"y":128,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,327],"y":149,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,328],"y":170,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,328],"y":191,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,104],"y":212,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,238],"y":233,"h":9,"r":4.5},{"k":"t","x":[0,19],"w":[0,328],"y":251,"h":6,"r":3},{"k":"t","x":[0,17],"w":[0,90],"y":276,"h":8,"r":4},{"k":"c","x":[0,289],"w":[0,64],"y":266,"h":28,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,301],"w":[0,40],"y":276,"h":8,"r":4}]}},"search_hash|mobile":{"v":1,"pad":[16,10,10],"h":479,"shapes":[{"k":"t","x":[0.5,-39],"w":[0,79],"y":7,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":65,"h":391,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,21],"w":[0,42],"y":92,"h":9,"r":4.5},{"k":"s","x":[0,21],"w":[1,-42],"y":117,"h":161,"r":8,"f":"color(srgb 0.14902 0.14902 0.14902 / 0.55)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0.5,-14],"w":[0,28],"y":138,"h":28,"r":0,"f":"rgb(163, 163, 163)"},{"k":"t","x":[0,55],"w":[1,-108],"y":180,"h":9,"r":4.5},{"k":"t","x":[0.5,-51.5],"w":[0,104],"y":201,"h":9,"r":4.5},{"k":"t","x":[0,50],"w":[1,-99],"y":225,"h":8,"r":4},{"k":"t","x":[0.5,-72.5],"w":[0,146],"y":243,"h":8,"r":4},{"k":"t","x":[0.5,-14],"w":[0,29],"y":293,"h":8,"r":4},{"k":"t","x":[0,21],"w":[0,94],"y":322,"h":9,"r":4.5},{"k":"c","x":[0,21],"w":[1,-42],"y":347,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0,21],"w":[1,-42],"y":399,"h":36,"r":6,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"}]},"importer|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0,45],"w":[1,-89],"y":15,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":53,"h":714,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,100],"y":75,"h":9,"r":4.5},{"k":"c","x":[0,17],"w":[1,-34],"y":95,"h":40,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-98],"w":[0,196],"y":111,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,94],"y":157,"h":9,"r":4.5},{"k":"c","x":[0,17],"w":[1,-34],"y":177,"h":40,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,19],"w":[0,166],"y":230,"h":8,"r":4},{"k":"s","x":[0,17],"w":[1,-34],"y":260,"h":121,"r":8,"s":"color(srgb 0.523137 0.523137 0.523137)"},{"k":"c","x":[0,30],"w":[0,16],"y":273,"h":16,"r":4,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0,58],"w":[1,-94],"y":276,"h":9,"r":4.5},{"k":"t","x":[0,58],"w":[0,89],"y":296,"h":9,"r":4.5},{"k":"t","x":[0,58],"w":[0,217],"y":319,"h":8,"r":4},{"k":"t","x":[0,58],"w":[1,-129],"y":338,"h":8,"r":4},{"k":"t","x":[0,58],"w":[0,120],"y":357,"h":8,"r":4},{"k":"s","x":[0,17],"w":[1,-34],"y":397,"h":121,"r":8,"s":"color(srgb 0.523137 0.523137 0.523137)"},{"k":"c","x":[0,30],"w":[0,16],"y":410,"h":16,"r":4,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0,58],"w":[0,195],"y":413,"h":9,"r":4.5},{"k":"t","x":[0,58],"w":[1,-99],"y":433,"h":9,"r":4.5},{"k":"t","x":[0,58],"w":[1,-100],"y":457,"h":8,"r":4},{"k":"t","x":[0,58],"w":[1,-91],"y":475,"h":8,"r":4},{"k":"t","x":[0,58],"w":[1,-133],"y":494,"h":8,"r":4},{"k":"s","x":[0,17],"w":[1,-34],"y":535,"h":159,"r":8,"s":"color(srgb 0.523137 0.523137 0.523137)"},{"k":"c","x":[0,30],"w":[0,16],"y":548,"h":16,"r":4,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0,58],"w":[1,-109],"y":551,"h":9,"r":4.5},{"k":"t","x":[0,58],"w":[0,156],"y":570,"h":9,"r":4.5},{"k":"t","x":[0,58],"w":[0,216],"y":594,"h":8,"r":4},{"k":"t","x":[0,58],"w":[1,-96],"y":613,"h":8,"r":4},{"k":"t","x":[0,58],"w":[1,-91],"y":632,"h":8,"r":4},{"k":"t","x":[0,58],"w":[1,-114],"y":650,"h":8,"r":4},{"k":"t","x":[0,58],"w":[0,177],"y":669,"h":8,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":710,"h":40,"r":6,"f":"rgb(250, 250, 250)","s":"rgb(250, 250, 250)"},{"k":"t","x":[0.5,-49],"w":[0,98],"y":726,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":783,"h":395,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,171],"y":806,"h":11,"r":5.5},{"k":"t","x":[0,17],"w":[1,-81],"y":839,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-37],"y":862,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-83],"y":886,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-44],"y":910,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-35],"y":944,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-45],"y":968,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-94],"y":991,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-90],"y":1025,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-72],"y":1049,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-62],"y":1073,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-58],"y":1097,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-60],"y":1120,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-80],"y":1144,"h":9,"r":4.5},{"k":"s","x":[0,0],"w":[1,0],"y":1194,"h":72,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,99],"y":1217,"h":11,"r":5.5},{"k":"t","x":[0,17],"w":[1,-75],"y":1250,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-71],"y":1274,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-34],"y":1297,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-68],"y":1321,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-45],"y":1345,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-90],"y":1369,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-56],"y":1393,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-72],"y":1416,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-81],"y":1440,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-40],"y":1464,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-93],"y":1488,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-35],"y":1512,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,104],"y":1535,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-71],"y":1559,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-63],"y":1583,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,193],"y":1607,"h":9,"r":4.5},{"k":"t","x":[1,-113],"w":[0,78],"y":1607,"h":9,"r":4.5},{"k":"t","x":[1,-282],"w":[0,207],"y":1631,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,268],"y":1654,"h":9,"r":4.5}]},"importer-tutorial|mobile":{"v":1,"pad":[16,10,10],"h":872,"shapes":[{"k":"t","x":[0,40],"w":[1,-80],"y":15,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":53,"h":94,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549 / 0.88)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0,9],"w":[1,-18],"y":62,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"c","x":[0,9],"w":[0,172],"y":106,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,46],"w":[0,98],"y":118,"h":8,"r":4},{"k":"c","x":[1,-181],"w":[0,172],"y":106,"h":32,"r":6},{"k":"t","x":[1,-137],"w":[0,84],"y":118,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":163,"h":409,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[1,-95],"y":187,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[1,-53],"y":211,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,100],"y":235,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,215],"y":268,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,234],"y":292,"h":9,"r":4.5},{"k":"t","x":[0,37],"w":[0,29],"y":325,"h":9,"r":4.5},{"k":"t","x":[1,-249],"w":[0,201],"y":325,"h":9,"r":4.5},{"k":"t","x":[0,119],"w":[0,4],"y":346,"h":9,"r":4.5},{"k":"t","x":[0,66],"w":[0,54],"y":325,"h":9,"r":4.5},{"k":"s","x":[0,37],"w":[0,82],"y":343,"h":17,"r":4,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,41],"w":[0,73],"y":347,"h":8,"r":4},{"k":"t","x":[0,37],"w":[0,29],"y":371,"h":9,"r":4.5},{"k":"t","x":[1,-253],"w":[0,201],"y":371,"h":9,"r":4.5},{"k":"t","x":[0,134],"w":[0,4],"y":392,"h":9,"r":4.5},{"k":"t","x":[0,66],"w":[0,51],"y":371,"h":9,"r":4.5},{"k":"s","x":[0,37],"w":[0,97],"y":389,"h":17,"r":4,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,41],"w":[0,88],"y":393,"h":8,"r":4},{"k":"t","x":[0,37],"w":[0,29],"y":417,"h":9,"r":4.5},{"k":"t","x":[1,-210],"w":[0,166],"y":417,"h":9,"r":4.5},{"k":"t","x":[0,37],"w":[0,34],"y":438,"h":9,"r":4.5},{"k":"t","x":[0,220],"w":[0,4],"y":438,"h":9,"r":4.5},{"k":"t","x":[0,66],"w":[0,94],"y":417,"h":9,"r":4.5},{"k":"s","x":[0,71],"w":[0,149],"y":435,"h":17,"r":4,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,75],"w":[0,140],"y":439,"h":8,"r":4},{"k":"t","x":[0,17],"w":[1,-81],"y":467,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,248],"y":491,"h":9,"r":4.5},{"k":"t","x":[1,-51],"w":[0,8],"y":491,"h":9,"r":4.5},{"k":"t","x":[0,67],"w":[0,12],"y":515,"h":9,"r":4.5},{"k":"t","x":[1,-192],"w":[0,137],"y":515,"h":9,"r":4.5},{"k":"t","x":[0,17],"w":[0,145],"y":538,"h":9,"r":4.5},{"k":"t","x":[1,-103],"w":[0,50],"y":491,"h":9,"r":4.5},{"k":"t","x":[0,19],"w":[0,46],"y":515,"h":9,"r":4.5},{"k":"t","x":[0,81],"w":[0,91],"y":515,"h":9,"r":4.5},{"k":"s","x":[0,0],"w":[1,0],"y":588,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,54],"y":606,"h":10,"r":5},{"k":"s","x":[0,0],"w":[1,0],"y":643,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,40],"y":661,"h":10,"r":5},{"k":"s","x":[0,0],"w":[1,0],"y":698,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,47],"y":716,"h":10,"r":5},{"k":"t","x":[0,0],"w":[0,63],"y":778,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":801,"h":47,"r":8,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,140],"y":819,"h":10,"r":5}]},"account|mobile":{"v":1,"pad":[16,10,10],"h":293,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":16,"h":245,"r":4,"f":"rgb(40, 42, 46)"},{"k":"s","x":[0,0],"w":[1,0],"y":16,"h":245,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-79],"w":[0,62],"y":48,"h":15,"r":6},{"k":"t","x":[0.5,-17],"w":[0,96],"y":48,"h":15,"r":6},{"k":"t","x":[0,83],"w":[0,138],"y":79,"h":8,"r":4},{"k":"t","x":[1,-147],"w":[0,62],"y":79,"h":8,"r":4},{"k":"t","x":[0,25],"w":[0,89],"y":105,"h":9,"r":4.5},{"k":"t","x":[0,116],"w":[0,9],"y":105,"h":9,"r":4.5},{"k":"t","x":[0,27],"w":[0,44],"y":133,"h":9,"r":4.5},{"k":"t","x":[0,27],"w":[0,97],"y":161,"h":9,"r":4.5},{"k":"t","x":[0,27],"w":[0,109],"y":189,"h":9,"r":4.5},{"k":"t","x":[0,27],"w":[0,53],"y":217,"h":9,"r":4.5}]},"account-keys|mobile":{"v":1,"pad":[16,10,10],"h":399,"shapes":[{"k":"t","x":[0,13],"w":[1,-26],"y":7,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":59,"h":277,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,108],"y":103,"h":13,"r":6},{"k":"t","x":[0,17],"w":[0,43],"y":136,"h":8,"r":4},{"k":"s","x":[0,68],"w":[0,48],"y":130,"h":22,"r":9999,"f":"color(srgb 0.133333 0.772549 0.368627 / 0.15)","s":"color(srgb 0.133333 0.772549 0.368627 / 0.4)"},{"k":"t","x":[0,78],"w":[0,28],"y":137,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,29],"y":157,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,264],"y":176,"h":21,"r":4,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,240],"y":182,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,264],"y":201,"h":21,"r":4,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,240],"y":207,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,264],"y":226,"h":21,"r":4,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,240],"y":232,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,40],"y":259,"h":8,"r":4},{"k":"t","x":[0,65],"w":[0,97],"y":259,"h":8,"r":4},{"k":"s","x":[0,17],"w":[0,79],"y":284,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,34],"w":[0,45],"y":298,"h":8,"r":4},{"k":"c","x":[0.5,-114],"w":[0,227],"y":343,"h":40,"r":6,"f":"rgb(127, 29, 29)","s":"rgb(127, 29, 29)"},{"k":"t","x":[0.5,-84],"w":[0,168],"y":359,"h":8,"r":4}]},"account-review_dms|mobile":{"v":1,"pad":[16,10,10],"h":169,"shapes":[{"k":"t","x":[0.5,-76],"w":[0,152],"y":7,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":29,"h":62,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,46],"y":55,"h":9,"r":4.5},{"k":"c","x":[0,63],"w":[0,99],"y":42,"h":36,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,75],"w":[0,75],"y":56,"h":8,"r":4},{"k":"t","x":[0,60],"w":[1,-121],"y":131,"h":9,"r":4.5}]},"favorites|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0.5,-108],"w":[0,216],"y":7,"h":15,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":51,"h":90,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,67],"w":[0,30],"y":72,"h":8,"r":4},{"k":"c","x":[0,117],"w":[0,89],"y":60,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,129],"w":[0,65],"y":72,"h":8,"r":4},{"k":"t","x":[0,222],"w":[0,77],"y":72,"h":8,"r":4},{"k":"c","x":[0,20],"w":[0,130],"y":100,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,32],"w":[0,106],"y":112,"h":8,"r":4},{"k":"t","x":[0.5,-20],"w":[0,36],"y":112,"h":8,"r":4},{"k":"c","x":[1,-148],"w":[0,128],"y":100,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-136],"w":[0,104],"y":112,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":153,"h":72,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-63],"w":[0,130],"y":165,"h":8,"r":4},{"k":"t","x":[0,43],"w":[0,17],"y":198,"h":8,"r":4},{"k":"t","x":[0,81],"w":[0,8],"y":198,"h":8,"r":4},{"k":"s","x":[0,103],"w":[0,32],"y":186,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,116],"w":[0,6],"y":198,"h":8,"r":4},{"k":"t","x":[0,149],"w":[0,8],"y":198,"h":8,"r":4},{"k":"t","x":[0.5,-2],"w":[0,8],"y":198,"h":8,"r":4},{"k":"t","x":[0,217],"w":[0,8],"y":198,"h":8,"r":4},{"k":"t","x":[0,251],"w":[0,8],"y":198,"h":8,"r":4},{"k":"t","x":[1,-85],"w":[0,8],"y":198,"h":8,"r":4},{"k":"t","x":[1,-55],"w":[0,17],"y":198,"h":8,"r":4}],"grid":{"x":[0,0],"w":[1,0],"y":245,"tw":382,"th":115,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,370],"y":0,"h":104,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"color(srgb 0.636078 0.431373 0.0854902)"},{"k":"i","x":[0,17],"w":[0,64],"y":20,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,85],"y":17,"h":21,"r":9999,"f":"rgb(44, 51, 60)"},{"k":"t","x":[0,105],"w":[0,69],"y":24,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,77],"y":47,"h":12,"r":6},{"k":"t","x":[0,97],"w":[0,104],"y":74,"h":8,"r":4}]}},"creator|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":0,"h":231,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0},{"k":"i","x":[0,17],"w":[0,72],"y":53,"h":72,"r":0},{"k":"i","x":[1,-246],"w":[0,20],"y":103,"h":20,"r":0},{"k":"t","x":[1,-218],"w":[0,86],"y":106,"h":13,"r":6},{"k":"c","x":[1,-126],"w":[0,32],"y":97,"h":32,"r":6},{"k":"c","x":[1,-86],"w":[0,28],"y":99,"h":28,"r":6},{"k":"s","x":[0,3],"w":[0,107],"y":197,"h":22,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,30],"w":[0,69],"y":204,"h":8,"r":4},{"k":"t","x":[0,14],"w":[0,12],"y":202,"h":12,"r":4},{"k":"c","x":[0,17],"w":[0,26],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,2],"y":151,"h":8,"r":4},{"k":"c","x":[0,36],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0,80],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,92],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[0,124],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-18],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,-6],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[1,-158],"w":[0,141],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-133],"w":[0,91],"y":151,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":243,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0,4],"w":[0,68],"y":247,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0,21],"w":[0,35],"y":258,"h":8,"r":4},{"k":"t","x":[0,86],"w":[0,69],"y":257,"h":9,"r":4.5},{"k":"t","x":[0,182],"w":[0,84],"y":257,"h":9,"r":4.5},{"k":"t","x":[1,-79],"w":[0,79],"y":257,"h":9,"r":4.5},{"k":"t","x":[0,0],"w":[0,110],"y":302,"h":8,"r":4},{"k":"c","x":[1,-36],"w":[0,36],"y":289,"h":36,"r":6},{"k":"s","x":[0,0],"w":[1,0],"y":337,"h":116,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-64],"w":[0,132],"y":349,"h":8,"r":4},{"k":"t","x":[0,43],"w":[0,17],"y":382,"h":8,"r":4},{"k":"t","x":[0,81],"w":[0,8],"y":382,"h":8,"r":4},{"k":"s","x":[0,103],"w":[0,32],"y":370,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.775686 0.775686 0.775686)"},{"k":"t","x":[0,116],"w":[0,6],"y":382,"h":8,"r":4},{"k":"t","x":[0,149],"w":[0,8],"y":382,"h":8,"r":4},{"k":"t","x":[0.5,-2],"w":[0,8],"y":382,"h":8,"r":4},{"k":"t","x":[0,217],"w":[0,8],"y":382,"h":8,"r":4},{"k":"t","x":[0,251],"w":[0,8],"y":382,"h":8,"r":4},{"k":"t","x":[1,-85],"w":[0,8],"y":382,"h":8,"r":4},{"k":"t","x":[1,-55],"w":[0,17],"y":382,"h":8,"r":4},{"k":"c","x":[0,13],"w":[1,-22],"y":410,"h":36,"r":6,"s":"rgb(38, 38, 38)"}],"grid":{"x":[0,0],"w":[1,0],"y":473,"tw":189,"th":287,"gap":8,"shapes":[{"k":"s","x":[0,0],"w":[0,181],"y":0,"h":279,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,13],"w":[0,152],"y":195,"h":9,"r":4.5},{"k":"s","x":[0,1],"w":[0,179],"y":1,"h":179,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[0,179],"y":1,"h":179,"r":0},{"k":"t","x":[0,13],"w":[0,103],"y":229,"h":8,"r":4},{"k":"s","x":[0,13],"w":[0,83],"y":246,"h":20,"r":10,"f":"rgb(38, 38, 38)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,22],"w":[0,65],"y":252,"h":7,"r":3.5},{"k":"s","x":[0,7],"w":[0,26],"y":7,"h":26,"r":6,"f":"color(srgb 0.0392157 0.0392157 0.0392157 / 0.7)"},{"k":"c","x":[0,11],"w":[0,18],"y":11,"h":18,"r":4,"s":"rgb(250, 250, 250)"}],"fit":1}},"creator-fancards|mobile":{"v":1,"pad":[16,10,10],"h":529,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":0,"h":190,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0},{"k":"i","x":[0,17],"w":[0,72],"y":53,"h":72,"r":0},{"k":"i","x":[1,-269],"w":[0,20],"y":103,"h":20,"r":0},{"k":"t","x":[1,-241],"w":[0,86],"y":106,"h":13,"r":6},{"k":"c","x":[1,-149],"w":[0,32],"y":97,"h":32,"r":6},{"k":"c","x":[1,-109],"w":[0,28],"y":99,"h":28,"r":6},{"k":"c","x":[0,17],"w":[0,26],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,2],"y":151,"h":8,"r":4},{"k":"c","x":[0,36],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0,80],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,92],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[0,124],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-18],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,-6],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[1,-158],"w":[0,141],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-133],"w":[0,91],"y":151,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":202,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,16],"w":[0,44],"y":217,"h":9,"r":4.5},{"k":"c","x":[0,74],"w":[0,93],"y":206,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0,93],"w":[0,56],"y":217,"h":8,"r":4},{"k":"t","x":[0,182],"w":[0,84],"y":217,"h":9,"r":4.5},{"k":"t","x":[1,-79],"w":[0,79],"y":217,"h":9,"r":4.5},{"k":"s","x":[0,0],"w":[1,0],"y":252,"h":253,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[1,-34],"y":257,"h":199,"r":8},{"k":"t","x":[0,17],"w":[0,94],"y":474,"h":8,"r":4},{"k":"c","x":[1,-81],"w":[0,64],"y":464,"h":28,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-69],"w":[0,40],"y":474,"h":8,"r":4}]},"creator-announcements|mobile":{"v":1,"pad":[16,10,10],"h":361,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":0,"h":190,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0},{"k":"i","x":[0,17],"w":[0,72],"y":53,"h":72,"r":0},{"k":"i","x":[1,-269],"w":[0,20],"y":103,"h":20,"r":0},{"k":"t","x":[1,-241],"w":[0,86],"y":106,"h":13,"r":6},{"k":"c","x":[1,-149],"w":[0,32],"y":97,"h":32,"r":6},{"k":"c","x":[1,-109],"w":[0,28],"y":99,"h":28,"r":6},{"k":"c","x":[0,17],"w":[0,26],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,2],"y":151,"h":8,"r":4},{"k":"c","x":[0,36],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0,80],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,92],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[0,124],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-18],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,-6],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[1,-158],"w":[0,141],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-133],"w":[0,91],"y":151,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":202,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,16],"w":[0,44],"y":217,"h":9,"r":4.5},{"k":"t","x":[0,86],"w":[0,69],"y":217,"h":9,"r":4.5},{"k":"c","x":[0,170],"w":[0,108],"y":206,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[0,189],"w":[0,70],"y":217,"h":8,"r":4},{"k":"t","x":[1,-79],"w":[0,79],"y":217,"h":9,"r":4.5},{"k":"t","x":[0,0],"w":[0,287],"y":274,"h":12,"r":6},{"k":"t","x":[0,0],"w":[0,288],"y":308,"h":9,"r":4.5}]},"creator-links|mobile":{"v":1,"pad":[16,10,10],"h":395,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":0,"h":190,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0},{"k":"i","x":[0,17],"w":[0,72],"y":53,"h":72,"r":0},{"k":"i","x":[1,-269],"w":[0,20],"y":103,"h":20,"r":0},{"k":"t","x":[1,-241],"w":[0,86],"y":106,"h":13,"r":6},{"k":"c","x":[1,-149],"w":[0,32],"y":97,"h":32,"r":6},{"k":"c","x":[1,-109],"w":[0,28],"y":99,"h":28,"r":6},{"k":"c","x":[0,17],"w":[0,26],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,2],"y":151,"h":8,"r":4},{"k":"c","x":[0,36],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0,80],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,92],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[0,124],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"c","x":[0.5,-18],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,-6],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[1,-158],"w":[0,141],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-133],"w":[0,91],"y":151,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":202,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,16],"w":[0,44],"y":217,"h":9,"r":4.5},{"k":"t","x":[0,86],"w":[0,69],"y":217,"h":9,"r":4.5},{"k":"t","x":[0,182],"w":[0,84],"y":217,"h":9,"r":4.5},{"k":"c","x":[1,-91],"w":[0,91],"y":206,"h":30,"r":6,"f":"rgb(10, 10, 10)"},{"k":"t","x":[1,-79],"w":[0,67],"y":217,"h":8,"r":4},{"k":"t","x":[0.5,-68],"w":[0,136],"y":250,"h":9,"r":4.5},{"k":"i","x":[0,-55],"w":[1,110],"y":273,"h":98,"r":12}]},"creator-recommended|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"s","x":[0,0],"w":[1,0],"y":0,"h":190,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0,"f":"rgb(38, 38, 38)"},{"k":"i","x":[0,1],"w":[1,-2],"y":1,"h":88,"r":0},{"k":"i","x":[0,17],"w":[0,72],"y":53,"h":72,"r":0},{"k":"i","x":[1,-269],"w":[0,20],"y":103,"h":20,"r":0},{"k":"t","x":[1,-241],"w":[0,86],"y":106,"h":13,"r":6},{"k":"c","x":[1,-149],"w":[0,32],"y":97,"h":32,"r":6},{"k":"c","x":[1,-109],"w":[0,28],"y":99,"h":28,"r":6},{"k":"c","x":[0,17],"w":[0,55],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,29],"w":[0,31],"y":151,"h":8,"r":4},{"k":"c","x":[0,80],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(38, 38, 38)"},{"k":"c","x":[0,124],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,136],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[0.5,-18],"w":[0,36],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"color(srgb 0.514314 0.360784 0.101373)"},{"k":"t","x":[0.5,-6],"w":[0,12],"y":151,"h":8,"r":4},{"k":"c","x":[1,-158],"w":[0,141],"y":137,"h":36,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-133],"w":[0,91],"y":151,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":202,"h":38,"r":8,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0,16],"w":[0,44],"y":217,"h":9,"r":4.5},{"k":"t","x":[0,86],"w":[0,69],"y":217,"h":9,"r":4.5},{"k":"t","x":[0,182],"w":[0,84],"y":217,"h":9,"r":4.5},{"k":"t","x":[1,-79],"w":[0,79],"y":217,"h":9,"r":4.5}],"grid":{"x":[0,0],"w":[1,0],"y":252,"tw":492,"th":110,"gap":12,"shapes":[{"k":"s","x":[0,0],"w":[0,480],"y":0,"h":98,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"i","x":[0,17],"w":[0,64],"y":17,"h":64,"r":8},{"k":"s","x":[0,97],"w":[0,59],"y":24,"h":21,"r":9999,"f":"rgb(250, 87, 66)"},{"k":"t","x":[0,105],"w":[0,43],"y":31,"h":7,"r":3.5},{"k":"t","x":[0,97],"w":[0,144],"y":54,"h":12,"r":6}]}},"post|mobile":{"v":1,"pad":[16,10,10],"h":1266,"shapes":[{"k":"t","x":[0,0],"w":[0,97],"y":11,"h":9,"r":4.5},{"k":"c","x":[1,-111],"w":[0,111],"y":0,"h":32,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[1,-94],"w":[0,77],"y":12,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":44,"h":547,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"s","x":[0,1],"w":[1,-2],"y":45,"h":81,"r":0,"f":"color(srgb 0.0672549 0.0672549 0.0672549 / 0.55)"},{"k":"i","x":[0,1],"w":[1,-2],"y":45,"h":80,"r":0},{"k":"i","x":[0,17],"w":[0,56],"y":57,"h":56,"r":0},{"k":"t","x":[0,83],"w":[0,68],"y":80,"h":10,"r":5},{"k":"t","x":[0,17],"w":[0,210],"y":148,"h":13,"r":6},{"k":"t","x":[1,-139],"w":[0,93],"y":152,"h":9,"r":4.5},{"k":"s","x":[0,17],"w":[0,93],"y":177,"h":22,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,44],"w":[0,55],"y":184,"h":8,"r":4},{"k":"t","x":[0,28],"w":[0,12],"y":182,"h":12,"r":4},{"k":"s","x":[0,116],"w":[0,95],"y":177,"h":22,"r":6,"s":"rgb(38, 38, 38)"},{"k":"t","x":[0,143],"w":[0,57],"y":184,"h":8,"r":4},{"k":"t","x":[0,127],"w":[0,12],"y":182,"h":12,"r":4},{"k":"t","x":[0.5,-66],"w":[0,131],"y":213,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,96],"y":213,"h":8,"r":4},{"k":"t","x":[0,129],"w":[0,53],"y":242,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,106],"y":242,"h":8,"r":4},{"k":"t","x":[0,17],"w":[0,32],"y":288,"h":8,"r":4},{"k":"c","x":[1,-261],"w":[0,58],"y":266,"h":24,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-249],"w":[0,34],"y":274,"h":8,"r":4},{"k":"c","x":[1,-199],"w":[0,131],"y":266,"h":24,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-188],"w":[0,108],"y":274,"h":8,"r":4},{"k":"c","x":[1,-261],"w":[0,57],"y":294,"h":24,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[1,-249],"w":[0,33],"y":302,"h":8,"r":4},{"k":"c","x":[0,17],"w":[0,133],"y":334,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,34],"w":[0,98],"y":346,"h":8,"r":4},{"k":"c","x":[0,158],"w":[0,127],"y":334,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,176],"w":[0,91],"y":346,"h":8,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":382,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-59],"w":[0,119],"y":394,"h":8,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":422,"h":32,"r":6,"f":"rgb(10, 10, 10)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-66],"w":[0,133],"y":434,"h":8,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":462,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-66],"w":[0,133],"y":474,"h":8,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":502,"h":32,"r":6,"f":"rgb(38, 38, 38)"},{"k":"t","x":[0.5,-56],"w":[0,112],"y":514,"h":8,"r":4},{"k":"c","x":[0,17],"w":[1,-34],"y":542,"h":32,"r":6,"f":"rgb(250, 250, 250)"},{"k":"t","x":[0.5,-45],"w":[0,91],"y":554,"h":8,"r":4},{"k":"s","x":[0,0],"w":[1,0],"y":615,"h":228,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,108],"y":638,"h":12,"r":6},{"k":"t","x":[0,17],"w":[1,-59],"y":689,"h":10,"r":5},{"k":"t","x":[0,17],"w":[0,241],"y":712,"h":10,"r":5},{"k":"t","x":[0,17],"w":[1,-36],"y":749,"h":10,"r":5},{"k":"t","x":[0,17],"w":[1,-54],"y":772,"h":10,"r":5},{"k":"t","x":[0,17],"w":[0,33],"y":794,"h":10,"r":5},{"k":"s","x":[0,0],"w":[1,0],"y":859,"h":407,"r":12,"f":"color(srgb 0.0672549 0.0672549 0.0672549)","s":"rgb(38, 38, 38)"},{"k":"t","x":[0,17],"w":[0,59],"y":882,"h":12,"r":6},{"k":"i","x":[0,17],"w":[1,-34],"y":1092,"h":174,"r":0},{"k":"c","x":[0,27],"w":[0,36],"y":937,"h":36,"r":6,"f":"rgb(38, 38, 38)"}]}}');
-  const KEY$1 = "skeleton";
+  const KEY$2 = "skeleton";
   const BUILTIN = builtin;
   const SETTLE_MS$3 = 2500;
-  const storeKey = (route, bucket) => `${KEY$1}.${route}.${bucket}`;
+  const storeKey = (route, bucket) => `${KEY$2}.${route}.${bucket}`;
   const isLin = (value) => Array.isArray(value) && value.length === 2 && value.every((n) => typeof n === "number");
   const validShapes = (shapes) => Array.isArray(shapes) && shapes.every((s) => !!s && isLin(s.x) && isLin(s.w) && typeof s.y === "number" && typeof s.h === "number");
-  function valid(snap) {
+  function valid$1(snap) {
     if (!snap || typeof snap !== "object") return false;
     const { v: v2, pad, shapes, grid: grid2 } = snap;
     if (v2 !== 1 || !Array.isArray(pad) || !validShapes(shapes)) return false;
@@ -3453,19 +3469,19 @@ ${pseudo} { content: ""; position: absolute; visibility: visible; pointer-events
     const candidates = [route, route.startsWith("creator-") ? "creator" : "", "posts"].filter(Boolean);
     for (const name of candidates) {
       const own = builtinOnly ? null : readStored(storeKey(name, bucket), null);
-      if (valid(own)) return own;
+      if (valid$1(own)) return own;
       const shipped = BUILTIN[`${name}|${bucket}`];
-      if (valid(shipped)) return shipped;
+      if (valid$1(shipped)) return shipped;
     }
     return null;
   }
-  let timer$5;
+  let timer$6;
   function scheduleSkeletonCapture() {
-    clearTimeout(timer$5);
+    clearTimeout(timer$6);
     trackSwaps();
     const path = window.location.pathname;
     if (!capturable(skeletonRoute(path))) return;
-    timer$5 = setTimeout(() => {
+    timer$6 = setTimeout(() => {
       const run2 = () => {
         if (window.location.pathname !== path || document.documentElement.hasAttribute("data-kdl-cloak")) return;
         if (routeChangedAt > swappedAt) return;
@@ -3568,7 +3584,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const cloakListeners = /* @__PURE__ */ new Set();
   const revealListeners = /* @__PURE__ */ new Set();
   const beforeRevealListeners = /* @__PURE__ */ new Set();
-  const notify$1 = (listeners2) => listeners2.forEach((fn) => {
+  const notify$2 = (listeners2) => listeners2.forEach((fn) => {
     try {
       fn();
     } catch {
@@ -3624,7 +3640,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     }
     setTail(tail);
     root2.setAttribute(ATTR$2, "");
-    notify$1(cloakListeners);
+    notify$2(cloakListeners);
     armFailsafe(FAILSAFE_MS);
   }
   function setTail(on) {
@@ -3653,7 +3669,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const was = isCloaked();
     document.documentElement.removeAttribute(ATTR$2);
     markReady();
-    if (was) notify$1(revealListeners);
+    if (was) notify$2(revealListeners);
   }
   function holdCloak(task) {
     if (isCloaked()) holds.push(task.catch(() => void 0));
@@ -3671,7 +3687,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
         uncloak();
       };
       requestAnimationFrame(() => {
-        if (!done2 && current2 === generation$2) notify$1(beforeRevealListeners);
+        if (!done2 && current2 === generation$2) notify$2(beforeRevealListeners);
         requestAnimationFrame(run2);
       });
       setTimeout(run2, document.hidden ? 0 : REVEAL_MAX_MS);
@@ -3908,18 +3924,18 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     marked = { link, previous };
   }
   let installed$1 = false;
-  let enabled = () => true;
+  let enabled$1 = () => true;
   function installCreatorSwap(isEnabled) {
     if (installed$1) return;
     installed$1 = true;
-    enabled = isEnabled;
+    enabled$1 = isEnabled;
     document.addEventListener("click", markTab, true);
     window.addEventListener("htmx:beforeHistorySave", unmark, true);
     document.addEventListener("htmx:afterRequest", unmark);
     document.addEventListener("htmx:pushedIntoHistory", clearOld);
     document.addEventListener("htmx:afterSettle", settled);
     document.addEventListener("htmx:historyCacheHit", (event) => {
-      if (enabled()) planSectionRestore(event);
+      if (enabled$1()) planSectionRestore(event);
     });
     for (const name of ["htmx:responseError", "htmx:sendError", "htmx:swapError"]) document.addEventListener(name, () => pending$4 = null);
   }
@@ -4404,7 +4420,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
   const extras = /* @__PURE__ */ new Map();
   const targets = /* @__PURE__ */ new Set();
   let extraOrder = 1e4;
-  function refresh$1() {
+  function refresh$2() {
     targets.forEach((target2) => target2.update());
   }
   function useStyles(...defs) {
@@ -4414,13 +4430,13 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       used.set(def.id, def);
       changed = true;
     }
-    if (changed) refresh$1();
+    if (changed) refresh$2();
   }
   function addExtraStyles(id, cssText) {
     const current2 = extras.get(id);
     if ((current2 == null ? void 0 : current2.css) === cssText) return;
     extras.set(id, { id, order: (current2 == null ? void 0 : current2.order) ?? extraOrder++, css: cssText });
-    refresh$1();
+    refresh$2();
   }
   function usedCss() {
     const kit = [...used.values()].sort((a, b) => a.order - b.order).map((def) => def.css);
@@ -7087,7 +7103,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     const element = el$1("li", { className: `${P}-ui-toast` });
     let current2 = { ...options };
     let timer2 = 0;
-    let remaining = 0;
+    let remaining2 = 0;
     let startedAt2 = 0;
     const dismiss = () => {
       clearTimeout(timer2);
@@ -7098,7 +7114,7 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
     };
     const arm = (ms) => {
       clearTimeout(timer2);
-      remaining = ms;
+      remaining2 = ms;
       startedAt2 = Date.now();
       if (ms > 0) timer2 = window.setTimeout(dismiss, ms);
     };
@@ -7136,11 +7152,11 @@ ${LEAVING}::before, ${LEAVING}::after { opacity: 0; }
       arm(current2.duration ?? fallback);
     };
     element.addEventListener("mouseenter", () => {
-      if (!remaining) return;
+      if (!remaining2) return;
       clearTimeout(timer2);
-      remaining = Math.max(0, remaining - (Date.now() - startedAt2));
+      remaining2 = Math.max(0, remaining2 - (Date.now() - startedAt2));
     });
-    element.addEventListener("mouseleave", () => remaining && arm(remaining));
+    element.addEventListener("mouseleave", () => remaining2 && arm(remaining2));
     swipeToDismiss(element, dismiss);
     render2();
     list.prepend(element);
@@ -8007,8 +8023,8 @@ ${v("dim")} ${pm}__card--seen::after { content: ''; position: absolute; left: 2p
       className: cx(`${P}-ui-peek`, options.className),
       ...label2 ? { label: label2 } : {}
     });
-    const title = options.disabled ? options.disabledTitle ?? options.title : options.title;
-    if (title !== void 0) btn.title = text$1(title);
+    const title2 = options.disabled ? options.disabledTitle ?? options.title : options.title;
+    if (title2 !== void 0) btn.title = text$1(title2);
     btn.setAttribute("aria-pressed", "false");
     let held2 = false;
     const end = () => {
@@ -11624,8 +11640,8 @@ ${label2}`;
       let watchId = null;
       const cancel = (id) => void Promise.resolve().then(() => remote.cancelWatchAvailability(id)).catch(() => void 0);
       Promise.resolve().then(
-        () => remote.watchAvailability((available) => {
-          castAvailable = available;
+        () => remote.watchAvailability((available2) => {
+          castAvailable = available2;
           syncCast();
         })
       ).then(
@@ -12286,6 +12302,1050 @@ ${ROOT}[${MARK$a}="closed"] > header.user-header { display: none; }
     update: sync$8,
     beforeSnapshot: clear$1
   };
+  function el(tag, props = {}, children = []) {
+    const element = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (key === "style" && typeof value === "object" && value !== null) {
+        Object.assign(element.style, value);
+      } else if (key === "dataset" && typeof value === "object" && value !== null) {
+        for (const [dataKey, dataValue] of Object.entries(value)) {
+          element.dataset[dataKey] = String(dataValue);
+        }
+      } else if (key.startsWith("on") && typeof value === "function") {
+        const eventName = key.slice(2).toLowerCase();
+        element.addEventListener(eventName, value);
+      } else {
+        element[key] = value;
+      }
+    }
+    children.forEach((child) => {
+      if (!child) return;
+      if (typeof child === "string") {
+        element.appendChild(document.createTextNode(child));
+      } else {
+        element.appendChild(child);
+      }
+    });
+    return element;
+  }
+  const SAVED_DEBOUNCE_MS = 600;
+  let savedTimer = 0;
+  let savedToast = null;
+  function notifySaved() {
+    clearTimeout(savedTimer);
+    savedTimer = window.setTimeout(() => {
+      const alive = (savedToast == null ? void 0 : savedToast.element.isConnected) && savedToast.element.dataset.state !== "closed";
+      if (alive) savedToast.update({ title: t("settings.saved") });
+      else savedToast = toast({ title: t("settings.saved"), variant: "success", duration: 1500 });
+    }, SAVED_DEBOUNCE_MS);
+  }
+  function section$1(title2, children, options = {}) {
+    const node2 = card({ content: children, className: "kdl-settings__section" });
+    node2.prepend(
+      el("div", { className: "kdl-settings__section-head" }, [
+        options.icon ? kitIcon(options.icon) : null,
+        el("h3", { className: "kdl-settings__section-title", textContent: title2 })
+      ])
+    );
+    if (options.description) {
+      node2.children[0].after(el("p", { className: "kdl-settings__section-description", textContent: options.description }));
+    }
+    return node2;
+  }
+  const INLINE = 'select, .kdl-ui-select, [role="switch"], input[type="number"], .kdl-ui-color, .kdl-ui-tiles';
+  function row$1(options) {
+    const inline = options.orientation === "horizontal" || options.control.matches(INLINE);
+    return settingRow({
+      label: options.label,
+      hint: options.description,
+      control: options.control,
+      stacked: options.stacked ?? !inline,
+      className: options.className
+    });
+  }
+  function showWhen(node2, visible2) {
+    node2.hidden = !visible2;
+  }
+  function switchRow(options) {
+    return row$1({
+      label: options.label,
+      description: options.description,
+      control: switchControl({ id: options.id, checked: options.checked, ariaLabel: options.label, onChange: options.onChange })
+    });
+  }
+  function syncedSwitch(options, moduleId, key) {
+    const row2 = switchRow(options);
+    const control = row2.querySelector('[role="switch"]');
+    whileConnected(row2, (event) => {
+      if (key && event.type === "setting" && event.id === moduleId && event.key === key) setSwitch(control, Boolean(event.value));
+      if (!key && (event.type === "enabled" || event.type === "disabled") && event.id === moduleId) setSwitch(control, event.type === "enabled");
+    });
+    return row2;
+  }
+  function settingSwitch(key, label2, description, onChange) {
+    return switchRow({
+      id: `kdl-setting-${key}`,
+      label: label2,
+      description,
+      checked: !!state$1.settings[key],
+      onChange: async (checked) => {
+        await saveSetting(key, checked);
+        notifySaved();
+        onChange == null ? void 0 : onChange(checked);
+      }
+    });
+  }
+  function settingText(key, label2, description, options = {}) {
+    const control = input({
+      id: `kdl-setting-${key}`,
+      type: options.type ?? "text",
+      placeholder: options.placeholder,
+      value: String(state$1.settings[key] ?? ""),
+      autocomplete: options.type === "password" ? "off" : void 0,
+      onInput: async (value) => {
+        var _a;
+        await saveSetting(key, value);
+        notifySaved();
+        (_a = options.onSaved) == null ? void 0 : _a.call(options, value);
+      }
+    });
+    return row$1({ label: label2, description, control });
+  }
+  function settingNumber(key, label2, description, range2 = {}) {
+    const control = input({
+      id: `kdl-setting-${key}`,
+      type: "number",
+      ...range2,
+      value: String(state$1.settings[key]),
+      onChange: async (raw) => {
+        const parsed = parseFloat(raw);
+        let value = Number.isFinite(parsed) ? parsed : state$1.settings[key];
+        if (range2.min !== void 0) value = Math.max(range2.min, value);
+        if (range2.max !== void 0) value = Math.min(range2.max, value);
+        control.value = String(value);
+        await saveSetting(key, value);
+        notifySaved();
+      }
+    });
+    return row$1({ label: label2, description, control });
+  }
+  function settingSelect(key, label2, description, options, onChange) {
+    const numeric = typeof state$1.settings[key] === "number";
+    const control = select({
+      id: `kdl-setting-${key}`,
+      options,
+      value: String(state$1.settings[key]),
+      onChange: async (value) => {
+        await saveSetting(key, numeric ? Number(value) : value);
+        notifySaved();
+        onChange == null ? void 0 : onChange(value);
+      }
+    });
+    return row$1({ label: label2, description, control });
+  }
+  function grid(children) {
+    return el("div", { className: "kdl-settings__grid" }, children);
+  }
+  function whileConnected(node2, fn) {
+    const off2 = onRegistryChange((event) => {
+      if (!node2.isConnected) return void off2();
+      fn(event);
+    });
+  }
+  const MIN_INTERVAL_MS = 1050;
+  const MAX_ACTIVE = 5;
+  class RequestStartLimiter {
+    constructor(intervalMs, maxActive) {
+      __publicField(this, "queue", []);
+      __publicField(this, "active", 0);
+      __publicField(this, "lastStart", -Infinity);
+      __publicField(this, "timer");
+      this.intervalMs = intervalMs;
+      this.maxActive = maxActive;
+    }
+    acquire(signal) {
+      if (signal == null ? void 0 : signal.aborted) return Promise.reject(new DOMException("Download cancelled", "AbortError"));
+      return new Promise((resolve, reject) => {
+        const entry = {
+          signal,
+          resolve,
+          reject,
+          onAbort: () => {
+            const index = this.queue.indexOf(entry);
+            if (index < 0) return;
+            this.queue.splice(index, 1);
+            signal == null ? void 0 : signal.removeEventListener("abort", entry.onAbort);
+            reject(new DOMException("Download cancelled", "AbortError"));
+            this.drain();
+          }
+        };
+        this.queue.push(entry);
+        signal == null ? void 0 : signal.addEventListener("abort", entry.onAbort, { once: true });
+        this.drain();
+      });
+    }
+    drain() {
+      var _a;
+      clearTimeout(this.timer);
+      this.timer = void 0;
+      if (!this.queue.length || this.active >= this.maxActive) return;
+      const now = performance.now();
+      const wait = this.intervalMs - (now - this.lastStart);
+      if (wait > 0) {
+        this.timer = setTimeout(() => this.drain(), wait);
+        return;
+      }
+      const entry = this.queue.shift();
+      (_a = entry.signal) == null ? void 0 : _a.removeEventListener("abort", entry.onAbort);
+      this.active++;
+      this.lastStart = now;
+      let released = false;
+      entry.resolve(() => {
+        if (released) return;
+        released = true;
+        this.active--;
+        this.drain();
+      });
+      this.drain();
+    }
+  }
+  const limiter = new RequestStartLimiter(MIN_INTERVAL_MS, MAX_ACTIVE);
+  function isPawchiveFile(url) {
+    try {
+      const parsed = new URL(url, window.location.href);
+      return /(^|\.)pawchive\.(pw|st)$/i.test(parsed.hostname) && parsed.pathname.startsWith("/data/");
+    } catch {
+      return false;
+    }
+  }
+  async function withPawchiveFileLimit(url, signal, work) {
+    if (!isPawchiveFile(url)) return work();
+    const release2 = await limiter.acquire(signal);
+    try {
+      if (signal == null ? void 0 : signal.aborted) throw new DOMException("Download cancelled", "AbortError");
+      return await work();
+    } finally {
+      release2();
+    }
+  }
+  const PAGE_START = /^(?:\xef\xbb\xbf)?\s*<(?:!doctype\s+html|html|head|body|center|h1)\b/i;
+  function bytesLookLikePage(data) {
+    if (!data) return false;
+    const view2 = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, Math.min(64, data.byteLength)) : new Uint8Array(data, 0, Math.min(64, data.byteLength));
+    return PAGE_START.test(String.fromCharCode(...view2));
+  }
+  function textLooksLikePage(text2) {
+    return PAGE_START.test(text2.slice(0, 64));
+  }
+  function isSiteUrl(url) {
+    try {
+      const siteDomain = window.location.hostname.split(".").slice(-2).join(".");
+      const { hostname } = new URL(url, window.location.href);
+      return hostname === siteDomain || hostname.endsWith(`.${siteDomain}`);
+    } catch (e) {
+      return false;
+    }
+  }
+  function abortError() {
+    return new DOMException("Download cancelled", "AbortError");
+  }
+  function isAbortError(error) {
+    return (error == null ? void 0 : error.name) === "AbortError";
+  }
+  function sleep$1(ms, signal) {
+    return new Promise((resolve, reject) => {
+      const onAbort = () => {
+        clearTimeout(timer2);
+        reject(abortError());
+      };
+      const timer2 = setTimeout(() => {
+        signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
+        resolve();
+      }, ms);
+      signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
+    });
+  }
+  const BINARY_MIME$1 = "text/plain; charset=x-user-defined";
+  const PAWCHIVE_DOWNLOADER_UA = "KemonoDownloadButton/1 (+https://github.com/bropines/kemono-download-button)";
+  const isKind = (value, kind) => Object.prototype.toString.call(value) === `[object ${kind}]`;
+  let diagnosticSequence = 0;
+  function downloadHost(url) {
+    try {
+      const parsed = new URL(String(url), window.location.href);
+      return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.hostname : "unknown";
+    } catch {
+      return "unknown";
+    }
+  }
+  function responseSummary(value) {
+    if (isKind(value, "ArrayBuffer")) return { kind: "arraybuffer", bytes: value.byteLength, textUnits: null };
+    if (ArrayBuffer.isView(value)) return { kind: "view", bytes: value.byteLength, textUnits: null };
+    if (isKind(value, "Blob")) return { kind: "blob", bytes: value.size, textUnits: null };
+    if (typeof value === "string") return { kind: "text", bytes: null, textUnits: value.length };
+    return { kind: value == null ? "empty" : "other", bytes: null, textUnits: null };
+  }
+  function statusCode(value) {
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  }
+  async function toArrayBuffer(body2, text2) {
+    if (isKind(body2, "ArrayBuffer")) return body2;
+    if (ArrayBuffer.isView(body2)) return body2.buffer.slice(body2.byteOffset, body2.byteOffset + body2.byteLength);
+    if (body2 && typeof body2.arrayBuffer === "function") return body2.arrayBuffer();
+    const latin1 = typeof body2 === "string" ? body2 : typeof text2 === "string" ? text2 : null;
+    if (latin1 === null) return null;
+    const bytes2 = new Uint8Array(latin1.length);
+    for (let i2 = 0; i2 < latin1.length; i2++) bytes2[i2] = latin1.charCodeAt(i2) & 255;
+    return bytes2.buffer;
+  }
+  async function normalizeResponse(response, responseType) {
+    let body2 = response.response;
+    let text2 = "";
+    if (responseType === "arraybuffer" && !isKind(body2, "ArrayBuffer")) {
+      body2 = await toArrayBuffer(body2, response.responseText);
+    } else if (responseType === "json" && (body2 === null || body2 === void 0 || typeof body2 !== "object")) {
+      text2 = typeof body2 === "string" ? body2 : response.responseText;
+      try {
+        body2 = JSON.parse(text2);
+      } catch {
+        return response;
+      }
+    } else {
+      return response;
+    }
+    return {
+      status: response.status,
+      statusText: response.statusText,
+      finalUrl: response.finalUrl,
+      responseHeaders: response.responseHeaders,
+      responseText: text2,
+      response: body2
+    };
+  }
+  const MAX_REDIRECTS$1 = 5;
+  function headerValue(headers, name) {
+    const line = String(headers || "").split(/\r?\n/).find((row2) => row2.toLowerCase().startsWith(`${name.toLowerCase()}:`));
+    return line ? line.slice(name.length + 1).trim() : "";
+  }
+  function redirectTarget(response, from) {
+    const location2 = headerValue(response == null ? void 0 : response.responseHeaders, "location");
+    if (!location2) return null;
+    try {
+      const target2 = new URL(location2, from);
+      return target2.protocol === "https:" || target2.protocol === "http:" ? target2.href : null;
+    } catch {
+      return null;
+    }
+  }
+  const expectsPage = (url) => /\.html?(?:[?#]|$)/i.test(url);
+  function isPageInsteadOfFile(response, url) {
+    if (expectsPage(url)) return false;
+    if (/^text\/html\b/i.test(headerValue(response == null ? void 0 : response.responseHeaders, "content-type"))) return true;
+    const body2 = response == null ? void 0 : response.response;
+    if (isKind(body2, "ArrayBuffer") || ArrayBuffer.isView(body2)) return bytesLookLikePage(body2);
+    return typeof body2 === "string" && textLooksLikePage(body2);
+  }
+  function fileError(message, flags = {}) {
+    return Object.assign(new Error(message), flags);
+  }
+  const pageError = () => fileError("The server sent a page instead of the file", { pageInsteadOfFile: true });
+  const emptyError = () => fileError("Downloaded file is empty");
+  const incompleteError = (received, expected) => fileError(`Downloaded file is incomplete (${received} of ${expected} bytes)`, { incomplete: true });
+  const SILENT_PROOF_BYTES = 1024 * 1024;
+  const SILENT_DEADLINE_FACTOR = 4;
+  function hostIsAdGuard() {
+    try {
+      return typeof GM_info !== "undefined" && /adguard/i.test(String((GM_info == null ? void 0 : GM_info.scriptHandler) || ""));
+    } catch {
+      return false;
+    }
+  }
+  let progressSupport = hostIsAdGuard() ? "silent" : "unknown";
+  function noteNoProgress() {
+    if (progressSupport !== "unknown") return;
+    progressSupport = "silent";
+    debugLog("[download]", "host-reports-no-progress");
+  }
+  const PAGE_FETCH_STRIKES = 2;
+  const pageFetchStrikes = /* @__PURE__ */ new Map();
+  const pageFetchRefused = (url) => (pageFetchStrikes.get(downloadHost(url)) || 0) >= PAGE_FETCH_STRIKES;
+  function notePageFetch(url, worked) {
+    const host2 = downloadHost(url);
+    const strikes = pageFetchStrikes.get(host2) || 0;
+    if (worked) pageFetchStrikes.set(host2, -Infinity);
+    else if (strikes >= 0) pageFetchStrikes.set(host2, strikes + 1);
+  }
+  function isArchiveFile(url) {
+    try {
+      return isSiteUrl(url) && new URL(url, window.location.href).pathname.startsWith("/data/");
+    } catch {
+      return false;
+    }
+  }
+  async function readStream(response, expected, onChunk) {
+    var _a, _b;
+    const reader = (_b = (_a = response.body) == null ? void 0 : _a.getReader) == null ? void 0 : _b.call(_a);
+    if (!reader) return response.arrayBuffer();
+    let total2 = expected;
+    let whole = null;
+    if (total2 > 0) {
+      try {
+        whole = new Uint8Array(total2);
+      } catch {
+        total2 = 0;
+      }
+    }
+    const chunks = [];
+    let loaded = 0;
+    for (; ; ) {
+      const { done: done2, value } = await reader.read();
+      if (done2) break;
+      if (!(value == null ? void 0 : value.byteLength)) continue;
+      if (whole && loaded + value.byteLength > whole.byteLength) {
+        chunks.push(whole.subarray(0, loaded));
+        whole = null;
+        total2 = 0;
+      }
+      if (whole) whole.set(value, loaded);
+      else chunks.push(value);
+      loaded += value.byteLength;
+      onChunk(loaded, total2);
+    }
+    if (whole) return loaded === whole.byteLength ? whole.buffer : whole.slice(0, loaded).buffer;
+    const body2 = new Uint8Array(loaded);
+    let offset2 = 0;
+    for (const chunk of chunks) {
+      body2.set(chunk, offset2);
+      offset2 += chunk.byteLength;
+    }
+    return body2.buffer;
+  }
+  async function fetchFileStreaming(url, signal, inactivityMs, onprogress) {
+    if (signal == null ? void 0 : signal.aborted) throw abortError();
+    const controller2 = new AbortController();
+    const onAbort = () => controller2.abort();
+    signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
+    let timer2;
+    let stalled = false;
+    let complete = false;
+    const arm = () => {
+      if (!(inactivityMs > 0)) return;
+      clearTimeout(timer2);
+      timer2 = setTimeout(() => {
+        stalled = true;
+        controller2.abort();
+      }, inactivityMs);
+    };
+    try {
+      arm();
+      let response;
+      try {
+        response = await fetch(url, { credentials: "omit", cache: "no-store", signal: controller2.signal });
+      } catch (error) {
+        throw fileError("The page could not read the file", { streamUnavailable: true });
+      }
+      if (!response.ok) throw fileError(`HTTP Status ${response.status}: ${response.statusText}`, { status: response.status });
+      const header = (name) => {
+        var _a, _b;
+        return ((_b = (_a = response.headers) == null ? void 0 : _a.get) == null ? void 0 : _b.call(_a, name)) || "";
+      };
+      if (!expectsPage(url) && /^text\/html\b/i.test(header("content-type"))) throw pageError();
+      const encoded = !!header("content-encoding") && !/^identity$/i.test(header("content-encoding"));
+      const expected = encoded ? 0 : Number(header("content-length")) || 0;
+      const body2 = await readStream(response, expected, (loaded, total2) => {
+        arm();
+        onprogress == null ? void 0 : onprogress({ loaded, total: total2, lengthComputable: total2 > 0 });
+      });
+      if (!body2 || body2.byteLength === 0) throw emptyError();
+      if (!expectsPage(url) && bytesLookLikePage(body2)) throw pageError();
+      if (expected > 0 && body2.byteLength < expected) throw incompleteError(body2.byteLength, expected);
+      complete = true;
+      return { status: response.status, statusText: response.statusText, finalUrl: response.url, responseHeaders: "", responseText: "", response: body2 };
+    } catch (error) {
+      if (signal == null ? void 0 : signal.aborted) throw abortError();
+      if (stalled) throw new Error("Request Timeout");
+      throw error;
+    } finally {
+      clearTimeout(timer2);
+      signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
+      if (!complete) controller2.abort();
+    }
+  }
+  async function gmXmlhttpRequestWithRetries(details) {
+    const maxRetries = Math.min(details.retryLimit ?? Infinity, state$1.settings.enableDownloadRetries ? Number(state$1.settings.downloadRetryCount) || 0 : 0);
+    const retryDelay = state$1.settings.downloadRetryDelay;
+    let retries = 0;
+    let redirects = 0;
+    let pageFetchFailedFor = null;
+    let usingStream = false;
+    let currentUrl = details.url;
+    const visited = /* @__PURE__ */ new Set([currentUrl]);
+    const { signal, retryLimit, ...requestDetails } = details;
+    const wantsBytes = requestDetails.responseType === "arraybuffer";
+    const canPageFetch = wantsBytes && typeof fetch === "function" && /^get$/i.test(String(requestDetails.method || "GET"));
+    const inactivity = Number(requestDetails.timeout) > 0 ? Number(requestDetails.timeout) : 0;
+    const streamFile = () => withPawchiveFileLimit(currentUrl, signal, () => fetchFileStreaming(currentUrl, signal, inactivity, requestDetails.onprogress));
+    while (true) {
+      if (signal == null ? void 0 : signal.aborted) throw abortError();
+      usingStream = canPageFetch && progressSupport === "silent" && pageFetchFailedFor !== currentUrl && isArchiveFile(currentUrl) && !pageFetchRefused(currentUrl);
+      try {
+        if (usingStream) {
+          debugLog("[download]", "request-start", { host: downloadHost(currentUrl), transport: "page-fetch-stream", attempt: retries + 1 });
+          const streamed = await streamFile();
+          notePageFetch(currentUrl, true);
+          return streamed;
+        }
+        return await withPawchiveFileLimit(currentUrl, signal, () => new Promise((resolve, reject) => {
+          const headers = { ...details.headers || {} };
+          if (isPawchiveFile(currentUrl) && !Object.keys(headers).some((key) => key.toLowerCase() === "user-agent")) {
+            headers["User-Agent"] = PAWCHIVE_DOWNLOADER_UA;
+          }
+          if (state$1.settings.sessionCookie && isSiteUrl(currentUrl) && !headers["Cookie"]) {
+            headers["Cookie"] = state$1.settings.sessionCookie;
+          }
+          if (isSiteUrl(currentUrl) && currentUrl.includes("/api/") && !headers["Accept"]) {
+            headers["Accept"] = "text/css";
+          }
+          const trace = !!state$1.settings.enableDebugLogging && (wantsBytes || isPawchiveFile(currentUrl));
+          const requestId = trace ? ++diagnosticSequence : 0;
+          const host2 = trace ? downloadHost(currentUrl) : "";
+          const startedAt2 = trace ? Date.now() : 0;
+          if (trace) debugLog("[download]", "request-start", {
+            requestId,
+            host: host2,
+            transport: "GM_xmlhttpRequest",
+            responseType: wantsBytes ? "arraybuffer" : "other",
+            userAgentRequested: Object.keys(headers).some((key) => key.toLowerCase() === "user-agent"),
+            attempt: retries + 1
+          });
+          const isFile = wantsBytes || isPawchiveFile(currentUrl);
+          const requestedTimeout = Number(requestDetails.timeout);
+          const timeout = Number.isFinite(requestedTimeout) && requestedTimeout > 0 ? requestedTimeout : 0;
+          let timer2;
+          let request2;
+          let done2 = false;
+          let processing = false;
+          let lastLoaded = -1;
+          let progressEvents = 0;
+          let lastActivity = 0;
+          const finish = (action) => {
+            if (done2) return;
+            done2 = true;
+            clearTimeout(timer2);
+            signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
+            action();
+          };
+          const onAbort = () => finish(() => {
+            var _a;
+            if (trace) debugLog("[download]", "request-aborted", { requestId, host: host2 });
+            try {
+              (_a = request2 == null ? void 0 : request2.abort) == null ? void 0 : _a.call(request2);
+            } catch {
+            }
+            reject(abortError());
+          });
+          const onTimeout = () => finish(() => {
+            var _a;
+            if (trace) debugLog("[download]", "request-timeout", { requestId, host: host2 });
+            if (isFile && !processing && progressEvents === 0) noteNoProgress();
+            try {
+              (_a = request2 == null ? void 0 : request2.abort) == null ? void 0 : _a.call(request2);
+            } catch {
+            }
+            reject(new Error("Request Timeout"));
+          });
+          const onDeadline = () => {
+            const allowed = timeout * (isFile && !processing && progressSupport === "silent" ? SILENT_DEADLINE_FACTOR : 1);
+            const left = lastActivity + allowed - Date.now();
+            if (left > 0) timer2 = setTimeout(onDeadline, left);
+            else onTimeout();
+          };
+          const arm = () => {
+            if (!(timeout > 0) || done2) return;
+            clearTimeout(timer2);
+            lastActivity = Date.now();
+            timer2 = setTimeout(onDeadline, timeout);
+          };
+          const settle2 = (response) => {
+            if (done2 || processing) return;
+            if (trace) debugLog("[download]", "response", { requestId, host: host2, status: statusCode(response == null ? void 0 : response.status), elapsedMs: Date.now() - startedAt2, ...responseSummary(response == null ? void 0 : response.response) });
+            if (response.status >= 200 && response.status < 300) {
+              processing = true;
+              arm();
+              normalizeResponse(response, requestDetails.responseType).then((normalized) => {
+                var _a;
+                if (isFile && isPageInsteadOfFile(normalized, currentUrl)) {
+                  const err = pageError();
+                  err.location = redirectTarget(response, currentUrl);
+                  if (trace) debugLog("[download]", "page-instead-of-file", { requestId, host: host2, redirect: !!err.location });
+                  finish(() => reject(err));
+                  return;
+                }
+                if (wantsBytes) {
+                  const received = Number((_a = normalized == null ? void 0 : normalized.response) == null ? void 0 : _a.byteLength) || 0;
+                  const responseHeaders = response == null ? void 0 : response.responseHeaders;
+                  const expected = headerValue(responseHeaders, "content-encoding") ? 0 : Number(headerValue(responseHeaders, "content-length")) || 0;
+                  if (received === 0 || received < expected) {
+                    if (trace) debugLog("[download]", "incomplete-body", { requestId, host: host2, bytes: received, expected });
+                    finish(() => reject(received === 0 ? emptyError() : incompleteError(received, expected)));
+                    return;
+                  }
+                  if (progressEvents === 0 && received >= SILENT_PROOF_BYTES) noteNoProgress();
+                }
+                finish(() => {
+                  if (trace) debugLog("[download]", "normalized", { requestId, ...responseSummary(normalized == null ? void 0 : normalized.response) });
+                  resolve(normalized);
+                });
+              }, (error) => {
+                finish(() => {
+                  if (trace) debugLog("[download]", "normalization-error", { requestId });
+                  reject(error);
+                });
+              });
+            } else {
+              const err = new Error(`HTTP Status ${response.status}: ${response.statusText}`);
+              err.status = response.status;
+              if (response.status >= 300 && response.status < 400) err.location = redirectTarget(response, currentUrl);
+              finish(() => reject(err));
+            }
+          };
+          signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
+          if (signal == null ? void 0 : signal.aborted) return onAbort();
+          arm();
+          try {
+            request2 = GM_xmlhttpRequest({
+              ...requestDetails,
+              // Native GM deadlines are absolute; a progressing multi-GB transfer must not be cut off.
+              ...isFile && timeout > 0 ? { timeout: 0 } : {},
+              ...wantsBytes && !requestDetails.overrideMimeType ? { overrideMimeType: BINARY_MIME$1 } : {},
+              url: currentUrl,
+              headers,
+              onload: settle2,
+              onerror: (error) => {
+                if (done2 || processing) return;
+                if (error && typeof error === "object" && error.status > 0) {
+                  settle2(error);
+                  return;
+                }
+                if (trace) debugLog("[download]", "request-error", { requestId, host: host2, status: statusCode(error == null ? void 0 : error.status) });
+                let errStr = "";
+                if (typeof error === "string") {
+                  errStr = error;
+                } else if (error && typeof error === "object") {
+                  errStr = error.error || error.statusText || error.responseText || (error.status ? `Status ${error.status}` : "") || JSON.stringify(error);
+                } else {
+                  errStr = String(error || "Network Error");
+                }
+                if (errStr.includes("BLOCKED") || errStr.includes("blocked")) {
+                  finish(() => reject(new Error(`Blocked by browser/AdBlocker extension (${errStr})`)));
+                } else {
+                  finish(() => reject(new Error(errStr || "Network Error")));
+                }
+              },
+              onprogress: (event) => {
+                var _a;
+                if (done2 || processing) return;
+                const loaded = Number(event == null ? void 0 : event.loaded);
+                if (Number.isFinite(loaded) && loaded > lastLoaded) {
+                  lastLoaded = loaded;
+                  if (loaded > 0) {
+                    progressEvents++;
+                    if (isFile) progressSupport = "reports";
+                  }
+                  arm();
+                }
+                (_a = requestDetails.onprogress) == null ? void 0 : _a.call(requestDetails, event);
+              },
+              ontimeout: onTimeout,
+              onabort: () => finish(() => reject(abortError()))
+            });
+          } catch (error) {
+            finish(() => reject(error));
+          }
+        }));
+      } catch (error) {
+        if (wantsBytes || isPawchiveFile(currentUrl)) {
+          debugLog("[download]", "request-failed", { host: downloadHost(currentUrl), status: statusCode(error == null ? void 0 : error.status), aborted: !!(signal == null ? void 0 : signal.aborted) });
+        }
+        if (signal == null ? void 0 : signal.aborted) throw abortError();
+        if (usingStream) {
+          const refused = (error == null ? void 0 : error.streamUnavailable) || (error == null ? void 0 : error.pageInsteadOfFile) || (error == null ? void 0 : error.status) === 401 || (error == null ? void 0 : error.status) === 403;
+          if (refused) notePageFetch(currentUrl, false);
+          if (refused || (error == null ? void 0 : error.incomplete)) {
+            pageFetchFailedFor = currentUrl;
+            debugLog("[download]", "stream-fallback-gm", { host: downloadHost(currentUrl) });
+            continue;
+          }
+        }
+        if ((error == null ? void 0 : error.location) && redirects < MAX_REDIRECTS$1 && !visited.has(error.location)) {
+          redirects++;
+          currentUrl = error.location;
+          visited.add(currentUrl);
+          debugLog("[download]", "redirect-followed", { host: downloadHost(currentUrl) });
+          continue;
+        }
+        if (!usingStream && canPageFetch && pageFetchFailedFor !== currentUrl && ((error == null ? void 0 : error.pageInsteadOfFile) || (error == null ? void 0 : error.status) >= 300 && (error == null ? void 0 : error.status) < 400)) {
+          try {
+            const fetched = await streamFile();
+            debugLog("[download]", "page-fetch-fallback", { host: downloadHost(currentUrl) });
+            return fetched;
+          } catch {
+            if (signal == null ? void 0 : signal.aborted) throw abortError();
+            pageFetchFailedFor = currentUrl;
+          }
+        }
+        const mainDataMatch = String(currentUrl).match(/^https:\/\/([^/]+)(\/data\/.*)$/);
+        if ((error == null ? void 0 : error.status) === 404 && mainDataMatch && !/^(file|n\d+)\./.test(mainDataMatch[1])) {
+          currentUrl = `https://file.${mainDataMatch[1]}${mainDataMatch[2]}`;
+          visited.add(currentUrl);
+          debugLog("[download]", "host-fallback", { host: downloadHost(currentUrl), status: 404 });
+          continue;
+        }
+        if ((error == null ? void 0 : error.status) === 404 || (error == null ? void 0 : error.status) === 401 || (error == null ? void 0 : error.status) === 403 || retries >= maxRetries) {
+          throw error;
+        }
+        retries++;
+        debugLog("[download]", "retry", { host: downloadHost(currentUrl), attempt: retries, status: statusCode(error == null ? void 0 : error.status), delayMs: Number(retryDelay) || 0 });
+        await sleep$1(retryDelay, signal);
+      }
+    }
+  }
+  async function downloadFileWithFallback(url, fileName2, progressCallback, signal, onFetched) {
+    if (signal == null ? void 0 : signal.aborted) throw abortError();
+    const cleanName = sanitizeFilename(fileName2);
+    const host2 = downloadHost(url);
+    if (typeof GM_download === "function") {
+      const tryGmDownload = () => {
+        return new Promise((resolve) => {
+          let isDone = false;
+          let onAbort;
+          let handle2;
+          let timer2;
+          let lastLoaded = -1;
+          const timeout = Number(state$1.settings.zipFileDownloadTimeout) || 12e4;
+          const finish = (result, abort2 = false) => {
+            var _a;
+            if (isDone) return;
+            isDone = true;
+            clearTimeout(timer2);
+            if (onAbort) signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
+            if (abort2) {
+              try {
+                (_a = handle2 == null ? void 0 : handle2.abort) == null ? void 0 : _a.call(handle2);
+              } catch {
+              }
+            }
+            resolve(result);
+          };
+          const arm = () => {
+            if (isDone) return;
+            clearTimeout(timer2);
+            timer2 = setTimeout(() => {
+              debugLog("[download]", "gm-download-timeout", { host: host2 });
+              finish("timeout", true);
+            }, timeout);
+          };
+          try {
+            debugLog("[download]", "request-start", { host: host2, transport: "GM_download" });
+            onAbort = () => finish("failed", true);
+            signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
+            if (signal == null ? void 0 : signal.aborted) return onAbort();
+            arm();
+            handle2 = GM_download({
+              url,
+              name: cleanName,
+              saveAs: false,
+              onload: () => {
+                if (!isDone) debugLog("[download]", "gm-download-complete", { host: host2 });
+                finish("success");
+              },
+              onerror: () => {
+                if (!isDone) debugLog("[download]", "gm-download-error", { host: host2 });
+                finish("failed");
+              },
+              ontimeout: () => {
+                if (!isDone) debugLog("[download]", "gm-download-timeout", { host: host2 });
+                finish("timeout", true);
+              },
+              onprogress: (e) => {
+                if (isDone) return;
+                const loaded = Number(e == null ? void 0 : e.loaded);
+                if (Number.isFinite(loaded) && loaded > lastLoaded) {
+                  lastLoaded = loaded;
+                  arm();
+                }
+                if (progressCallback && e.lengthComputable && e.total > 0) {
+                  progressCallback(e.loaded / e.total * 100);
+                }
+              }
+            });
+          } catch {
+            if (!isDone) debugLog("[download]", "gm-download-exception", { host: host2 });
+            finish("failed");
+          }
+        });
+      };
+      const maxRetries = state$1.settings.enableDownloadRetries ? Number(state$1.settings.downloadRetryCount) || 0 : 0;
+      for (let retries = 0; ; retries++) {
+        const result = await withPawchiveFileLimit(url, signal, tryGmDownload);
+        if (result === "success") return;
+        if (signal == null ? void 0 : signal.aborted) throw abortError();
+        if (result !== "timeout" || retries >= maxRetries) break;
+        await sleep$1(Number(state$1.settings.downloadRetryDelay) || 0, signal);
+      }
+    }
+    if (signal == null ? void 0 : signal.aborted) throw abortError();
+    debugLog("[download]", "gm-request-fallback", { host: host2 });
+    const response = await gmXmlhttpRequestWithRetries({
+      method: "GET",
+      url,
+      signal,
+      responseType: "arraybuffer",
+      timeout: state$1.settings.zipFileDownloadTimeout || 12e4,
+      onprogress: (e) => {
+        if (progressCallback && e.lengthComputable && e.total > 0) {
+          progressCallback(e.loaded / e.total * 100);
+        }
+      }
+    });
+    const arrayBuffer = response.response;
+    if (!arrayBuffer || arrayBuffer.byteLength === 0) {
+      throw new Error("Downloaded file array buffer is empty");
+    }
+    saveBlobViaAnchor(new Blob([arrayBuffer]), cleanName);
+    if (onFetched) {
+      try {
+        await onFetched(arrayBuffer);
+      } catch {
+        debugLog("[download]", "cache-write-failed");
+      }
+    }
+  }
+  const installUrl = "https://sleazyfork.org/scripts/607929-kemono-pawchive-download-button";
+  const INTERVAL = 6 * 60 * 60 * 1e3;
+  const KEY$1 = "scriptUpdates.";
+  const VERSION = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
+  function newer(version, current2 = scriptVersion()) {
+    if (!VERSION.test(version) || !VERSION.test(current2)) return false;
+    const installed2 = current2.split(".").map(Number);
+    for (const [i2, n] of version.split(".").map(Number).entries()) {
+      if (n !== installed2[i2]) return n > installed2[i2];
+    }
+    return false;
+  }
+  function valid(value) {
+    const item2 = value;
+    return typeof (item2 == null ? void 0 : item2.version) === "string" && VERSION.test(item2.version) && typeof item2.notes === "string" && item2.notes.length <= 8e3;
+  }
+  function latestRelease() {
+    const item2 = readStored(KEY$1 + "release", null);
+    return valid(item2) && newer(item2.version) ? item2 : null;
+  }
+  function reminderDelay(item2) {
+    const later2 = readStored(KEY$1 + "later", null);
+    const delay = (later2 == null ? void 0 : later2.version) === item2.version ? later2.until - Date.now() : 0;
+    return delay > 0 && delay <= INTERVAL ? delay : 0;
+  }
+  function eligible() {
+    const item2 = latestRelease();
+    if (!item2 || readStored(KEY$1 + "skip", "") === item2.version) return null;
+    return item2;
+  }
+  function pendingRelease() {
+    const item2 = eligible();
+    return item2 && !reminderDelay(item2) ? item2 : null;
+  }
+  function markNotified(version) {
+    writeStored(KEY$1 + "notice", { version, at: Date.now() });
+  }
+  function deferRelease(version, skip) {
+    if (skip) writeStored(KEY$1 + "skip", version);
+    else {
+      writeStored(KEY$1 + "skip", "");
+      writeStored(KEY$1 + "later", { version, until: Date.now() + INTERVAL });
+    }
+  }
+  async function downloadManifest() {
+    const github = PROJECT_REPO_URL + "/releases/latest/download/update.json";
+    const cdn = PROJECT_REPO_URL.replace("https://github.com/", "https://cdn.jsdelivr.net/gh/") + "/builds/update.json";
+    const preferCdn = /jsdelivr|workers\.dev/.test(installUrl);
+    for (const url of preferCdn ? [cdn, github] : [github, cdn]) {
+      try {
+        const response = await gmXmlhttpRequestWithRetries({
+          method: "GET",
+          url,
+          anonymous: true,
+          retryLimit: 0,
+          timeout: 8e3,
+          headers: { Accept: "application/json", "Cache-Control": "no-cache" }
+        });
+        const text2 = response.responseText;
+        if (typeof text2 !== "string" || text2.length > 64e3) continue;
+        const item2 = JSON.parse(text2);
+        if (valid(item2)) return { version: item2.version, notes: item2.notes };
+      } catch {
+      }
+    }
+    throw new Error("Update manifest unavailable");
+  }
+  let running$3;
+  function checkUpdates() {
+    if (running$3) return running$3;
+    writeStored(KEY$1 + "attempt", Date.now());
+    running$3 = downloadManifest().then((item2) => {
+      writeStored(KEY$1 + "release", item2);
+      return item2;
+    }).finally(() => {
+      running$3 = void 0;
+    });
+    return running$3;
+  }
+  let timer$5;
+  let notify$1;
+  const enabled = () => readStored("autoCheckUpdates", true);
+  function remaining(version) {
+    const notice2 = version ? readStored(KEY$1 + "notice", null) : null;
+    const last2 = version ? (notice2 == null ? void 0 : notice2.version) === version ? notice2.at : 0 : readStored(KEY$1 + "attempt", 0);
+    const age = Date.now() - last2;
+    return last2 && age >= 0 && age < INTERVAL ? INTERVAL - age : 0;
+  }
+  function schedule$2() {
+    window.clearTimeout(timer$5);
+    if (!enabled() || document.hidden) return;
+    const item2 = eligible();
+    const delay = Math.min(remaining(), item2 ? reminderDelay(item2) || remaining(item2.version) : INTERVAL);
+    timer$5 = window.setTimeout(() => {
+      if (window.requestIdleCallback) window.requestIdleCallback(background, { timeout: 3e4 });
+      else void background();
+    }, Math.max(1e4 + Math.random() * 5e3, delay));
+  }
+  async function background() {
+    if (document.hidden || !enabled()) return;
+    try {
+      if (!remaining() && navigator.onLine !== false) await checkUpdates().catch(() => void 0);
+      if (document.hidden || !enabled()) return;
+      notify$1 == null ? void 0 : notify$1();
+    } finally {
+      if (navigator.onLine !== false) schedule$2();
+    }
+  }
+  function startUpdateChecks(refresh2) {
+    if (notify$1) return;
+    notify$1 = () => {
+      const item2 = pendingRelease();
+      const announce = !!item2 && !remaining(item2.version);
+      if (item2 && announce) markNotified(item2.version);
+      refresh2(announce);
+    };
+    const start2 = () => {
+      const sync2 = () => {
+        if (!document.hidden) refresh2(false);
+        schedule$2();
+      };
+      document.addEventListener("visibilitychange", sync2);
+      window.addEventListener("online", schedule$2);
+      sync2();
+    };
+    if (document.readyState === "complete") start2();
+    else window.addEventListener("load", start2, { once: true });
+  }
+  function updateSchedule() {
+    if (document.readyState === "complete") schedule$2();
+  }
+  let notice;
+  let redraw;
+  let available = null;
+  const title = (item2) => t("updates.available", { version: item2.version });
+  function markUpdate(link) {
+    if (!available && !link.hasAttribute("data-kdl-update")) return;
+    link.toggleAttribute("data-kdl-update", !!available);
+    const label2 = available ? title(available) : t("settings.nav.title");
+    if (link.title !== label2) link.title = label2;
+  }
+  function refresh$1(announce = false) {
+    const item2 = available = pendingRelease();
+    document.querySelectorAll("#kdl-settings-btn-sidebar, #kdl-settings-btn-header").forEach(markUpdate);
+    redraw == null ? void 0 : redraw();
+    if (!item2 || announce) notice == null ? void 0 : notice.dismiss();
+    if (announce && item2) {
+      notice = toast({
+        title: title(item2),
+        duration: 1e4,
+        action: { label: t("updates.details"), onClick: () => showRelease(item2) }
+      });
+    }
+  }
+  function startUpdateNotifications() {
+    startUpdateChecks(refresh$1);
+  }
+  function showRelease(item2) {
+    notice == null ? void 0 : notice.dismiss();
+    markNotified(item2.version);
+    const postpone = (skip) => {
+      deferRelease(item2.version, skip);
+      handle2.close();
+      refresh$1();
+      updateSchedule();
+      toast({ title: t(skip ? "updates.skipped" : "updates.snoozed"), duration: 3e3 });
+    };
+    const handle2 = dialog({
+      title: title(item2),
+      size: "md",
+      content: [
+        el("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" }, textContent: item2.notes || t("updates.empty") }),
+        el("p", { textContent: t("updates.source", { host: new URL(installUrl).hostname }) })
+      ],
+      footer: [
+        button({ label: t("updates.skip"), variant: "ghost", onClick: () => postpone(true) }),
+        button({ label: t("updates.later"), variant: "outline", onClick: () => postpone(false) }),
+        button({ label: t("updates.install"), href: installUrl, target: "_blank", icon: "download" })
+      ]
+    });
+    handle2.open();
+  }
+  function updateControls() {
+    const status2 = el("span", { className: "kdl-settings__note" });
+    status2.setAttribute("role", "status");
+    const actions = el("div", { className: "kdl-settings__row" });
+    const check = button({
+      label: t("updates.check"),
+      variant: "outline",
+      size: "sm",
+      onClick: async () => {
+        setButtonLoading(check, true);
+        status2.textContent = t("updates.checking");
+        try {
+          const item2 = await checkUpdates();
+          refresh$1();
+          if (!newer(item2.version)) status2.textContent = t("updates.current");
+          else if (check.isConnected) showRelease(item2);
+        } catch {
+          status2.textContent = t("updates.failed");
+        } finally {
+          setButtonLoading(check, false);
+          updateSchedule();
+        }
+      }
+    });
+    const draw2 = () => {
+      const item2 = latestRelease();
+      actions.replaceChildren(check);
+      if (item2) status2.textContent = "";
+      if (item2) actions.append(
+        badge({ text: "v" + item2.version, variant: "secondary" }),
+        button({ label: t("updates.details"), variant: "link", size: "sm", onClick: () => showRelease(item2) })
+      );
+      actions.append(status2);
+    };
+    draw2();
+    redraw = () => {
+      if (actions.isConnected) draw2();
+      else redraw = void 0;
+    };
+    return el("div", {}, [
+      settingSwitch("autoCheckUpdates", t("updates.auto"), t("updates.hint"), updateSchedule),
+      actions
+    ]);
+  }
   function css(rules2) {
     let cssString2 = "";
     for (const [selector, properties] of Object.entries(rules2)) {
@@ -12648,6 +13708,12 @@ ${ROOT}[${MARK$a}="closed"] > header.user-header { display: none; }
     }
   });
   const fixedControlsStyles = css({
+    "#kdl-settings-btn-sidebar[data-kdl-update]::after, #kdl-settings-btn-header[data-kdl-update]::after": {
+      content: '"●"',
+      color: "var(--kdl-primary, currentColor)",
+      marginInlineStart: "0.4em",
+      fontSize: "0.8rem"
+    },
     "#kdl-settings-btn-sidebar, #kdl-settings-btn-header": {
       cursor: "pointer !important"
     }
@@ -13351,32 +14417,6 @@ ${ROOT}[${MARK$a}="closed"] > header.user-header { display: none; }
       if (overlay2) overlay2.classList.add("kui-active");
     }
   };
-  function el(tag, props = {}, children = []) {
-    const element = document.createElement(tag);
-    for (const [key, value] of Object.entries(props)) {
-      if (key === "style" && typeof value === "object" && value !== null) {
-        Object.assign(element.style, value);
-      } else if (key === "dataset" && typeof value === "object" && value !== null) {
-        for (const [dataKey, dataValue] of Object.entries(value)) {
-          element.dataset[dataKey] = String(dataValue);
-        }
-      } else if (key.startsWith("on") && typeof value === "function") {
-        const eventName = key.slice(2).toLowerCase();
-        element.addEventListener(eventName, value);
-      } else {
-        element[key] = value;
-      }
-    }
-    children.forEach((child) => {
-      if (!child) return;
-      if (typeof child === "string") {
-        element.appendChild(document.createTextNode(child));
-      } else {
-        element.appendChild(child);
-      }
-    });
-    return element;
-  }
   const SLOTS = ["layout", "progress", "queue", "bulk"];
   function getDockSlot(slot) {
     const root2 = addKitStyles("kdl-dock-styles", dockStyles);
@@ -13453,130 +14493,6 @@ ${ROOT}[${MARK$a}="closed"] > header.user-header { display: none; }
   }
   function setAdBlockEnabled(enabled2) {
     setModuleEnabled(adblockModule.id, enabled2);
-  }
-  const SAVED_DEBOUNCE_MS = 600;
-  let savedTimer = 0;
-  let savedToast = null;
-  function notifySaved() {
-    clearTimeout(savedTimer);
-    savedTimer = window.setTimeout(() => {
-      const alive = (savedToast == null ? void 0 : savedToast.element.isConnected) && savedToast.element.dataset.state !== "closed";
-      if (alive) savedToast.update({ title: t("settings.saved") });
-      else savedToast = toast({ title: t("settings.saved"), variant: "success", duration: 1500 });
-    }, SAVED_DEBOUNCE_MS);
-  }
-  function section$1(title, children, options = {}) {
-    const node2 = card({ content: children, className: "kdl-settings__section" });
-    node2.prepend(
-      el("div", { className: "kdl-settings__section-head" }, [
-        options.icon ? kitIcon(options.icon) : null,
-        el("h3", { className: "kdl-settings__section-title", textContent: title })
-      ])
-    );
-    if (options.description) {
-      node2.children[0].after(el("p", { className: "kdl-settings__section-description", textContent: options.description }));
-    }
-    return node2;
-  }
-  const INLINE = 'select, .kdl-ui-select, [role="switch"], input[type="number"], .kdl-ui-color, .kdl-ui-tiles';
-  function row$1(options) {
-    const inline = options.orientation === "horizontal" || options.control.matches(INLINE);
-    return settingRow({
-      label: options.label,
-      hint: options.description,
-      control: options.control,
-      stacked: options.stacked ?? !inline,
-      className: options.className
-    });
-  }
-  function showWhen(node2, visible2) {
-    node2.hidden = !visible2;
-  }
-  function switchRow(options) {
-    return row$1({
-      label: options.label,
-      description: options.description,
-      control: switchControl({ id: options.id, checked: options.checked, ariaLabel: options.label, onChange: options.onChange })
-    });
-  }
-  function syncedSwitch(options, moduleId, key) {
-    const row2 = switchRow(options);
-    const control = row2.querySelector('[role="switch"]');
-    whileConnected(row2, (event) => {
-      if (key && event.type === "setting" && event.id === moduleId && event.key === key) setSwitch(control, Boolean(event.value));
-      if (!key && (event.type === "enabled" || event.type === "disabled") && event.id === moduleId) setSwitch(control, event.type === "enabled");
-    });
-    return row2;
-  }
-  function settingSwitch(key, label2, description, onChange) {
-    return switchRow({
-      id: `kdl-setting-${key}`,
-      label: label2,
-      description,
-      checked: !!state$1.settings[key],
-      onChange: async (checked) => {
-        await saveSetting(key, checked);
-        notifySaved();
-        onChange == null ? void 0 : onChange(checked);
-      }
-    });
-  }
-  function settingText(key, label2, description, options = {}) {
-    const control = input({
-      id: `kdl-setting-${key}`,
-      type: options.type ?? "text",
-      placeholder: options.placeholder,
-      value: String(state$1.settings[key] ?? ""),
-      autocomplete: options.type === "password" ? "off" : void 0,
-      onInput: async (value) => {
-        var _a;
-        await saveSetting(key, value);
-        notifySaved();
-        (_a = options.onSaved) == null ? void 0 : _a.call(options, value);
-      }
-    });
-    return row$1({ label: label2, description, control });
-  }
-  function settingNumber(key, label2, description, range2 = {}) {
-    const control = input({
-      id: `kdl-setting-${key}`,
-      type: "number",
-      ...range2,
-      value: String(state$1.settings[key]),
-      onChange: async (raw) => {
-        const parsed = parseFloat(raw);
-        let value = Number.isFinite(parsed) ? parsed : state$1.settings[key];
-        if (range2.min !== void 0) value = Math.max(range2.min, value);
-        if (range2.max !== void 0) value = Math.min(range2.max, value);
-        control.value = String(value);
-        await saveSetting(key, value);
-        notifySaved();
-      }
-    });
-    return row$1({ label: label2, description, control });
-  }
-  function settingSelect(key, label2, description, options, onChange) {
-    const numeric = typeof state$1.settings[key] === "number";
-    const control = select({
-      id: `kdl-setting-${key}`,
-      options,
-      value: String(state$1.settings[key]),
-      onChange: async (value) => {
-        await saveSetting(key, numeric ? Number(value) : value);
-        notifySaved();
-        onChange == null ? void 0 : onChange(value);
-      }
-    });
-    return row$1({ label: label2, description, control });
-  }
-  function grid(children) {
-    return el("div", { className: "kdl-settings__grid" }, children);
-  }
-  function whileConnected(node2, fn) {
-    const off2 = onRegistryChange((event) => {
-      if (!node2.isConnected) return void off2();
-      fn(event);
-    });
   }
   function settingField(key, normalize2) {
     if (isSecretSetting(key)) throw new Error(`secret setting ${key} in an AI pack`);
@@ -13876,17 +14792,17 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   }
   const errorText = (error) => error instanceof AiPackError ? t(`ai.error.${error.code}`, error.params) : error.message;
   const listKeys = (keys) => keys.slice(0, MAX_LISTED_KEYS).join(", ") + (keys.length > MAX_LISTED_KEYS ? ", …" : "");
-  function reportSkipped(title, applied, skipped) {
+  function reportSkipped(title2, applied, skipped) {
     toast({
-      title,
+      title: title2,
       description: skipped.length ? t("settings.import.skipped", { count: skipped.length, keys: listKeys(skipped) }) : void 0,
       variant: !applied ? "warning" : skipped.length ? "default" : "success",
       duration: skipped.length ? 8e3 : void 0
     });
   }
   function reportAi(result) {
-    const title = result.pack.title();
-    reportSkipped(result.applied.length ? t("ai.import.done", { title, count: result.applied.length }) : t("ai.import.nothing", { title }), result.applied.length, result.skipped);
+    const title2 = result.pack.title();
+    reportSkipped(result.applied.length ? t("ai.import.done", { title: title2, count: result.applied.length }) : t("ai.import.nothing", { title: title2 }), result.applied.length, result.skipped);
     if (result.applied.length) refreshSettings();
   }
   async function copyAiPack(pack) {
@@ -14120,9 +15036,9 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       return found;
     }
     if (node2.matches(GROUP)) {
-      const title = node2.querySelector(":scope > .kdl-settings__module-group-title");
-      if (title && matchesTerms(foldText(title.textContent ?? ""), terms)) return mark(node2, true);
-      const found = visitChildren(node2, terms, title);
+      const title2 = node2.querySelector(":scope > .kdl-settings__module-group-title");
+      if (title2 && matchesTerms(foldText(title2.textContent ?? ""), terms)) return mark(node2, true);
+      const found = visitChildren(node2, terms, title2);
       if (!found) mark(node2, false);
       return found;
     }
@@ -14599,674 +15515,6 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   });
   function ensureSettingsStyles() {
     addKitStyles(STYLE_ID$4, settingsStyles);
-  }
-  const MIN_INTERVAL_MS = 1050;
-  const MAX_ACTIVE = 5;
-  class RequestStartLimiter {
-    constructor(intervalMs, maxActive) {
-      __publicField(this, "queue", []);
-      __publicField(this, "active", 0);
-      __publicField(this, "lastStart", -Infinity);
-      __publicField(this, "timer");
-      this.intervalMs = intervalMs;
-      this.maxActive = maxActive;
-    }
-    acquire(signal) {
-      if (signal == null ? void 0 : signal.aborted) return Promise.reject(new DOMException("Download cancelled", "AbortError"));
-      return new Promise((resolve, reject) => {
-        const entry = {
-          signal,
-          resolve,
-          reject,
-          onAbort: () => {
-            const index = this.queue.indexOf(entry);
-            if (index < 0) return;
-            this.queue.splice(index, 1);
-            signal == null ? void 0 : signal.removeEventListener("abort", entry.onAbort);
-            reject(new DOMException("Download cancelled", "AbortError"));
-            this.drain();
-          }
-        };
-        this.queue.push(entry);
-        signal == null ? void 0 : signal.addEventListener("abort", entry.onAbort, { once: true });
-        this.drain();
-      });
-    }
-    drain() {
-      var _a;
-      clearTimeout(this.timer);
-      this.timer = void 0;
-      if (!this.queue.length || this.active >= this.maxActive) return;
-      const now = performance.now();
-      const wait = this.intervalMs - (now - this.lastStart);
-      if (wait > 0) {
-        this.timer = setTimeout(() => this.drain(), wait);
-        return;
-      }
-      const entry = this.queue.shift();
-      (_a = entry.signal) == null ? void 0 : _a.removeEventListener("abort", entry.onAbort);
-      this.active++;
-      this.lastStart = now;
-      let released = false;
-      entry.resolve(() => {
-        if (released) return;
-        released = true;
-        this.active--;
-        this.drain();
-      });
-      this.drain();
-    }
-  }
-  const limiter = new RequestStartLimiter(MIN_INTERVAL_MS, MAX_ACTIVE);
-  function isPawchiveFile(url) {
-    try {
-      const parsed = new URL(url, window.location.href);
-      return /(^|\.)pawchive\.(pw|st)$/i.test(parsed.hostname) && parsed.pathname.startsWith("/data/");
-    } catch {
-      return false;
-    }
-  }
-  async function withPawchiveFileLimit(url, signal, work) {
-    if (!isPawchiveFile(url)) return work();
-    const release2 = await limiter.acquire(signal);
-    try {
-      if (signal == null ? void 0 : signal.aborted) throw new DOMException("Download cancelled", "AbortError");
-      return await work();
-    } finally {
-      release2();
-    }
-  }
-  const PAGE_START = /^(?:\xef\xbb\xbf)?\s*<(?:!doctype\s+html|html|head|body|center|h1)\b/i;
-  function bytesLookLikePage(data) {
-    if (!data) return false;
-    const view2 = ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, Math.min(64, data.byteLength)) : new Uint8Array(data, 0, Math.min(64, data.byteLength));
-    return PAGE_START.test(String.fromCharCode(...view2));
-  }
-  function textLooksLikePage(text2) {
-    return PAGE_START.test(text2.slice(0, 64));
-  }
-  function isSiteUrl(url) {
-    try {
-      const siteDomain = window.location.hostname.split(".").slice(-2).join(".");
-      const { hostname } = new URL(url, window.location.href);
-      return hostname === siteDomain || hostname.endsWith(`.${siteDomain}`);
-    } catch (e) {
-      return false;
-    }
-  }
-  function abortError() {
-    return new DOMException("Download cancelled", "AbortError");
-  }
-  function isAbortError(error) {
-    return (error == null ? void 0 : error.name) === "AbortError";
-  }
-  function sleep$1(ms, signal) {
-    return new Promise((resolve, reject) => {
-      const onAbort = () => {
-        clearTimeout(timer2);
-        reject(abortError());
-      };
-      const timer2 = setTimeout(() => {
-        signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
-        resolve();
-      }, ms);
-      signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
-    });
-  }
-  const BINARY_MIME$1 = "text/plain; charset=x-user-defined";
-  const PAWCHIVE_DOWNLOADER_UA = "KemonoDownloadButton/1 (+https://github.com/bropines/kemono-download-button)";
-  const isKind = (value, kind) => Object.prototype.toString.call(value) === `[object ${kind}]`;
-  let diagnosticSequence = 0;
-  function downloadHost(url) {
-    try {
-      const parsed = new URL(String(url), window.location.href);
-      return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.hostname : "unknown";
-    } catch {
-      return "unknown";
-    }
-  }
-  function responseSummary(value) {
-    if (isKind(value, "ArrayBuffer")) return { kind: "arraybuffer", bytes: value.byteLength, textUnits: null };
-    if (ArrayBuffer.isView(value)) return { kind: "view", bytes: value.byteLength, textUnits: null };
-    if (isKind(value, "Blob")) return { kind: "blob", bytes: value.size, textUnits: null };
-    if (typeof value === "string") return { kind: "text", bytes: null, textUnits: value.length };
-    return { kind: value == null ? "empty" : "other", bytes: null, textUnits: null };
-  }
-  function statusCode(value) {
-    return typeof value === "number" && Number.isFinite(value) ? value : null;
-  }
-  async function toArrayBuffer(body2, text2) {
-    if (isKind(body2, "ArrayBuffer")) return body2;
-    if (ArrayBuffer.isView(body2)) return body2.buffer.slice(body2.byteOffset, body2.byteOffset + body2.byteLength);
-    if (body2 && typeof body2.arrayBuffer === "function") return body2.arrayBuffer();
-    const latin1 = typeof body2 === "string" ? body2 : typeof text2 === "string" ? text2 : null;
-    if (latin1 === null) return null;
-    const bytes2 = new Uint8Array(latin1.length);
-    for (let i2 = 0; i2 < latin1.length; i2++) bytes2[i2] = latin1.charCodeAt(i2) & 255;
-    return bytes2.buffer;
-  }
-  async function normalizeResponse(response, responseType) {
-    let body2 = response.response;
-    let text2 = "";
-    if (responseType === "arraybuffer" && !isKind(body2, "ArrayBuffer")) {
-      body2 = await toArrayBuffer(body2, response.responseText);
-    } else if (responseType === "json" && (body2 === null || body2 === void 0 || typeof body2 !== "object")) {
-      text2 = typeof body2 === "string" ? body2 : response.responseText;
-      try {
-        body2 = JSON.parse(text2);
-      } catch {
-        return response;
-      }
-    } else {
-      return response;
-    }
-    return {
-      status: response.status,
-      statusText: response.statusText,
-      finalUrl: response.finalUrl,
-      responseHeaders: response.responseHeaders,
-      responseText: text2,
-      response: body2
-    };
-  }
-  const MAX_REDIRECTS$1 = 5;
-  function headerValue(headers, name) {
-    const line = String(headers || "").split(/\r?\n/).find((row2) => row2.toLowerCase().startsWith(`${name.toLowerCase()}:`));
-    return line ? line.slice(name.length + 1).trim() : "";
-  }
-  function redirectTarget(response, from) {
-    const location2 = headerValue(response == null ? void 0 : response.responseHeaders, "location");
-    if (!location2) return null;
-    try {
-      const target2 = new URL(location2, from);
-      return target2.protocol === "https:" || target2.protocol === "http:" ? target2.href : null;
-    } catch {
-      return null;
-    }
-  }
-  const expectsPage = (url) => /\.html?(?:[?#]|$)/i.test(url);
-  function isPageInsteadOfFile(response, url) {
-    if (expectsPage(url)) return false;
-    if (/^text\/html\b/i.test(headerValue(response == null ? void 0 : response.responseHeaders, "content-type"))) return true;
-    const body2 = response == null ? void 0 : response.response;
-    if (isKind(body2, "ArrayBuffer") || ArrayBuffer.isView(body2)) return bytesLookLikePage(body2);
-    return typeof body2 === "string" && textLooksLikePage(body2);
-  }
-  function fileError(message, flags = {}) {
-    return Object.assign(new Error(message), flags);
-  }
-  const pageError = () => fileError("The server sent a page instead of the file", { pageInsteadOfFile: true });
-  const emptyError = () => fileError("Downloaded file is empty");
-  const incompleteError = (received, expected) => fileError(`Downloaded file is incomplete (${received} of ${expected} bytes)`, { incomplete: true });
-  const SILENT_PROOF_BYTES = 1024 * 1024;
-  const SILENT_DEADLINE_FACTOR = 4;
-  function hostIsAdGuard() {
-    try {
-      return typeof GM_info !== "undefined" && /adguard/i.test(String((GM_info == null ? void 0 : GM_info.scriptHandler) || ""));
-    } catch {
-      return false;
-    }
-  }
-  let progressSupport = hostIsAdGuard() ? "silent" : "unknown";
-  function noteNoProgress() {
-    if (progressSupport !== "unknown") return;
-    progressSupport = "silent";
-    debugLog("[download]", "host-reports-no-progress");
-  }
-  const PAGE_FETCH_STRIKES = 2;
-  const pageFetchStrikes = /* @__PURE__ */ new Map();
-  const pageFetchRefused = (url) => (pageFetchStrikes.get(downloadHost(url)) || 0) >= PAGE_FETCH_STRIKES;
-  function notePageFetch(url, worked) {
-    const host2 = downloadHost(url);
-    const strikes = pageFetchStrikes.get(host2) || 0;
-    if (worked) pageFetchStrikes.set(host2, -Infinity);
-    else if (strikes >= 0) pageFetchStrikes.set(host2, strikes + 1);
-  }
-  function isArchiveFile(url) {
-    try {
-      return isSiteUrl(url) && new URL(url, window.location.href).pathname.startsWith("/data/");
-    } catch {
-      return false;
-    }
-  }
-  async function readStream(response, expected, onChunk) {
-    var _a, _b;
-    const reader = (_b = (_a = response.body) == null ? void 0 : _a.getReader) == null ? void 0 : _b.call(_a);
-    if (!reader) return response.arrayBuffer();
-    let total2 = expected;
-    let whole = null;
-    if (total2 > 0) {
-      try {
-        whole = new Uint8Array(total2);
-      } catch {
-        total2 = 0;
-      }
-    }
-    const chunks = [];
-    let loaded = 0;
-    for (; ; ) {
-      const { done: done2, value } = await reader.read();
-      if (done2) break;
-      if (!(value == null ? void 0 : value.byteLength)) continue;
-      if (whole && loaded + value.byteLength > whole.byteLength) {
-        chunks.push(whole.subarray(0, loaded));
-        whole = null;
-        total2 = 0;
-      }
-      if (whole) whole.set(value, loaded);
-      else chunks.push(value);
-      loaded += value.byteLength;
-      onChunk(loaded, total2);
-    }
-    if (whole) return loaded === whole.byteLength ? whole.buffer : whole.slice(0, loaded).buffer;
-    const body2 = new Uint8Array(loaded);
-    let offset2 = 0;
-    for (const chunk of chunks) {
-      body2.set(chunk, offset2);
-      offset2 += chunk.byteLength;
-    }
-    return body2.buffer;
-  }
-  async function fetchFileStreaming(url, signal, inactivityMs, onprogress) {
-    if (signal == null ? void 0 : signal.aborted) throw abortError();
-    const controller2 = new AbortController();
-    const onAbort = () => controller2.abort();
-    signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
-    let timer2;
-    let stalled = false;
-    let complete = false;
-    const arm = () => {
-      if (!(inactivityMs > 0)) return;
-      clearTimeout(timer2);
-      timer2 = setTimeout(() => {
-        stalled = true;
-        controller2.abort();
-      }, inactivityMs);
-    };
-    try {
-      arm();
-      let response;
-      try {
-        response = await fetch(url, { credentials: "omit", cache: "no-store", signal: controller2.signal });
-      } catch (error) {
-        throw fileError("The page could not read the file", { streamUnavailable: true });
-      }
-      if (!response.ok) throw fileError(`HTTP Status ${response.status}: ${response.statusText}`, { status: response.status });
-      const header = (name) => {
-        var _a, _b;
-        return ((_b = (_a = response.headers) == null ? void 0 : _a.get) == null ? void 0 : _b.call(_a, name)) || "";
-      };
-      if (!expectsPage(url) && /^text\/html\b/i.test(header("content-type"))) throw pageError();
-      const encoded = !!header("content-encoding") && !/^identity$/i.test(header("content-encoding"));
-      const expected = encoded ? 0 : Number(header("content-length")) || 0;
-      const body2 = await readStream(response, expected, (loaded, total2) => {
-        arm();
-        onprogress == null ? void 0 : onprogress({ loaded, total: total2, lengthComputable: total2 > 0 });
-      });
-      if (!body2 || body2.byteLength === 0) throw emptyError();
-      if (!expectsPage(url) && bytesLookLikePage(body2)) throw pageError();
-      if (expected > 0 && body2.byteLength < expected) throw incompleteError(body2.byteLength, expected);
-      complete = true;
-      return { status: response.status, statusText: response.statusText, finalUrl: response.url, responseHeaders: "", responseText: "", response: body2 };
-    } catch (error) {
-      if (signal == null ? void 0 : signal.aborted) throw abortError();
-      if (stalled) throw new Error("Request Timeout");
-      throw error;
-    } finally {
-      clearTimeout(timer2);
-      signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
-      if (!complete) controller2.abort();
-    }
-  }
-  async function gmXmlhttpRequestWithRetries(details) {
-    const maxRetries = Math.min(details.retryLimit ?? Infinity, state$1.settings.enableDownloadRetries ? Number(state$1.settings.downloadRetryCount) || 0 : 0);
-    const retryDelay = state$1.settings.downloadRetryDelay;
-    let retries = 0;
-    let redirects = 0;
-    let pageFetchFailedFor = null;
-    let usingStream = false;
-    let currentUrl = details.url;
-    const visited = /* @__PURE__ */ new Set([currentUrl]);
-    const { signal, retryLimit, ...requestDetails } = details;
-    const wantsBytes = requestDetails.responseType === "arraybuffer";
-    const canPageFetch = wantsBytes && typeof fetch === "function" && /^get$/i.test(String(requestDetails.method || "GET"));
-    const inactivity = Number(requestDetails.timeout) > 0 ? Number(requestDetails.timeout) : 0;
-    const streamFile = () => withPawchiveFileLimit(currentUrl, signal, () => fetchFileStreaming(currentUrl, signal, inactivity, requestDetails.onprogress));
-    while (true) {
-      if (signal == null ? void 0 : signal.aborted) throw abortError();
-      usingStream = canPageFetch && progressSupport === "silent" && pageFetchFailedFor !== currentUrl && isArchiveFile(currentUrl) && !pageFetchRefused(currentUrl);
-      try {
-        if (usingStream) {
-          debugLog("[download]", "request-start", { host: downloadHost(currentUrl), transport: "page-fetch-stream", attempt: retries + 1 });
-          const streamed = await streamFile();
-          notePageFetch(currentUrl, true);
-          return streamed;
-        }
-        return await withPawchiveFileLimit(currentUrl, signal, () => new Promise((resolve, reject) => {
-          const headers = { ...details.headers || {} };
-          if (isPawchiveFile(currentUrl) && !Object.keys(headers).some((key) => key.toLowerCase() === "user-agent")) {
-            headers["User-Agent"] = PAWCHIVE_DOWNLOADER_UA;
-          }
-          if (state$1.settings.sessionCookie && isSiteUrl(currentUrl) && !headers["Cookie"]) {
-            headers["Cookie"] = state$1.settings.sessionCookie;
-          }
-          if (isSiteUrl(currentUrl) && currentUrl.includes("/api/") && !headers["Accept"]) {
-            headers["Accept"] = "text/css";
-          }
-          const trace = !!state$1.settings.enableDebugLogging && (wantsBytes || isPawchiveFile(currentUrl));
-          const requestId = trace ? ++diagnosticSequence : 0;
-          const host2 = trace ? downloadHost(currentUrl) : "";
-          const startedAt2 = trace ? Date.now() : 0;
-          if (trace) debugLog("[download]", "request-start", {
-            requestId,
-            host: host2,
-            transport: "GM_xmlhttpRequest",
-            responseType: wantsBytes ? "arraybuffer" : "other",
-            userAgentRequested: Object.keys(headers).some((key) => key.toLowerCase() === "user-agent"),
-            attempt: retries + 1
-          });
-          const isFile = wantsBytes || isPawchiveFile(currentUrl);
-          const requestedTimeout = Number(requestDetails.timeout);
-          const timeout = Number.isFinite(requestedTimeout) && requestedTimeout > 0 ? requestedTimeout : 0;
-          let timer2;
-          let request2;
-          let done2 = false;
-          let processing = false;
-          let lastLoaded = -1;
-          let progressEvents = 0;
-          let lastActivity = 0;
-          const finish = (action) => {
-            if (done2) return;
-            done2 = true;
-            clearTimeout(timer2);
-            signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
-            action();
-          };
-          const onAbort = () => finish(() => {
-            var _a;
-            if (trace) debugLog("[download]", "request-aborted", { requestId, host: host2 });
-            try {
-              (_a = request2 == null ? void 0 : request2.abort) == null ? void 0 : _a.call(request2);
-            } catch {
-            }
-            reject(abortError());
-          });
-          const onTimeout = () => finish(() => {
-            var _a;
-            if (trace) debugLog("[download]", "request-timeout", { requestId, host: host2 });
-            if (isFile && !processing && progressEvents === 0) noteNoProgress();
-            try {
-              (_a = request2 == null ? void 0 : request2.abort) == null ? void 0 : _a.call(request2);
-            } catch {
-            }
-            reject(new Error("Request Timeout"));
-          });
-          const onDeadline = () => {
-            const allowed = timeout * (isFile && !processing && progressSupport === "silent" ? SILENT_DEADLINE_FACTOR : 1);
-            const left = lastActivity + allowed - Date.now();
-            if (left > 0) timer2 = setTimeout(onDeadline, left);
-            else onTimeout();
-          };
-          const arm = () => {
-            if (!(timeout > 0) || done2) return;
-            clearTimeout(timer2);
-            lastActivity = Date.now();
-            timer2 = setTimeout(onDeadline, timeout);
-          };
-          const settle2 = (response) => {
-            if (done2 || processing) return;
-            if (trace) debugLog("[download]", "response", { requestId, host: host2, status: statusCode(response == null ? void 0 : response.status), elapsedMs: Date.now() - startedAt2, ...responseSummary(response == null ? void 0 : response.response) });
-            if (response.status >= 200 && response.status < 300) {
-              processing = true;
-              arm();
-              normalizeResponse(response, requestDetails.responseType).then((normalized) => {
-                var _a;
-                if (isFile && isPageInsteadOfFile(normalized, currentUrl)) {
-                  const err = pageError();
-                  err.location = redirectTarget(response, currentUrl);
-                  if (trace) debugLog("[download]", "page-instead-of-file", { requestId, host: host2, redirect: !!err.location });
-                  finish(() => reject(err));
-                  return;
-                }
-                if (wantsBytes) {
-                  const received = Number((_a = normalized == null ? void 0 : normalized.response) == null ? void 0 : _a.byteLength) || 0;
-                  const responseHeaders = response == null ? void 0 : response.responseHeaders;
-                  const expected = headerValue(responseHeaders, "content-encoding") ? 0 : Number(headerValue(responseHeaders, "content-length")) || 0;
-                  if (received === 0 || received < expected) {
-                    if (trace) debugLog("[download]", "incomplete-body", { requestId, host: host2, bytes: received, expected });
-                    finish(() => reject(received === 0 ? emptyError() : incompleteError(received, expected)));
-                    return;
-                  }
-                  if (progressEvents === 0 && received >= SILENT_PROOF_BYTES) noteNoProgress();
-                }
-                finish(() => {
-                  if (trace) debugLog("[download]", "normalized", { requestId, ...responseSummary(normalized == null ? void 0 : normalized.response) });
-                  resolve(normalized);
-                });
-              }, (error) => {
-                finish(() => {
-                  if (trace) debugLog("[download]", "normalization-error", { requestId });
-                  reject(error);
-                });
-              });
-            } else {
-              const err = new Error(`HTTP Status ${response.status}: ${response.statusText}`);
-              err.status = response.status;
-              if (response.status >= 300 && response.status < 400) err.location = redirectTarget(response, currentUrl);
-              finish(() => reject(err));
-            }
-          };
-          signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
-          if (signal == null ? void 0 : signal.aborted) return onAbort();
-          arm();
-          try {
-            request2 = GM_xmlhttpRequest({
-              ...requestDetails,
-              // Native GM deadlines are absolute; a progressing multi-GB transfer must not be cut off.
-              ...isFile && timeout > 0 ? { timeout: 0 } : {},
-              ...wantsBytes && !requestDetails.overrideMimeType ? { overrideMimeType: BINARY_MIME$1 } : {},
-              url: currentUrl,
-              headers,
-              onload: settle2,
-              onerror: (error) => {
-                if (done2 || processing) return;
-                if (error && typeof error === "object" && error.status > 0) {
-                  settle2(error);
-                  return;
-                }
-                if (trace) debugLog("[download]", "request-error", { requestId, host: host2, status: statusCode(error == null ? void 0 : error.status) });
-                let errStr = "";
-                if (typeof error === "string") {
-                  errStr = error;
-                } else if (error && typeof error === "object") {
-                  errStr = error.error || error.statusText || error.responseText || (error.status ? `Status ${error.status}` : "") || JSON.stringify(error);
-                } else {
-                  errStr = String(error || "Network Error");
-                }
-                if (errStr.includes("BLOCKED") || errStr.includes("blocked")) {
-                  finish(() => reject(new Error(`Blocked by browser/AdBlocker extension (${errStr})`)));
-                } else {
-                  finish(() => reject(new Error(errStr || "Network Error")));
-                }
-              },
-              onprogress: (event) => {
-                var _a;
-                if (done2 || processing) return;
-                const loaded = Number(event == null ? void 0 : event.loaded);
-                if (Number.isFinite(loaded) && loaded > lastLoaded) {
-                  lastLoaded = loaded;
-                  if (loaded > 0) {
-                    progressEvents++;
-                    if (isFile) progressSupport = "reports";
-                  }
-                  arm();
-                }
-                (_a = requestDetails.onprogress) == null ? void 0 : _a.call(requestDetails, event);
-              },
-              ontimeout: onTimeout,
-              onabort: () => finish(() => reject(abortError()))
-            });
-          } catch (error) {
-            finish(() => reject(error));
-          }
-        }));
-      } catch (error) {
-        if (wantsBytes || isPawchiveFile(currentUrl)) {
-          debugLog("[download]", "request-failed", { host: downloadHost(currentUrl), status: statusCode(error == null ? void 0 : error.status), aborted: !!(signal == null ? void 0 : signal.aborted) });
-        }
-        if (signal == null ? void 0 : signal.aborted) throw abortError();
-        if (usingStream) {
-          const refused = (error == null ? void 0 : error.streamUnavailable) || (error == null ? void 0 : error.pageInsteadOfFile) || (error == null ? void 0 : error.status) === 401 || (error == null ? void 0 : error.status) === 403;
-          if (refused) notePageFetch(currentUrl, false);
-          if (refused || (error == null ? void 0 : error.incomplete)) {
-            pageFetchFailedFor = currentUrl;
-            debugLog("[download]", "stream-fallback-gm", { host: downloadHost(currentUrl) });
-            continue;
-          }
-        }
-        if ((error == null ? void 0 : error.location) && redirects < MAX_REDIRECTS$1 && !visited.has(error.location)) {
-          redirects++;
-          currentUrl = error.location;
-          visited.add(currentUrl);
-          debugLog("[download]", "redirect-followed", { host: downloadHost(currentUrl) });
-          continue;
-        }
-        if (!usingStream && canPageFetch && pageFetchFailedFor !== currentUrl && ((error == null ? void 0 : error.pageInsteadOfFile) || (error == null ? void 0 : error.status) >= 300 && (error == null ? void 0 : error.status) < 400)) {
-          try {
-            const fetched = await streamFile();
-            debugLog("[download]", "page-fetch-fallback", { host: downloadHost(currentUrl) });
-            return fetched;
-          } catch {
-            if (signal == null ? void 0 : signal.aborted) throw abortError();
-            pageFetchFailedFor = currentUrl;
-          }
-        }
-        const mainDataMatch = String(currentUrl).match(/^https:\/\/([^/]+)(\/data\/.*)$/);
-        if ((error == null ? void 0 : error.status) === 404 && mainDataMatch && !/^(file|n\d+)\./.test(mainDataMatch[1])) {
-          currentUrl = `https://file.${mainDataMatch[1]}${mainDataMatch[2]}`;
-          visited.add(currentUrl);
-          debugLog("[download]", "host-fallback", { host: downloadHost(currentUrl), status: 404 });
-          continue;
-        }
-        if ((error == null ? void 0 : error.status) === 404 || (error == null ? void 0 : error.status) === 401 || (error == null ? void 0 : error.status) === 403 || retries >= maxRetries) {
-          throw error;
-        }
-        retries++;
-        debugLog("[download]", "retry", { host: downloadHost(currentUrl), attempt: retries, status: statusCode(error == null ? void 0 : error.status), delayMs: Number(retryDelay) || 0 });
-        await sleep$1(retryDelay, signal);
-      }
-    }
-  }
-  async function downloadFileWithFallback(url, fileName2, progressCallback, signal, onFetched) {
-    if (signal == null ? void 0 : signal.aborted) throw abortError();
-    const cleanName = sanitizeFilename(fileName2);
-    const host2 = downloadHost(url);
-    if (typeof GM_download === "function") {
-      const tryGmDownload = () => {
-        return new Promise((resolve) => {
-          let isDone = false;
-          let onAbort;
-          let handle2;
-          let timer2;
-          let lastLoaded = -1;
-          const timeout = Number(state$1.settings.zipFileDownloadTimeout) || 12e4;
-          const finish = (result, abort2 = false) => {
-            var _a;
-            if (isDone) return;
-            isDone = true;
-            clearTimeout(timer2);
-            if (onAbort) signal == null ? void 0 : signal.removeEventListener("abort", onAbort);
-            if (abort2) {
-              try {
-                (_a = handle2 == null ? void 0 : handle2.abort) == null ? void 0 : _a.call(handle2);
-              } catch {
-              }
-            }
-            resolve(result);
-          };
-          const arm = () => {
-            if (isDone) return;
-            clearTimeout(timer2);
-            timer2 = setTimeout(() => {
-              debugLog("[download]", "gm-download-timeout", { host: host2 });
-              finish("timeout", true);
-            }, timeout);
-          };
-          try {
-            debugLog("[download]", "request-start", { host: host2, transport: "GM_download" });
-            onAbort = () => finish("failed", true);
-            signal == null ? void 0 : signal.addEventListener("abort", onAbort, { once: true });
-            if (signal == null ? void 0 : signal.aborted) return onAbort();
-            arm();
-            handle2 = GM_download({
-              url,
-              name: cleanName,
-              saveAs: false,
-              onload: () => {
-                if (!isDone) debugLog("[download]", "gm-download-complete", { host: host2 });
-                finish("success");
-              },
-              onerror: () => {
-                if (!isDone) debugLog("[download]", "gm-download-error", { host: host2 });
-                finish("failed");
-              },
-              ontimeout: () => {
-                if (!isDone) debugLog("[download]", "gm-download-timeout", { host: host2 });
-                finish("timeout", true);
-              },
-              onprogress: (e) => {
-                if (isDone) return;
-                const loaded = Number(e == null ? void 0 : e.loaded);
-                if (Number.isFinite(loaded) && loaded > lastLoaded) {
-                  lastLoaded = loaded;
-                  arm();
-                }
-                if (progressCallback && e.lengthComputable && e.total > 0) {
-                  progressCallback(e.loaded / e.total * 100);
-                }
-              }
-            });
-          } catch {
-            if (!isDone) debugLog("[download]", "gm-download-exception", { host: host2 });
-            finish("failed");
-          }
-        });
-      };
-      const maxRetries = state$1.settings.enableDownloadRetries ? Number(state$1.settings.downloadRetryCount) || 0 : 0;
-      for (let retries = 0; ; retries++) {
-        const result = await withPawchiveFileLimit(url, signal, tryGmDownload);
-        if (result === "success") return;
-        if (signal == null ? void 0 : signal.aborted) throw abortError();
-        if (result !== "timeout" || retries >= maxRetries) break;
-        await sleep$1(Number(state$1.settings.downloadRetryDelay) || 0, signal);
-      }
-    }
-    if (signal == null ? void 0 : signal.aborted) throw abortError();
-    debugLog("[download]", "gm-request-fallback", { host: host2 });
-    const response = await gmXmlhttpRequestWithRetries({
-      method: "GET",
-      url,
-      signal,
-      responseType: "arraybuffer",
-      timeout: state$1.settings.zipFileDownloadTimeout || 12e4,
-      onprogress: (e) => {
-        if (progressCallback && e.lengthComputable && e.total > 0) {
-          progressCallback(e.loaded / e.total * 100);
-        }
-      }
-    });
-    const arrayBuffer = response.response;
-    if (!arrayBuffer || arrayBuffer.byteLength === 0) {
-      throw new Error("Downloaded file array buffer is empty");
-    }
-    saveBlobViaAnchor(new Blob([arrayBuffer]), cleanName);
-    if (onFetched) {
-      try {
-        await onFetched(arrayBuffer);
-      } catch {
-        debugLog("[download]", "cache-write-failed");
-      }
-    }
   }
   const MULTIPLIER = { off: 0, short: 0.25, normal: 1, long: 4 };
   const MIN$1 = 60 * 1e3;
@@ -16218,6 +16466,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
         el("p", { className: "kdl-settings__note", textContent: t("settings.about.description") }),
         whatsNew
       ]),
+      updateControls(),
       projectLinks(),
       donateBlock()
     ], { icon: "package" });
@@ -17832,13 +18081,13 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
         void save2(next, `[data-provider="${id}"] [data-move="${dir}"]`);
       };
       const arrow = (by, dir) => {
-        const title = t(dir === "up" ? "settings.translation.fallbackUp" : "settings.translation.fallbackDown", { provider: label2 });
+        const title2 = t(dir === "up" ? "settings.translation.fallbackUp" : "settings.translation.fallbackDown", { provider: label2 });
         const node2 = button({
           icon: dir === "up" ? "chevron-up" : "chevron-down",
           variant: "ghost",
           size: "icon",
-          title,
-          ariaLabel: title,
+          title: title2,
+          ariaLabel: title2,
           disabled: !used2 || index + by < 0 || index + by >= order.length,
           onClick: () => move2(by, dir)
         });
@@ -20893,7 +21142,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
         notifySaved();
       }
     });
-    const notice = el("p", { className: "kdl-settings__module-notice" }, [kitIcon("info"), el("span")]);
+    const notice2 = el("p", { className: "kdl-settings__module-notice" }, [kitIcon("info"), el("span")]);
     const own = (mod.settings ?? []).filter((def) => !def.appearance);
     const elsewhere = (mod.settings ?? []).some((def) => def.appearance);
     const body2 = el("div", { className: "kdl-settings__group kdl-settings__module-settings" }, moduleSettingRows(mod, own, scope));
@@ -20905,7 +21154,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       );
     }
     if (extra) extra.render(body2);
-    const node2 = section$1(modName(mod), [pageBadges(mod), notice, body2.childElementCount ? body2 : null], {
+    const node2 = section$1(modName(mod), [pageBadges(mod), notice2, body2.childElementCount ? body2 : null], {
       description: modDescription(mod) ?? (extra == null ? void 0 : extra.description)
     });
     node2.classList.add("kdl-settings__module");
@@ -20918,8 +21167,8 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       const enabled2 = isModuleEnabled(mod.id);
       if (isSwitchOn(toggle2) !== enabled2) setSwitch(toggle2, enabled2);
       toggle2.disabled = !!mod.locked || missing.length > 0 && !enabled2;
-      notice.hidden = !missing.length;
-      notice.querySelector("span").textContent = missing.length ? t(enabled2 ? "settings.modules.needsInactive" : "settings.modules.needs", { names: missing.join(", ") }) : "";
+      notice2.hidden = !missing.length;
+      notice2.querySelector("span").textContent = missing.length ? t(enabled2 ? "settings.modules.needsInactive" : "settings.modules.needs", { names: missing.join(", ") }) : "";
       node2.dataset.state = enabled2 && !missing.length ? "on" : "off";
     };
     syncState();
@@ -20939,9 +21188,9 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     ]);
     container2.append(details);
   }
-  function groupBlock(title, cards2) {
-    return el("section", { className: "kdl-settings__module-group", dataset: { group: title } }, [
-      el("h3", { className: "kdl-settings__module-group-title", textContent: modGroup(title) }),
+  function groupBlock(title2, cards2) {
+    return el("section", { className: "kdl-settings__module-group", dataset: { group: title2 } }, [
+      el("h3", { className: "kdl-settings__module-group-title", textContent: modGroup(title2) }),
       ...cards2
     ]);
   }
@@ -20963,7 +21212,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       s.render(node2.querySelector(".kdl-ui-card__content"));
       return node2;
     });
-    const blocks = [...groups].map(([title, cards2]) => groupBlock(title, cards2));
+    const blocks = [...groups].map(([title2, cards2]) => groupBlock(title2, cards2));
     if (looseCards.length) blocks.push(groupBlock(t("settings.modules.moreSettings"), looseCards));
     if (!blocks.length) {
       container2.append(emptyState({ icon: "package", title: t("settings.modules.none") }));
@@ -21505,19 +21754,19 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     };
     postBody.querySelectorAll("h2").forEach((h2) => {
       var _a, _b;
-      const title = originalText(h2).trim().toLowerCase();
+      const title2 = originalText(h2).trim().toLowerCase();
       const content2 = findNextProperSibling(h2);
       if (!content2) return;
-      if (title === "downloads" && content2.matches(".post__attachments")) {
+      if (title2 === "downloads" && content2.matches(".post__attachments")) {
         const missingStats = ((_a = content2.nextElementSibling) == null ? void 0 : _a.matches(".post__missing-stats")) ? content2.nextElementSibling : null;
         wrapGroup(h2, content2);
         if (missingStats) (_b = content2.parentElement) == null ? void 0 : _b.appendChild(missingStats);
-      } else if (title === "content" && content2.matches(SELECTORS.postContent)) {
+      } else if (title2 === "content" && content2.matches(SELECTORS.postContent)) {
         wrapGroup(h2, content2);
         if (typeof processEmbedsCallback === "function") processEmbedsCallback();
-      } else if (title === "files" && content2.matches(SELECTORS.postFilesContainer)) {
+      } else if (title2 === "files" && content2.matches(SELECTORS.postFilesContainer)) {
         wrapGroup(h2, content2);
-      } else if (title === "videos" && content2.tagName === "UL") {
+      } else if (title2 === "videos" && content2.tagName === "UL") {
         wrapGroup(h2, content2, "kui-video-section");
       }
     });
@@ -21779,9 +22028,9 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     }
     document.querySelectorAll(".kui-post-section").forEach((section2) => {
       const h2 = section2.querySelector("h2");
-      const title = originalText(h2).trim().toLowerCase();
+      const title2 = originalText(h2).trim().toLowerCase();
       let isEmpty = false;
-      if (title === "content") {
+      if (title2 === "content") {
         const content2 = section2.querySelector(SELECTORS.postContent);
         if (content2) {
           const text2 = (content2.textContent || "").replace(/[\s⠀​-‍⁠﻿]+/g, "");
@@ -21793,19 +22042,19 @@ ${t("kui.embeds.passwordTitle", { password })}`;
         } else {
           isEmpty = true;
         }
-      } else if (title === "comments" || section2.querySelector(SELECTORS.postComments)) {
+      } else if (title2 === "comments" || section2.querySelector(SELECTORS.postComments)) {
         isEmpty = !section2.querySelector(".comment");
-      } else if (title === "downloads") {
+      } else if (title2 === "downloads") {
         const attachments = section2.querySelector(".post__attachments");
         if (!attachments || attachments.children.length === 0) {
           isEmpty = true;
         }
-      } else if (title === "files") {
+      } else if (title2 === "files") {
         const files = section2.querySelector(SELECTORS.postFilesContainer);
         if (!files || files.children.length === 0) {
           isEmpty = true;
         }
-      } else if (title === "videos") {
+      } else if (title2 === "videos") {
         if (!section2.querySelector("video, .kui-video-gallery-layout, .post__videos li")) {
           isEmpty = true;
         }
@@ -23275,8 +23524,8 @@ ${t("kui.embeds.passwordTitle", { password })}`;
   }
   function initializePostTranslation() {
     var _a;
-    const title = document.querySelector(".post__title");
-    syncTranslateButton(title, "title", !!(title == null ? void 0 : title.querySelector(":scope > span")));
+    const title2 = document.querySelector(".post__title");
+    syncTranslateButton(title2, "title", !!(title2 == null ? void 0 : title2.querySelector(":scope > span")));
     const content2 = document.querySelector(SELECTORS.postContent);
     let heading = (content2 == null ? void 0 : content2.previousElementSibling) ?? null;
     while ((heading == null ? void 0 : heading.tagName) === "SCRIPT") heading = heading.previousElementSibling;
@@ -23411,8 +23660,8 @@ ${t("kui.embeds.passwordTitle", { password })}`;
   }
   function buildToolbar$1() {
     ensureKit();
-    const iconButton2 = (iconName, title, data) => {
-      const btn = button({ icon: iconName, variant: "ghost", size: "icon", ariaLabel: title, title, className: "kui-comments-btn" });
+    const iconButton2 = (iconName, title2, data) => {
+      const btn = button({ icon: iconName, variant: "ghost", size: "icon", ariaLabel: title2, title: title2, className: "kui-comments-btn" });
       Object.assign(btn.dataset, data);
       return btn;
     };
@@ -23423,7 +23672,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     limit2.dataset.kuiCommentsLimit = "true";
     if (!limit2.id) limit2.id = "kui-comments-limit";
     const layouts = el("div", { className: "kui-comments-layouts" }, LAYOUTS.map(
-      ({ id, iconName, title }) => iconButton2(iconName, t(title), { kuiCommentsLayout: id })
+      ({ id, iconName, title: title2 }) => iconButton2(iconName, t(title2), { kuiCommentsLayout: id })
     ));
     layouts.setAttribute("role", "group");
     layouts.setAttribute("aria-label", t("kui.comments.layout"));
@@ -23466,8 +23715,8 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     toolbar2.classList.toggle("kui-comments-toolbar--carousel", layout2 === "carousel");
     const next = container2.nextElementSibling;
     let moreButton = (next == null ? void 0 : next.classList.contains("kui-comments-more")) ? next : null;
-    const remaining = comments.length - visibleCount;
-    if (remaining > 0) {
+    const remaining2 = comments.length - visibleCount;
+    if (remaining2 > 0) {
       if (!moreButton) {
         moreButton = el("button", {
           type: "button",
@@ -23476,7 +23725,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
         });
         container2.after(moreButton);
       }
-      const text2 = t("kui.comments.showMore", { count: Math.min(limit2, remaining), left: remaining });
+      const text2 = t("kui.comments.showMore", { count: Math.min(limit2, remaining2), left: remaining2 });
       if (moreButton.textContent !== text2) moreButton.textContent = text2;
     } else {
       moreButton == null ? void 0 : moreButton.remove();
@@ -24838,6 +25087,10 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       if (insertTarget) topHeader.insertBefore(link, insertTarget);
       else topHeader.appendChild(link);
     }
+    for (const id of [SIDEBAR_ID, HEADER_ID]) {
+      const link = document.getElementById(id);
+      if (link) markUpdate(link);
+    }
   }
   const SHIM_ID = "kui-settings-panel";
   const ACTIVE_CLASS = "kui-panel-active";
@@ -24920,6 +25173,7 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
       injectUI();
       lightboxModule.init();
       registerMenuCommands();
+      startUpdateNotifications();
       onPageChange(resetPageState);
     },
     mount: ensureGlobalUi,
@@ -25390,11 +25644,11 @@ html[${LOOK_ATTR}="label"] .post-card.kui-viewed .post-card__header::before {
   }
   function restoreButtonTitle(button2) {
     if (!originalButtonTitle.has(button2)) return;
-    const title = originalButtonTitle.get(button2);
-    if (title === null || title === void 0) button2.removeAttribute("title");
-    else button2.title = title;
-    button2.setAttribute("aria-label", title || "");
-    if (!title) button2.removeAttribute("aria-label");
+    const title2 = originalButtonTitle.get(button2);
+    if (title2 === null || title2 === void 0) button2.removeAttribute("title");
+    else button2.title = title2;
+    button2.setAttribute("aria-label", title2 || "");
+    if (!title2) button2.removeAttribute("aria-label");
     originalButtonTitle.delete(button2);
   }
   function addTaskToQueue(type, action, postDetails, buttonElement, originalButtonText) {
@@ -26112,10 +26366,10 @@ Error: ${reason}`);
     badge({ text: fileType(file), variant: "outline" }),
     isUrlDownloaded(file.data) ? badge({ text: t("dl.history.downloaded"), variant: "success", icon: "check", title: t("dl.history.downloadedTitle"), className: "kdl-ov-picker__done" }) : null
   ];
-  function openPicker(title, size, id) {
+  function openPicker(title2, size, id) {
     addKitStyles("kdl-file-picker-styles", filePickerModalStyles);
     let closed = false;
-    const handle2 = dialog({ title, size, onClose: () => closed = true });
+    const handle2 = dialog({ title: title2, size, onClose: () => closed = true });
     handle2.element.id = id;
     handle2.open();
     const titleNode = handle2.element.querySelector(".kdl-ui-dialog__title");
@@ -26279,12 +26533,12 @@ Error: ${reason}`);
     ensureKit();
     const queue = (label2, run2, btn, short) => void withAuthorName(details).then((ready2) => addTaskToQueue(label2, run2, ready2, btn, short));
     const controlsContainer = kitScope([], { className: "post-card-download-controls" });
-    const createMiniBtn = (iconName, title, cls, variant, onClick2) => {
+    const createMiniBtn = (iconName, title2, cls, variant, onClick2) => {
       const btn = button({
         icon: iconName,
         variant,
         size: "icon",
-        ariaLabel: title,
+        ariaLabel: title2,
         className: cls,
         onClick: (e) => {
           e.preventDefault();
@@ -26292,7 +26546,7 @@ Error: ${reason}`);
           onClick2 == null ? void 0 : onClick2(e.currentTarget);
         }
       });
-      controlsContainer.appendChild(tooltip(btn, { text: title, side: "left" }));
+      controlsContainer.appendChild(tooltip(btn, { text: title2, side: "left" }));
       return btn;
     };
     if (state$1.settings.showZipButton) createMiniBtn("package", t("dl.card.downloadZip"), "post-card-dl-zip", "default", (btn) => queue("ZIP", executeZipDownload, btn, "ZIP"));
@@ -26812,9 +27066,9 @@ Error: ${reason}`);
       footer: [counter2, button({ id: "kdl-manager-close", label: t("dl.common.close"), variant: "outline", onClick: () => view$1 == null ? void 0 : view$1.sheet.close() }), download2]
     });
     managerSheet.element.id = "kdl-author-manager-modal";
-    const title = managerSheet.element.querySelector(".kdl-ui-dialog__title");
-    title.id = "kdl-manager-title";
-    view$1 = { sheet: managerSheet, title, search: search2, sort, list, loading: loading2, loadingText, counter: counter2, download: download2 };
+    const title2 = managerSheet.element.querySelector(".kdl-ui-dialog__title");
+    title2.id = "kdl-manager-title";
+    view$1 = { sheet: managerSheet, title: title2, search: search2, sort, list, loading: loading2, loadingText, counter: counter2, download: download2 };
     return view$1;
   }
   function setLoading(text2) {
@@ -26824,7 +27078,7 @@ Error: ${reason}`);
   }
   async function launchAuthorManager(forceRefresh = false) {
     var _a, _b;
-    const { sheet: managerSheet, title, list } = getView();
+    const { sheet: managerSheet, title: title2, list } = getView();
     managerSheet.open();
     const token = ++loadToken;
     await getSettings();
@@ -26837,13 +27091,13 @@ Error: ${reason}`);
     if (!forceRefresh) {
       const cachedPosts = readAuthorCache(cacheKey2);
       if (cachedPosts) {
-        title.textContent = t("dl.manager.titleLoaded", { count: cachedPosts.length, author: authorName2 });
+        title2.textContent = t("dl.manager.titleLoaded", { count: cachedPosts.length, author: authorName2 });
         setLoading(null);
         showPosts(cachedPosts, authorName2);
         return;
       }
     }
-    title.textContent = t("dl.manager.titleLoading", { author: authorName2 });
+    title2.textContent = t("dl.manager.titleLoading", { author: authorName2 });
     showPosts([], authorName2);
     setLoading(t("dl.manager.fetching"));
     const allPosts = await getApiAdapter().fetchAllAuthorPosts(service2, userID, {
@@ -26859,10 +27113,10 @@ Error: ${reason}`);
       } else {
         pruneAuthorCache();
       }
-      title.textContent = t("dl.manager.titleLoaded", { count: allPosts.length, author: authorName2 });
+      title2.textContent = t("dl.manager.titleLoaded", { count: allPosts.length, author: authorName2 });
       showPosts(allPosts, authorName2);
     } else {
-      title.textContent = t("dl.manager.titleFailed", { author: authorName2 });
+      title2.textContent = t("dl.manager.titleFailed", { author: authorName2 });
       list.replaceChildren(emptyState({ icon: "triangle-alert", title: t("dl.manager.listFailed") }));
     }
   }
@@ -30755,9 +31009,9 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       if (hash && (heading.id === hash || body2.querySelector(`[id="${CSS.escape(hash)}"]`))) details.open = true;
     });
     const first = root2.querySelector(`:scope > :is(h2, h3, [${MARK$7}="acc"])`);
-    const title = root2.querySelector(":scope > h1");
+    const title2 = root2.querySelector(":scope > h1");
     const intro = [];
-    let node2 = title ? title.nextSibling : root2.firstChild;
+    let node2 = title2 ? title2.nextSibling : root2.firstChild;
     while (node2 && node2 !== first) {
       intro.push(node2);
       node2 = node2.nextSibling;
@@ -30769,7 +31023,7 @@ iframe[src*="swagger"] { height: max(850px, 100vh); min-height: 200px; }
       if (!first) root2.append(panel);
       panel.append(...intro);
     }
-    (_a = title || root2.firstElementChild) == null ? void 0 : _a.after(toolbar$1(root2));
+    (_a = title2 || root2.firstElementChild) == null ? void 0 : _a.after(toolbar$1(root2));
   }
   function segmentFilters() {
     document.querySelectorAll("select[data-filter-tag]").forEach((select2) => {
@@ -32623,7 +32877,7 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     const id = String(post2.id);
     const user = String(post2.user);
     const service2 = String(post2.service);
-    const title = (post2.title ?? "").trim();
+    const title2 = (post2.title ?? "").trim();
     const thumb2 = previewOf(post2);
     const date = formatDate(post2.published || post2.added);
     const attachments = ((_a = post2.attachments) == null ? void 0 : _a.length) ?? 0;
@@ -32635,9 +32889,9 @@ section#tag-container[data-kdl-tags-empty]::before { content: attr(data-kdl-tags
     const icon2 = el("img", { src: `/static/small_icons/${encodeURIComponent(service2)}.png`, alt: service2 });
     const card2 = el("article", { className: `post-card${thumb2 ? " post-card--preview" : ""}` }, [
       el("a", { href }, [
-        el("header", { className: "post-card__header", textContent: title || t("search.untitled") }),
+        el("header", { className: "post-card__header", textContent: title2 || t("search.untitled") }),
         thumb2 ? el("div", { className: "post-card__image-container" }, [
-          el("img", { className: "post-card__image", src: thumb2, alt: title, loading: "lazy" })
+          el("img", { className: "post-card__image", src: thumb2, alt: title2, loading: "lazy" })
         ]) : null,
         el("footer", { className: "post-card__footer" }, [el("div", {}, [footerInfo, icon2])])
       ])
@@ -35102,22 +35356,22 @@ ${leaving}
   function prefetchCreator(link) {
     if (mounted && !document.hidden && !saveData()) prefetch(link, true);
   }
-  function prefetch(link, background = false) {
+  function prefetch(link, background2 = false) {
     const url = pageUrl(link);
     if (!url || !sharesPageWorld(link)) return;
     const key = keyOf$1(url);
     const creator = CREATOR.test(key);
-    if (background && !creator) return;
-    if (background && (retryAfter.get(key) ?? 0) > Date.now()) return;
+    if (background2 && !creator) return;
+    if (background2 && (retryAfter.get(key) ?? 0) > Date.now()) return;
     prune();
     if (entries.has(key)) return;
     let loading2 = 0;
     entries.forEach((entry2) => {
       if (entry2.loading) loading2++;
     });
-    if (loading2 >= (background ? 1 : MAX_LOADING)) return;
+    if (loading2 >= (background2 ? 1 : MAX_LOADING)) return;
     const controller2 = new AbortController();
-    if (background) {
+    if (background2) {
       retryAfter.delete(key);
       retryAfter.set(key, Date.now() + CREATOR_MS);
       if (retryAfter.size > MAX_KEPT) retryAfter.delete(retryAfter.keys().next().value);
@@ -35128,7 +35382,7 @@ ${leaving}
       headers: requestHeaders(link),
       credentials: "same-origin",
       signal: controller2.signal,
-      priority: background ? "low" : "auto"
+      priority: background2 ? "low" : "auto"
     }).then(async (response) => {
       if (response.status !== 200 || response.url !== url.origin + key) return null;
       if (!/text\/html/i.test(response.headers.get("content-type") || "")) return null;
@@ -35151,7 +35405,7 @@ ${leaving}
         entry.reusable = lifetime > 0 && !/cookie/i.test((page == null ? void 0 : page.headers.get("vary")) || "");
         if (entry.reusable) entry.source = void 0;
         if (lifetime) entry.lifetime = entry.reusable ? lifetime : Math.min(FRESH_MS, lifetime);
-        if (!page || background && !lifetime) entries.delete(key);
+        if (!page || background2 && !lifetime) entries.delete(key);
         return page;
       })
     };
@@ -35725,8 +35979,8 @@ ${t("kui.embeds.passwordTitle", { password: item2.password })}`;
     if (!card2) return;
     const who2 = creatorOf(card2);
     const content2 = card2.querySelector(".dm-card__content");
-    const title = handle2.element.querySelector(".kdl-ui-dialog__title");
-    if (title) title.textContent = who2.name || t("dms.message");
+    const title2 = handle2.element.querySelector(".kdl-ui-dialog__title");
+    if (title2) title2.textContent = who2.name || t("dms.message");
     const subText = [who2.serviceLabel, dateOf(card2)].filter(Boolean).join(" · ");
     const hasMeta = !!(who2.name || subText || who2.service && who2.id);
     const meta = hasMeta ? el("div", { className: "kdl-dmv__meta" }, [
@@ -36470,9 +36724,9 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       handle2.body.replaceChildren(el("div", { className: "kdl-tgd__loading" }, [progress({ ariaLabel: t("tagsdl.loading") }), el("p", { className: "kdl-tgd__status" }, [t("tagsdl.loading")])]));
       setFooter(closeButton());
     };
-    const showMessageState = (icon2, title, retry) => {
+    const showMessageState = (icon2, title2, retry) => {
       handle2.body.replaceChildren(
-        emptyState({ icon: icon2, title, action: retry ? button({ label: t("tagsdl.retry"), icon: "refresh-cw", variant: "outline", onClick: () => void load2() }) : void 0 })
+        emptyState({ icon: icon2, title: title2, action: retry ? button({ label: t("tagsdl.retry"), icon: "refresh-cw", variant: "outline", onClick: () => void load2() }) : void 0 })
       );
       setFooter(closeButton());
     };
@@ -36769,7 +37023,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       }
     };
     const syncVisibility = [];
-    sections2.forEach(({ id, node: node2, title, visibility }) => {
+    sections2.forEach(({ id, node: node2, title: title2, visibility }) => {
       var _a, _b;
       const heading = (options == null ? void 0 : options.heading) ?? ".kdl-ov__head";
       const head = typeof heading === "function" ? heading(byId.get(id)) : node2.querySelector(heading);
@@ -36786,23 +37040,23 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
           (_a2 = delta < 0 ? (control == null ? void 0 : control.up.disabled) ? control.down : control == null ? void 0 : control.up : (control == null ? void 0 : control.down.disabled) ? control.up : control == null ? void 0 : control.down) == null ? void 0 : _a2.focus();
         }
       };
-      const upLabel = t("overview.moveUp", { section: title });
-      const downLabel = t("overview.moveDown", { section: title });
-      const dragLabel = t("overview.drag", { section: title });
+      const upLabel = t("overview.moveUp", { section: title2 });
+      const downLabel = t("overview.moveDown", { section: title2 });
+      const dragLabel = t("overview.drag", { section: title2 });
       const up = button({ variant: "ghost", size: "icon", icon: "chevron-up", title: upLabel, ariaLabel: upLabel, className: "kdl-ov__move", onClick: () => move2(-1) });
       const down = button({ variant: "ghost", size: "icon", icon: "chevron-down", title: downLabel, ariaLabel: downLabel, className: "kdl-ov__move", onClick: () => move2(1) });
       const handle2 = button({ variant: "ghost", size: "icon", icon: "list", title: dragLabel, ariaLabel: dragLabel, className: "kdl-ov__drag" });
       controls.set(id, { up, down });
       const items2 = sections2.length > 1 ? [up, down, handle2] : [];
       if (visibility) {
-        const toggle22 = button({ variant: "ghost", size: "icon", icon: "eye", ariaLabel: t("overview.hideBlock", { section: title }), className: "kdl-ov__visibility", onClick: () => {
+        const toggle22 = button({ variant: "ghost", size: "icon", icon: "eye", ariaLabel: t("overview.hideBlock", { section: title2 }), className: "kdl-ov__visibility", onClick: () => {
           setModuleSetting(visibility.module, visibility.key, !getModuleSetting(visibility.module, visibility.key));
         } });
         const sync2 = () => {
           var _a2;
           const hidden2 = getModuleSetting(visibility.module, visibility.key) === true;
           (((_a2 = byId.get(id)) == null ? void 0 : _a2.members) ?? [node2]).forEach((member) => member.toggleAttribute("data-kdl-hidden-block", hidden2));
-          const label2 = t(hidden2 ? "overview.showBlock" : "overview.hideBlock", { section: title });
+          const label2 = t(hidden2 ? "overview.showBlock" : "overview.hideBlock", { section: title2 });
           toggle22.title = label2;
           toggle22.setAttribute("aria-label", label2);
           toggle22.setAttribute("aria-pressed", String(hidden2));
@@ -37162,8 +37416,8 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
   }
   const num = (value) => typeof value === "number" && value > 0 ? value : null;
   const isId = (value) => value !== null && value !== void 0 && String(value) !== "" && String(value) !== "null";
-  function chip(text2, icon2, variant = "outline", href, title) {
-    const node2 = badge({ text: text2, icon: icon2, variant, title });
+  function chip(text2, icon2, variant = "outline", href, title2) {
+    const node2 = badge({ text: text2, icon: icon2, variant, title: title2 });
     return href ? el("a", { href, className: "kdl-info__link" }, [node2]) : node2;
   }
   function row(id, key, children) {
@@ -37288,14 +37542,14 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
   }
   function syncPost() {
     var _a;
-    const title = document.querySelector(".post__title");
+    const title2 = document.querySelector(".post__title");
     const match = /^\/([^/]+)\/user\/([^/?#]+)\/post\/([^/?#]+)/.exec(window.location.pathname);
-    if (!title || !match) return;
+    if (!title2 || !match) return;
     const [, service2, userId, postId] = match;
     const key = `${service2}/${userId}/${postId}`;
     const own = document.getElementById(POST_ROW);
     if (own) {
-      if (own.dataset.kdlKey === key && title.nextElementSibling === own) {
+      if (own.dataset.kdlKey === key && title2.nextElementSibling === own) {
         if (document.querySelector(".post__nav-links")) (_a = own.querySelector(".kdl-info__nav")) == null ? void 0 : _a.remove();
         return;
       }
@@ -37303,7 +37557,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
     }
     postData(service2, userId, postId);
     const request2 = postRequest;
-    title.after(placeholderRow(POST_ROW, key));
+    title2.after(placeholderRow(POST_ROW, key));
     return request2.data.then((data) => {
       if (postRequest !== request2) return;
       const current2 = document.querySelector(".post__title");
@@ -37881,7 +38135,7 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       el("span", { className: "kdl-xl__item-host" }, [host2])
     ]);
   }
-  const group = (title, items2) => items2.length ? el("div", { className: "kdl-xl__group" }, [el("div", { className: "kdl-xl__group-title" }, [title]), ...items2]) : null;
+  const group = (title2, items2) => items2.length ? el("div", { className: "kdl-xl__group" }, [el("div", { className: "kdl-xl__group-title" }, [title2]), ...items2]) : null;
   function content(creator) {
     var _a;
     const name = creatorName();
@@ -38036,13 +38290,13 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
       links: (Array.isArray(links) ? links : []).filter((l) => l && l.id && l.service && !(l.service === who2.service && String(l.id) === who2.id)).map((l) => ({ service: String(l.service), id: String(l.id), name: String(l.name || l.id) }))
     };
   }
-  function section(id, title, href, body2) {
+  function section(id, title2, href, body2) {
     const node2 = el("div", { className: `${OWN}__section` });
     node2.setAttribute(SECTION_ATTR, id);
     node2.append(
       el("div", { className: `${OWN}__head` }, [
-        href ? el("a", { className: `${OWN}__title`, href }, [title]) : el("span", { className: `${OWN}__title` }, [title]),
-        collapseToggle(node2, collapsedKey(id), title)
+        href ? el("a", { className: `${OWN}__title`, href }, [title2]) : el("span", { className: `${OWN}__title` }, [title2]),
+        collapseToggle(node2, collapsedKey(id), title2)
       ]),
       body2
     );
@@ -38108,8 +38362,8 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
         if ((_a = e.target) == null ? void 0 : _a.closest("a, button")) return;
         card2.toggleAttribute("data-open");
       });
-      const title = t("overview.announcements", { count: data.announcement.count });
-      parts.push({ id: "announcements", title, node: section("announcements", title, `${base}/announcements`, card2) });
+      const title2 = t("overview.announcements", { count: data.announcement.count });
+      parts.push({ id: "announcements", title: title2, node: section("announcements", title2, `${base}/announcements`, card2) });
     }
     if (data.tags.length) {
       const active2 = new URLSearchParams(location.search).get("tag");
@@ -38121,8 +38375,8 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
         if (tag === active2) chip2.setAttribute("aria-current", "true");
         return chip2;
       }));
-      const title = t("overview.tags");
-      parts.push({ id: "tags", title, node: section("tags", title, `${base}/tags`, strip2) });
+      const title2 = t("overview.tags");
+      parts.push({ id: "tags", title: title2, node: section("tags", title2, `${base}/tags`, strip2) });
     }
     if (data.links.length) {
       const strip2 = el("div", { className: `${OWN}__scroll` }, data.links.map((l) => el("a", { className: `${OWN}__link`, href: `/${l.service}/user/${l.id}` }, [
@@ -38132,8 +38386,8 @@ html[data-kdl-hide-mode="dim"] [${MARK$1}]::after, html[${REVEAL}] [${MARK$1}]::
           el("span", { className: `${OWN}__link-service` }, [l.service])
         ])
       ])));
-      const title = t("overview.links");
-      parts.push({ id: "links", title, node: section("links", title, `${base}/links`, strip2) });
+      const title2 = t("overview.links");
+      parts.push({ id: "links", title: title2, node: section("links", title2, `${base}/links`, strip2) });
     }
     if (!parts.length) return null;
     ensureKit();
