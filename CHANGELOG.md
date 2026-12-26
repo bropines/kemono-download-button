@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.27] - 2026-12-27
+
 - Removed the stray divider above Check for updates in General → About.
 
 ## [2.2.26] - 2026-12-27
