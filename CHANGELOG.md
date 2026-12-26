@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.25] - 2026-12-26
+
 - Avoid repeated viewport measurements while adding controls to post grids, reducing stalls when changing creator pages.
 
 ## [2.2.24] - 2026-12-26
