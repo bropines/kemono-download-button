@@ -25,7 +25,14 @@ configureKit({
 
 export * from 'pinus-ui-kit';
 
-/** The light-DOM kit sheet, kept first in <head> when the site rewrites it */
+let mountedRoot: ShadowRoot | undefined;
+
+/** Repeated setup between card insertions would measure the visual viewport
+ * after every DOM write. The kit already tracks resize, scroll and fullscreen.
+ * Let it reconnect the host if the site removes or replaces it. */
 export function ensureKit(options: EnsureKitOptions = {}): ShadowRoot {
-  return ensureKitWith({ onStyleElement: keepInHead, ...options });
+  const host = mountedRoot?.host;
+  if (mountedRoot && host?.isConnected && document.getElementById('kdl-root') === host) return mountedRoot;
+  mountedRoot = ensureKitWith({ onStyleElement: keepInHead, ...options });
+  return mountedRoot;
 }

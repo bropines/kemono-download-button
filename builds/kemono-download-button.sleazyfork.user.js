@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.2.24
+// @version      2.2.25
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -2969,7 +2969,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.2.24";
+    return "2.2.25";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -12179,8 +12179,12 @@ ${label2}`;
     },
     container: () => document.body
   });
+  let mountedRoot;
   function ensureKit(options = {}) {
-    return ensureKit$1({ onStyleElement: keepInHead, ...options });
+    const host2 = mountedRoot == null ? void 0 : mountedRoot.host;
+    if (mountedRoot && (host2 == null ? void 0 : host2.isConnected) && document.getElementById("kdl-root") === host2) return mountedRoot;
+    mountedRoot = ensureKit$1({ onStyleElement: keepInHead, ...options });
+    return mountedRoot;
   }
   const MARK$a = "data-kdl-auto-header";
   const ROOT = ".site-section--user[" + MARK$a + "]";

@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+- Avoid repeated viewport measurements while adding controls to post grids, reducing stalls when changing creator pages.
+
 ## [2.2.24] - 2026-12-26
 
 - Start loading a creator’s page in the background while reading a post. Turn this off in Faster navigation. Eligible page responses stay in this tab only.
