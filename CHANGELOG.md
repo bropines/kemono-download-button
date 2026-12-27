@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-27
+
 - Remember both translate-as-you-browse modes across posts. Restore originals to switch off automatic translation. Batch actions still apply to just one post.
 - Keep video posters and source formats in the playlist, and isolate the video from site player scripts that could hide the picture while audio kept playing (#2).
 
