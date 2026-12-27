@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 54,
+  "version": 55,
   "ui": {
     "creator.headerToggle": "Показать или скрыть профиль автора",
     "mod.creator.autoHide.name": "Автоматически скрывать шапку автора",
@@ -741,6 +741,13 @@
     "kui.lensSearch.waiting": "Ищем через Google Объектив…",
     "kui.lensSearch.ready": "Результаты Google Объектива готовы",
     "kui.lensSearch.open": "Открыть",
+    "kui.lens.modes": "Режим перевода",
+    "kui.lens.mode.all": "Перевести все картинки",
+    "kui.lens.mode.ten": "Перевести первые 10",
+    "kui.lens.mode.browse": "При листании",
+    "kui.lens.mode.inline": "При листании только в посте",
+    "kui.lens.mode.off": "Остановить и показать оригиналы",
+    "kui.lens.progress": "{done} из {total} · Пропущено {skipped}",
     "kui.lens.translateImage": "Перевести текст на изображении",
     "kui.lens.translateToggle": "Перевести / показать оригинал",
     "kui.lens.showOriginal": "Показать оригинал",

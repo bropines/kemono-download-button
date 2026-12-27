@@ -150,7 +150,25 @@ function usableAnswer(result: LensResult | null): LensResult | null {
 // pixels), or asked for now. The encode is the expensive half of a miss and comes last. A long strip
 // (a webtoon) is asked about in overlapping tiles and comes back as one answer in the whole picture's
 // coordinates, so nothing after this can tell.
-async function answer(url: string, settings: Settings, pixels: Pixels): Promise<LensResult> {
+const pendingAnswers = new Map<string, Promise<LensResult>>();
+
+function answer(url: string, settings: Settings, pixels: Pixels): Promise<LensResult> {
+  const key = cacheKey(url, settings);
+  const pending = pendingAnswers.get(key);
+  if (pending) return pending;
+  const task = readAnswer(url, settings, pixels).finally(() => pendingAnswers.delete(key));
+  pendingAnswers.set(key, task);
+  return task;
+}
+
+export async function prepareTranslation(url: string): Promise<void> {
+  const settings = lensSettings();
+  const cached = usableAnswer(getCached(cacheKey(url, settings), settings));
+  if (cached?.blocks.length) return;
+  await answer(url, settings, await picture(url));
+}
+
+async function readAnswer(url: string, settings: Settings, pixels: Pixels): Promise<LensResult> {
   const key = cacheKey(url, settings);
   let result: LensResult | null = usableAnswer(getCached(key, settings));
   const print = result ? '' : fingerprint(pixels.source, pixels.width, pixels.height);

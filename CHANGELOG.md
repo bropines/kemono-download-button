@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-27
+
+- Open the arrow beside Translate in a post or the full-screen viewer to translate all images, the first 10, or images as you browse. Post-only browsing leaves the full-screen viewer on originals.
+- Batch translation runs one image at a time in the background. Check progress or stop and restore originals from the same menu. Each post starts with automatic translation off.
+
 ## [2.2.29] - 2026-12-27
 
 - Auto now follows the script interface language for image and text translation. Both selectors show the resolved language code. Unsupported languages fall back to browser preferences, then English.

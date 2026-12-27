@@ -1,7 +1,9 @@
 import { SELECTORS } from '../../config/selectors';
 import { kuiState } from '../../state/kuiState';
 import { state } from '../../state/store';
-import { LENS_DISPLAY_CHANGED, translateImage } from '../../services/lensImages';
+import { LensSession } from './lensSession';
+import { lensModeMenu } from '../../ui/components/lensModeMenu';
+import { LENS_DISPLAY_CHANGED, lensSettings, NothingToTranslate, translateImage } from '../../services/lensImages';
 import { showMessage } from '../../ui/toast';
 import { button, ensureKit, kitIcon, tooltip } from '../../ui/kit';
 import { lensSearchButtons } from '../../ui/components/kui/lensSearchButtons';
@@ -122,8 +124,13 @@ export async function initializeImageGallery(): Promise<void> {
     previewContainer.appendChild(previewImage);
     previewContainer.appendChild(thumbToggle);
 
-    // Lens renderings, per image index: an image translated once toggles back instantly
-    const translatedByIndex = new Map<number, string>();
+    const session = new LensSession(imageLinks, () => galleryLayout.isConnected);
+    const menu = state.settings.showImageTranslateButton ? lensModeMenu(session, false) : null;
+    const overrides = new Map<number, boolean>();
+    const enabled = (index: number) => overrides.get(index) ?? session.includes(index, false);
+    let revision = 0;
+    let deferredPreview = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let translateBtn: HTMLButtonElement | null = null;
     if (state.settings.showImageTranslateButton) {
       translateBtn = tooltip(button({
@@ -135,7 +142,7 @@ export async function initializeImageGallery(): Promise<void> {
       }), { text: t('kui.lens.translateToggle'), side: 'right' });
       const previewActions = document.createElement("div");
       previewActions.className = "kui-gallery-preview-actions";
-      previewActions.appendChild(translateBtn);
+      previewActions.append(translateBtn, menu!.trigger);
       previewContainer.appendChild(previewActions);
     }
     galleryLayout.appendChild(thumbList);
@@ -154,14 +161,16 @@ export async function initializeImageGallery(): Promise<void> {
       if (!activeThumbLink || !originalPageLink) return;
       const imgEl = originalPageLink.querySelector<HTMLImageElement>("img");
       if (!imgEl) return;
-      const previewSrc = translatedByIndex.get(currentIndex) || imgEl.src;
-      if (previewImage.src !== previewSrc) {
-        previewImage.src = previewSrc;
-      }
-      if (translateBtn) {
-        translateBtn.dataset.state = translatedByIndex.has(currentIndex) ? "on" : "off";
-        translateBtn.setAttribute("aria-pressed", String(translatedByIndex.has(currentIndex)));
-      }
+      clearTimeout(timer);
+      revision++;
+      if (previewImage.src !== imgEl.src) previewImage.src = imgEl.src;
+      const active = enabled(currentIndex);
+      setButton(active, false);
+      deferredPreview = active && lightboxModule.isActive;
+      if (active && !deferredPreview) timer = setTimeout(() => {
+        if (lightboxModule.isActive) deferredPreview = true;
+        else void translateCurrent(false);
+      }, 160);
       thumbLinks.forEach((link) => link.classList.remove("kui-thumb-active"));
       activeThumbLink.classList.add("kui-thumb-active");
       if (reveal) revealGalleryThumbnail(thumbList, activeThumbLink);
@@ -169,51 +178,64 @@ export async function initializeImageGallery(): Promise<void> {
 
     galleryLayout.navigate = (direction: number) => setActive(currentIndex + direction, true);
 
-    // Translates the image on show, and redraws it when a display setting changes
-    const translateCurrent = async (): Promise<void> => {
-      const btn = translateBtn;
+    const setButton = (active: boolean, busy: boolean) => {
+      if (!translateBtn) return;
+      translateBtn.dataset.state = active ? 'on' : 'off';
+      translateBtn.setAttribute('aria-pressed', String(active));
+      translateBtn.setAttribute('aria-busy', String(busy));
+      translateBtn.replaceChildren(kitIcon(busy ? 'loader-circle' : 'languages', busy ? 'kdl-ui-spin' : undefined));
+    };
+
+    const translateCurrent = async (manual: boolean) => {
+      const token = ++revision;
       const link = imageLinks[currentIndex];
-      if (!btn || !link) return;
-      const index = currentIndex;
-      btn.disabled = true;
-      btn.replaceChildren(kitIcon('loader-circle', 'kdl-ui-spin'));
+      if (!galleryLayout.isConnected || !link) return;
+      setButton(true, true);
       try {
-        // The original, not the thumbnail: Lens reads small text badly
         const translated = await translateImage(link.dataset.originalPath || link.href);
-        translatedByIndex.set(index, translated);
-        if (index === currentIndex) setActive(index);
+        if (revision === token && galleryLayout.isConnected) previewImage.src = translated;
       } catch (error) {
-        showMessage(t('kui.lens.error', { message: (error as Error).message }), 'error');
+        if (revision !== token || !galleryLayout.isConnected) return;
+        overrides.set(currentIndex, false);
+        if (manual || !(error instanceof NothingToTranslate)) {
+          showMessage(t('kui.lens.error', { message: (error as Error).message }), 'error');
+        }
       } finally {
-        btn.disabled = false;
-        btn.replaceChildren(kitIcon('languages'));
+        if (revision === token) setButton(enabled(currentIndex), false);
       }
     };
 
-    translateBtn?.addEventListener("click", (e) => {
+    translateBtn?.addEventListener('click', e => {
       e.stopPropagation();
-      if (translateBtn!.disabled) return;
-      // Dropping the rendering shows the original again; translating it back is a cache hit
-      if (translatedByIndex.delete(currentIndex)) {
-        setActive(currentIndex);
-        return;
-      }
-      void translateCurrent();
+      clearTimeout(timer);
+      const next = !enabled(currentIndex);
+      overrides.set(currentIndex, next);
+      if (next) void translateCurrent(true);
+      else setActive(currentIndex);
     });
 
-    // After a display setting changes the renderings on hand are stale: redraw the one on screen
-    const onDisplayChanged = (): void => {
-      if (!galleryLayout.isConnected) {
-        document.removeEventListener(LENS_DISPLAY_CHANGED, onDisplayChanged);
-        return;
-      }
-      const showing = translatedByIndex.has(currentIndex);
-      translatedByIndex.clear();
-      if (showing) void translateCurrent();
-    };
-    if (translateBtn) {
+    if (menu) {
+      const unsubscribe = session.subscribe(changed => {
+        if (!changed) return;
+        overrides.clear();
+        setActive(currentIndex);
+      });
+      let language = lensSettings().targetLang;
+      const onDisplayChanged = () => {
+        if (!galleryLayout.isConnected) return;
+        const previous = language;
+        language = lensSettings().targetLang;
+        if (session.total && previous !== language) session.select(session.mode);
+        else setActive(currentIndex);
+      };
       document.addEventListener(LENS_DISPLAY_CHANGED, onDisplayChanged);
-      detachDisplayListener = () => document.removeEventListener(LENS_DISPLAY_CHANGED, onDisplayChanged);
+      detachDisplayListener = () => {
+        clearTimeout(timer);
+        revision++;
+        unsubscribe();
+        menu.dispose();
+        document.removeEventListener(LENS_DISPLAY_CHANGED, onDisplayChanged);
+      };
     }
 
     let touchStartX = 0;
@@ -262,7 +284,9 @@ export async function initializeImageGallery(): Promise<void> {
 
     previewImage.addEventListener("click", () => {
       // A translated preview opens translated
-      lightboxModule.open(imageLinks, currentIndex, translatedByIndex.has(currentIndex));
+      lightboxModule.open(imageLinks, currentIndex, enabled(currentIndex), session, () => {
+        if (deferredPreview && galleryLayout.isConnected) setActive(currentIndex);
+      });
     });
 
     setActive(0);

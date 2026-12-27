@@ -1,3 +1,5 @@
+import { LensSession } from './lensSession';
+import { lensModeMenu } from '../../ui/components/lensModeMenu';
 import { wheelPager } from './wheelPager';
 // The image viewer: the kit's lightbox (showing, zoom and gestures, paging, keys, focus, page scroll) with this
 // script's toolbar buttons and its Lens translation, shown through setDisplay() and set up in the layer slot.
@@ -60,11 +62,29 @@ export const lightboxModule = {
     this.box = null;
   },
   // `translated`: the picture was already translated where it was opened from, so it opens translated
-  open(links: HTMLAnchorElement[], index: number, translated = false) {
+  open(links: HTMLAnchorElement[], index: number, translated = false, shared?: LensSession, onReturn?: () => void) {
     if (this.isActive || !links.length) return;
-    this.translateMode = translated && state.settings.showImageTranslateButton;
-    addKitStyles('kui-lightbox', lensPanelStyles);
     const wheel = new AbortController();
+    const session = shared ?? new LensSession(links, () => !wheel.signal.aborted && links[0].isConnected);
+    let current = index;
+    const applyMode = () => {
+      this.translateMode = state.settings.showImageTranslateButton && session.includes(current, true);
+    };
+    if (session.mode === 'off') this.translateMode = translated && state.settings.showImageTranslateButton;
+    else applyMode();
+    addKitStyles('kui-lightbox', lensPanelStyles);
+    const menu = state.settings.showImageTranslateButton ? lensModeMenu(session, true) : null;
+    const unsubscribe = session.subscribe(changed => {
+      if (!changed) return;
+      this.renderToken++;
+      this.wantedRender = null;
+      this.isTranslated = false;
+      this.translation = null;
+      this.showDisplay();
+      applyMode();
+      this.setTranslateButton(false);
+      this.requestRender('final');
+    });
     this.box = lightbox<HTMLAnchorElement>({
       // thumb: the post's own preview, already loaded, shows at once while the original comes in
       items: links.map((link) => ({ src: link.dataset.originalPath || link.href, fallback: link.href, thumb: link.querySelector('img')?.currentSrc || undefined, data: link })),
@@ -73,9 +93,13 @@ export const lightboxModule = {
       label: t('kui.lightbox.label'),
       hints: { previous: t('kui.lightbox.previousHint'), next: t('kui.lightbox.nextHint') },
       labels: { retry: () => t('kui.lightbox.retry') },
-      actions: () => this.buildActions(),
+      actions: () => this.buildActions(menu?.trigger),
       layer: () => this.buildPanel(),
-      onChange: (_i, item) => this.onPicture(item.src),
+      onChange: (i, item) => {
+        current = i;
+        if (session.mode !== 'off') applyMode();
+        this.onPicture(item.src);
+      },
       onLoad: (image) => {
         this.originalSrc = image.src;
         // After the original, so the translation is made from the address that actually loaded
@@ -91,8 +115,12 @@ export const lightboxModule = {
       },
       onClose: () => {
         wheel.abort();
+        this.renderToken++;
+        unsubscribe();
+        menu?.dispose();
         this.removeListeners();
         this.lensSearch?.closeAsk();
+        if (onReturn) queueMicrotask(onReturn);
         this.wantedRender = null;
         this.translation = null;
       },
@@ -102,7 +130,7 @@ export const lightboxModule = {
   close() {
     this.box?.close();
   },
-  buildActions(): Array<HTMLElement | null> {
+  buildActions(modeButton?: HTMLButtonElement): Array<HTMLElement | null> {
     const translating = state.settings.showImageTranslateButton;
     this.downloadBtn = tooltip(
       button({ id: 'kui-lightbox-download-btn', href: '#', target: '_blank', icon: 'download', variant: 'secondary', size: 'icon', download: true, ariaLabel: t('kui.media.downloadOriginal'), className: 'kui-action-btn' }),
@@ -117,7 +145,7 @@ export const lightboxModule = {
     this.copyBtn = iconButton('kui-lightbox-copy-btn', 'link', t('kui.lightbox.copyLink'), () => this.handleCopyLink());
     this.translateBtn = translating ? iconButton('kui-lightbox-translate-btn', 'languages', t('kui.lens.translateToggle'), () => this.handleTranslate()) : null;
     this.panelBtn = translating ? iconButton('kui-lightbox-lens-settings-btn', 'sliders-horizontal', t('kui.lightbox.displaySettings'), () => this.setPanelOpen(!!this.panel?.hidden)) : null;
-    return [this.downloadBtn, this.copyBtn, this.lensSearch.search, this.lensSearch.ask, this.translateBtn, this.panelBtn];
+    return [this.downloadBtn, this.copyBtn, this.lensSearch.search, this.lensSearch.ask, this.translateBtn, modeButton ?? null, this.panelBtn];
   },
   buildPanel(): HTMLElement | null {
     this.panel = state.settings.showImageTranslateButton ? createLensPanel(() => this.setPanelOpen(false)) : null;

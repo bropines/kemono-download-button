@@ -17,6 +17,13 @@ export default {
   'kui.lensSearch.open': 'Open',
 
   // Image translation (Lens)
+  'kui.lens.modes': 'Translation mode',
+  'kui.lens.mode.all': 'Translate all images',
+  'kui.lens.mode.ten': 'Translate the first 10',
+  'kui.lens.mode.browse': 'Translate as I browse',
+  'kui.lens.mode.inline': 'As I browse in the post only',
+  'kui.lens.mode.off': 'Stop and show originals',
+  'kui.lens.progress': '{done} of {total} · Skipped {skipped}',
   'kui.lens.translateImage': 'Translate the text in this image',
   'kui.lens.translateToggle': 'Translate / show original',
   'kui.lens.showOriginal': 'Show the original',
