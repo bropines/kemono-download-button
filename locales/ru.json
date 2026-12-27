@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 52,
+  "version": 53,
   "ui": {
     "creator.headerToggle": "Показать или скрыть профиль автора",
     "mod.creator.autoHide.name": "Автоматически скрывать шапку автора",
@@ -745,8 +745,8 @@
     "kui.lens.showOriginal": "Показать оригинал",
     "kui.lens.error": "Объектив: {message}",
     "kui.lens.imageLoadFailed": "Не удалось загрузить изображение",
-    "kui.lens.noTranslation": "Объектив распознал текст, но не вернул перевод (тот же язык?)",
-    "kui.lens.noText": "Объектив не нашёл текста на этом изображении",
+    "kui.lens.noTranslation": "Текст распознан, но перевод недоступен.",
+    "kui.lens.noText": "На изображении нет распознанного текста.",
     "kui.lightbox.label": "Просмотр изображений",
     "kui.lightbox.copyLink": "Копировать ссылку на оригинал",
     "kui.lightbox.displaySettings": "Настройки отображения перевода",

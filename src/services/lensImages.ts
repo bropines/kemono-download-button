@@ -140,32 +140,43 @@ export function picture(url: string): Promise<Pixels> {
 /** Lens answered, but there is nothing to draw: no text, or text already in the target language. */
 export class NothingToTranslate extends Error {}
 
+function usableAnswer(result: LensResult | null): LensResult | null {
+  // Older caches can contain text without a translation. Keep genuine blank pages.
+  return result && !result.blocks.length && result.ocr.some(p => p.lines.length) ? null : result;
+}
+
 // What Lens said about the picture at `url`: from memory, from an earlier visit (recognised by its
 // pixels), or asked for now. The encode is the expensive half of a miss and comes last. A long strip
 // (a webtoon) is asked about in overlapping tiles and comes back as one answer in the whole picture's
 // coordinates, so nothing after this can tell.
 async function answer(url: string, settings: Settings, pixels: Pixels): Promise<LensResult> {
   const key = cacheKey(url, settings);
-  let result: LensResult | null = getCached(key, settings);
+  let result: LensResult | null = usableAnswer(getCached(key, settings));
   const print = result ? '' : fingerprint(pixels.source, pixels.width, pixels.height);
   // A tiled strip is filed under its fingerprint with a mark: the answer a single upload once got for
   // the same pixels is the unreadable one, and must not be what comes back
   const hash = print ? print + tilingTag(pixels.width, pixels.height, settings) : '';
   if (!result && hash) {
-    result = await getStored(hash, settings);
+    result = usableAnswer(await getStored(hash, settings));
     if (result) putCached(key, result, settings);
   }
   if (!result) {
     result = await askLens(pixels.source, settings);
+    if (!usableAnswer(result)) {
+      const language = result.contentLanguage.trim();
+      const base = (tag: string) => tag.toLowerCase().split('-')[0];
+      // Never resend an entire tiled strip or guess an unknown source language.
+      if (/^[a-z]{2}(?:-[a-z0-9]+)*$/i.test(language) && base(language) !== base(settings.targetLang)
+          && !tilingTag(pixels.width, pixels.height, settings)) {
+        result = await askLens(pixels.source, { ...settings, sourceLang: language, ocrLang: language });
+      }
+      if (!result.blocks.length) throw new NothingToTranslate(t('kui.lens.noTranslation'));
+    }
     putCached(key, result, settings);
     void putStored(hash, result, settings);
   }
   if (!result.blocks.length) {
-    throw new NothingToTranslate(
-      result.ocr.some((paragraph) => paragraph.lines.length > 0)
-        ? t('kui.lens.noTranslation')
-        : t('kui.lens.noText')
-    );
+    throw new NothingToTranslate(t('kui.lens.noText'));
   }
   return result;
 }

@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+- Lens retries once with the detected source language when it reads text in another language but returns no translation on a single image. Missing translations no longer stick in the cache.
+
 ## [2.2.27] - 2026-12-27
 
 - Removed the stray divider above Check for updates in General → About.

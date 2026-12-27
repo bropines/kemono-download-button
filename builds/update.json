@@ -1,1 +1,1 @@
-{"version":"2.2.27","notes":"- Removed the stray divider above Check for updates in General → About."}
+{"version":"2.2.28","notes":"- Lens retries once with the detected source language when it reads text in another language but returns no translation on a single image. Missing translations no longer stick in the cache."}

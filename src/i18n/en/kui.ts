@@ -22,8 +22,8 @@ export default {
   'kui.lens.showOriginal': 'Show the original',
   'kui.lens.error': 'Lens: {message}',
   'kui.lens.imageLoadFailed': 'Could not load the image',
-  'kui.lens.noTranslation': 'Lens read the text but returned no translation (same language?)',
-  'kui.lens.noText': 'Lens found no text in this image',
+  'kui.lens.noTranslation': 'Text detected, but no translation was returned.',
+  'kui.lens.noText': 'No text detected in this image.',
 
   // Lightbox
   'kui.lightbox.label': 'Image viewer',
