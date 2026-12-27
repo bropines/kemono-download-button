@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-27
+
 - Grouped image translation actions by when they run, with larger click targets, a progress bar and a separate action to restore originals.
 
 ## [2.3.0] - 2026-12-27
