@@ -1,7 +1,7 @@
 {
   "code": "ru",
   "name": "Русский",
-  "version": 53,
+  "version": 54,
   "ui": {
     "creator.headerToggle": "Показать или скрыть профиль автора",
     "mod.creator.autoHide.name": "Автоматически скрывать шапку автора",
@@ -240,6 +240,7 @@
     "settings.translation.fallbackDown": "Опустить ниже: {provider}",
     "settings.translation.providerOpenai": "LLM, совместимая с OpenAI (GPT, Gemini, OpenRouter, локальная…)",
     "settings.translation.providerGemini": "Gemini AI (родной API)",
+    "settings.translation.auto": "Авто · Язык скрипта ({code})",
     "settings.translation.target": "Язык перевода",
     "settings.translation.targetDescription": "Для заголовков, постов и комментариев. Язык для картинок выбирается отдельно, в разделе «Изображения».",
     "settings.translation.freeNote": "Ключ API не нужен: используется публичный веб-переводчик, при очень активном использовании возможны ограничения.",
@@ -265,7 +266,7 @@
     "settings.images.staticHint": "Мгновенное открытие, листание и масштабирование, даже если на сайте включены анимации.",
     "settings.images.section": "Перевод изображений (Google Lens)",
     "settings.images.showButton": "Кнопка «Перевести» на изображениях постов",
-    "settings.images.showButtonDescription": "Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ не нужен; язык берётся из вкладки «Перевод».",
+    "settings.images.showButtonDescription": "Переводит текст, нарисованный на изображении, в галерее и в просмотрщике. Ключ API не нужен.",
     "settings.images.target": "Язык перевода картинок",
     "settings.images.targetDescription": "Для текста на картинках. Язык для постов и комментариев выбирается отдельно, в разделе «Перевод».",
     "settings.images.persist": "Помнить после перезагрузки",

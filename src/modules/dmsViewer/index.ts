@@ -14,7 +14,7 @@ import { showMessage } from '../../ui/toast';
 import { getServiceBrand, linkifyTextNodes } from '../../features/kui/embeds';
 import { parseGluedUrl } from '../../utils/urlSanitizer';
 import { copyToClipboard } from '../../utils/clipboard';
-import { isTranslationConfigured, translateText, translationChain } from '../../services/translators';
+import { isTranslationConfigured, resolveLanguage, translateText, translationChain } from '../../services/translators';
 import { appState, getSettings, state } from '../../state/store';
 import { t } from '../../i18n';
 
@@ -306,7 +306,7 @@ export async function translateContainer(content: HTMLElement, btn: HTMLButtonEl
   btn.replaceChildren(kitIcon('loader-circle', 'kdl-ui-spin'));
   try {
     await getSettings();
-    const cacheKey = `${translationChain(state.settings).join()}:${state.settings.translationLanguage}:${srcText}`;
+    const cacheKey = `${translationChain(state.settings).join()}:${resolveLanguage(state.settings.translationLanguage).code}:${srcText}`;
     const translated = appState.translationCache[cacheKey] ?? (await translateText(srcText, state.settings));
     appState.translationCache[cacheKey] = translated;
     content.dataset.kdlDmOriginal = content.innerHTML;

@@ -1,6 +1,6 @@
 import { DownloaderSettings } from '../types';
 import { abortError, gmXmlhttpRequestWithRetries, isAbortError } from '../utils/http';
-import { t } from '../i18n';
+import { getLanguage, t } from '../i18n';
 
 export type TranslationProvider = Exclude<DownloaderSettings['translationProvider'], 'none'>;
 
@@ -19,7 +19,7 @@ export interface TranslationLanguage {
 
 // Stored setting value -> English name for LLM prompts and ISO code for machine translators
 export const TRANSLATION_LANGUAGES: TranslationLanguage[] = [
-  { value: 'auto', name: 'Browser language', code: '' },
+  { value: 'auto', name: 'Auto', code: '' },
   { value: 'russian', name: 'Russian', code: 'ru' },
   { value: 'english', name: 'English', code: 'en' },
   { value: 'ukrainian', name: 'Ukrainian', code: 'uk' },
@@ -81,9 +81,17 @@ export function resolveLanguage(value: string): TranslationLanguage {
   const normalized = (value || '').toLowerCase();
   const known = TRANSLATION_LANGUAGES.find((lang) => lang.value === normalized && lang.code);
   if (known) return known;
-  // "auto" or an unknown stored value: follow the browser UI language
-  const browserCode = (navigator.language || 'en').split('-')[0];
-  return TRANSLATION_LANGUAGES.find((lang) => lang.code.split('-')[0] === browserCode) || TRANSLATION_LANGUAGES[2];
+  // Page language preferences can differ from the language of the script UI.
+  for (const tag of [getLanguage(), ...(navigator.languages || []), navigator.language]) {
+    if (!tag) continue;
+    const parts = tag.toLowerCase().split(/[-_]/);
+    const code = parts[0] === 'zh'
+      ? (parts.some(part => ['hant', 'tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN')
+      : parts[0];
+    const match = TRANSLATION_LANGUAGES.find(lang => lang.code && lang.code === code);
+    if (match) return match;
+  }
+  return TRANSLATION_LANGUAGES.find(lang => lang.code === 'en')!;
 }
 
 /** Every provider, in the order the settings list them */

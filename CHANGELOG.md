@@ -4,6 +4,11 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+## [2.2.29] - 2026-12-27
+
+- Auto now follows the script interface language for image and text translation. Both selectors show the resolved language code. Unsupported languages fall back to browser preferences, then English.
+- Cached text translations follow the resolved target when the interface language changes.
+
 ## [2.2.28] - 2026-12-27
 
 - Chrome Lens 2.19.2 reuses the encoded image for one retry with the detected source language when it reads text in another language but returns no translation on a single image. Missing translations no longer stick in the cache.

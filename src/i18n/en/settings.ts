@@ -245,6 +245,7 @@ export default {
   'settings.translation.fallbackDown': 'Move {provider} down',
   'settings.translation.providerOpenai': 'OpenAI-compatible LLM (GPT, Gemini, OpenRouter, local…)',
   'settings.translation.providerGemini': 'Gemini AI (native API)',
+  'settings.translation.auto': 'Auto · Script language ({code})',
   'settings.translation.target': 'Target language',
   'settings.translation.targetDescription': 'For titles, posts and comments. Images have their own, in the Images section.',
   'settings.translation.freeNote': 'No API key needed: uses the public web translator, which may rate-limit very heavy use.',
@@ -273,7 +274,7 @@ export default {
   'settings.images.section': 'Image translation (Google Lens)',
   'settings.images.showButton': 'Show the Translate button on post images',
   'settings.images.showButtonDescription':
-    'Translates text drawn inside an image, in the gallery and the lightbox. Needs no key; uses the target language from the Translation tab.',
+    'Translates text drawn inside an image, in the gallery and the lightbox. No API key required.',
   'settings.images.target': 'Image target language',
   'settings.images.targetDescription': 'For text inside images. Posts and comments have their own, in the Translation section.',
   'settings.images.persist': 'Remember across reloads',

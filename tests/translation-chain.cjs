@@ -8,6 +8,7 @@ const js = ts.transpileModule(fs.readFileSync('src/services/translators.ts', 'ut
 let requests = [];
 let answer = () => { throw new Error('down'); };
 const abortError = () => Object.assign(new Error('cancelled'), { name: 'AbortError' });
+let uiLanguage = 'ru';
 const sandbox = {
   exports: {}, URLSearchParams, navigator: { language: 'de-DE' },
   require: (id) => ({
@@ -16,7 +17,7 @@ const sandbox = {
       isAbortError: (e) => e?.name === 'AbortError',
       gmXmlhttpRequestWithRetries: async (details) => { requests.push(details); return answer(details); },
     },
-    '../i18n': { t: (key) => key },
+    '../i18n': { getLanguage: () => uiLanguage, t: (key) => key },
   })[id],
 };
 vm.runInNewContext(js, sandbox);
@@ -74,7 +75,19 @@ const lara = (text) => ({ response: { content: { translation: text } } });
   requests = [];
   await translateText('x', settings({ translationProvider: 'deeplfree', translationLanguage: 'thai', translationFallback: true, translationFallbackOrder: 'lara' }));
   assert.equal(hosts(), 'webapi.laratranslate.com');
-  assert.equal(resolveLanguage('auto').code, 'de', 'auto follows the browser');
+  sandbox.navigator.languages = ['en-US'];
+  assert.equal(resolveLanguage('auto').code, 'ru');
+  assert.equal(resolveLanguage('English').code, 'en');
+  uiLanguage = 'zh-Hant-TW';
+  assert.equal(resolveLanguage('auto').code, 'zh-TW');
+  uiLanguage = 'xx';
+  sandbox.navigator.languages = ['xx', 'fr-CA'];
+  assert.equal(resolveLanguage('auto').code, 'fr');
+  sandbox.navigator.languages = [];
+  assert.equal(resolveLanguage('auto').code, 'de');
+  sandbox.navigator.language = 'xx';
+  assert.equal(resolveLanguage('auto').code, 'en');
+  uiLanguage = 'ru';
 
   // Pieces join back into the text, fit the limit and never cut an emoji in two
   for (const text of ['a\nb'.repeat(50), 'One. Two three! '.repeat(20), '漢字。'.repeat(40), '😀'.repeat(60), ' \n ', '']) {
