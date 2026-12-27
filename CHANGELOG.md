@@ -4,6 +4,8 @@ User-facing changes to the userscript. Every push to `main` reaches users throug
 
 ## [Unreleased]
 
+- Grouped image translation actions by when they run, with larger click targets, a progress bar and a separate action to restore originals.
+
 ## [2.3.0] - 2026-12-27
 
 - Open the arrow beside Translate in a post or the full-screen viewer to translate all images, the first 10, or images as you browse. Post-only browsing leaves the full-screen viewer on originals.

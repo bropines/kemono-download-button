@@ -18,11 +18,14 @@ export default {
 
   // Image translation (Lens)
   'kui.lens.modes': 'Translation mode',
-  'kui.lens.mode.all': 'Translate all images',
-  'kui.lens.mode.ten': 'Translate the first 10',
-  'kui.lens.mode.browse': 'Translate as I browse',
-  'kui.lens.mode.inline': 'As I browse in the post only',
+  'kui.lens.batch': 'Translate now',
+  'kui.lens.paging': 'As you browse',
+  'kui.lens.mode.all': 'All images',
+  'kui.lens.mode.ten': 'First 10 images',
+  'kui.lens.mode.browse': 'Post and viewer',
+  'kui.lens.mode.inline': 'Post only',
   'kui.lens.mode.off': 'Stop and show originals',
+  'kui.lens.processed': 'Processed {done} of {total}',
   'kui.lens.progress': '{done} of {total} · Skipped {skipped}',
   'kui.lens.translateImage': 'Translate the text in this image',
   'kui.lens.translateToggle': 'Translate / show original',
