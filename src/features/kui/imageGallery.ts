@@ -127,7 +127,7 @@ export async function initializeImageGallery(): Promise<void> {
     const session = new LensSession(imageLinks, () => galleryLayout.isConnected);
     const menu = state.settings.showImageTranslateButton ? lensModeMenu(session, false) : null;
     const overrides = new Map<number, boolean>();
-    const enabled = (index: number) => overrides.get(index) ?? session.includes(index, false);
+    const enabled = (index: number) => !!menu && (overrides.get(index) ?? session.includes(index, false));
     let revision = 0;
     let deferredPreview = false;
     let timer: ReturnType<typeof setTimeout> | undefined;

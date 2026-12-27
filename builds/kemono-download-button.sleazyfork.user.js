@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kemono & Pawchive Download Button
 // @namespace    https://github.com/bropines/kemono-download-button
-// @version      2.3.1
+// @version      2.3.2
 // @author       hoami_523 + Gemini + bropines
 // @license      MIT
 // @homepageURL  https://github.com/bropines/kemono-download-button
@@ -350,6 +350,7 @@ ${body2}`;
     COMMENTS_LAYOUT: "kui_comments_layout",
     COMMENTS_LIMIT: "kui_comments_limit",
     COMMENTS_LIST_LIMIT: "kui_comments_list_limit",
+    LENS_BROWSE_MODE: "kui_lens_browse_mode",
     LENS_PANEL_OPEN: "kui_lens_panel_open"
   };
   const modKey = (id, key) => `mod.${id}.${key}`;
@@ -2996,7 +2997,7 @@ ${presets}`,
   }
   const normalizeExtensions = (list) => [...new Set(list.map((ext) => ext.trim().replace(/^\./, "").toLowerCase()).filter(Boolean))];
   function scriptVersion() {
-    return "2.3.1";
+    return "2.3.2";
   }
   const state$1 = {
     settings: { ...DEFAULT_SETTINGS }
@@ -22128,7 +22129,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
   }
   class LensSession {
     constructor(links, connected) {
-      __publicField(this, "mode", "off");
+      __publicField(this, "mode");
       __publicField(this, "done", 0);
       __publicField(this, "skipped", 0);
       __publicField(this, "total", 0);
@@ -22136,6 +22137,8 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       __publicField(this, "listeners", /* @__PURE__ */ new Set());
       this.links = links;
       this.connected = connected;
+      const saved = readStored(KUI_STORAGE_KEYS.LENS_BROWSE_MODE, "off");
+      this.mode = saved === "inline" || saved === "browse" ? saved : "off";
     }
     includes(index, expanded) {
       if (this.mode === "inline") return !expanded;
@@ -22151,6 +22154,9 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     }
     select(mode) {
       const generation2 = ++this.generation;
+      if (mode === "browse" || mode === "inline" || mode === "off") {
+        writeStored(KUI_STORAGE_KEYS.LENS_BROWSE_MODE, mode);
+      }
       this.mode = mode;
       this.done = this.skipped = 0;
       this.total = mode === "all" ? this.links.length : mode === "ten" ? Math.min(10, this.links.length) : 0;
@@ -23441,7 +23447,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       const session2 = new LensSession(imageLinks, () => galleryLayout.isConnected);
       const menu2 = state$1.settings.showImageTranslateButton ? lensModeMenu(session2, false) : null;
       const overrides = /* @__PURE__ */ new Map();
-      const enabled2 = (index) => overrides.get(index) ?? session2.includes(index, false);
+      const enabled2 = (index) => !!menu2 && (overrides.get(index) ?? session2.includes(index, false));
       let revision = 0;
       let deferredPreview = false;
       let timer2;
@@ -23609,11 +23615,22 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     ["htmx:beforeSwap", "htmx:beforeHistorySave"].forEach((type) => document.addEventListener(type, flushHiddenOriginalListeners, true));
   }
   let activePlayer = null;
-  let fluidGuard = null;
+  function isolateMedia(video) {
+    const host2 = document.createElement("div");
+    host2.className = video.className;
+    video.replaceWith(host2);
+    Object.assign(video.style, { display: "block", width: "100%", height: "100%", objectFit: "contain" });
+    host2.attachShadow({ mode: "open" }).append(video);
+  }
+  function mediaSource(video, fallback = "") {
+    const source = video == null ? void 0 : video.querySelector("source[src]");
+    const src = (video == null ? void 0 : video.src) || (source == null ? void 0 : source.src) || (video == null ? void 0 : video.currentSrc) || fallback;
+    const poster = (video == null ? void 0 : video.poster) || (video == null ? void 0 : video.dataset.poster) || void 0;
+    const type = (source == null ? void 0 : source.src) === src ? source.type || void 0 : void 0;
+    return { src, poster, type };
+  }
   function destroyVideoGallery() {
     flushHiddenOriginalListeners();
-    fluidGuard == null ? void 0 : fluidGuard.disconnect();
-    fluidGuard = null;
     activePlayer == null ? void 0 : activePlayer.destroy();
     activePlayer = null;
   }
@@ -23635,34 +23652,34 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       hideElement(postVideosList);
       const items2 = Array.from(postVideosList.querySelectorAll(":scope > li"));
       items2.forEach((item2, index) => {
-        var _a, _b, _c;
+        var _a, _b, _c, _d;
         hideElement(item2);
         const summary = (_b = (_a = item2.querySelector("summary")) == null ? void 0 : _a.textContent) == null ? void 0 : _b.trim();
-        const sourceEl = item2.querySelector("video source") || item2.querySelector("video");
-        const linkEl = item2.querySelector("a[href]");
-        const src = (sourceEl == null ? void 0 : sourceEl.src) || (linkEl == null ? void 0 : linkEl.href) || "";
+        const media = mediaSource(item2.querySelector("video"), (_c = item2.querySelector("a[href]")) == null ? void 0 : _c.href);
+        const { src } = media;
         if (src) {
           videosData.push({
-            title: summary || ((_c = src.split("/").pop()) == null ? void 0 : _c.split("?")[0]) || t("kui.video.untitled", { n: index + 1 }),
-            src
+            title: summary || ((_d = src.split("/").pop()) == null ? void 0 : _d.split("?")[0]) || t("kui.video.untitled", { n: index + 1 }),
+            ...media
           });
         }
       });
     }
     const rawVideos = Array.from(postBody.querySelectorAll("video"));
     rawVideos.forEach((video, index) => {
-      var _a, _b, _c, _d;
+      var _a, _b, _c;
       if (video.closest(".kui-video-gallery-layout"))
         return;
       const parentContainer = video.closest("li, .post__file, .fileThumb, figure, div.post__video, .fluid_video_wrapper") || video;
       hideElement(parentContainer);
       hideElement(video);
-      const src = video.src || ((_a = video.querySelector("source")) == null ? void 0 : _a.src) || "";
+      const media = mediaSource(video);
+      const { src } = media;
       if (src && !videosData.some((v2) => v2.src === src)) {
-        const titleCandidate = ((_c = (_b = parentContainer.querySelector("summary, figcaption, .file-name, a")) == null ? void 0 : _b.textContent) == null ? void 0 : _c.trim()) || video.getAttribute("title") || ((_d = src.split("/").pop()) == null ? void 0 : _d.split("?")[0]) || t("kui.video.untitled", { n: index + 1 });
+        const titleCandidate = ((_b = (_a = parentContainer.querySelector("summary, figcaption, .file-name, a")) == null ? void 0 : _a.textContent) == null ? void 0 : _b.trim()) || video.getAttribute("title") || ((_c = src.split("/").pop()) == null ? void 0 : _c.split("?")[0]) || t("kui.video.untitled", { n: index + 1 });
         videosData.push({
           title: titleCandidate,
-          src
+          ...media
         });
         if (!videoSectionContainer) {
           videoSectionContainer = parentContainer.parentElement;
@@ -23686,7 +23703,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     migratePlayerSettings();
     ensureKit();
     const player = videoPlayer({
-      playlist: videosData.map((v2) => ({ src: v2.src, title: v2.title, type: "video/mp4" })),
+      playlist: videosData,
       store: playerStore,
       storePrefix: PLAYER_PREFIX,
       labels: playerLabels,
@@ -23695,6 +23712,7 @@ ${t("kui.embeds.passwordTitle", { password })}`;
       keyboard: "global",
       gestures: { formatSeek: (n) => t("kui.video.seekSeconds", { n }) }
     });
+    isolateMedia(player.video);
     activePlayer = player;
     const galleryLayout = document.createElement("div");
     galleryLayout.className = "kui-video-gallery-layout kui-post-section kdl-scope";
@@ -23704,17 +23722,6 @@ ${t("kui.embeds.passwordTitle", { password })}`;
     } else {
       targetParent.appendChild(galleryLayout);
     }
-    let fluidEvictions = 0;
-    fluidGuard = new MutationObserver(() => {
-      const wrapper = galleryLayout.querySelector(".fluid_video_wrapper");
-      if (fluidEvictions >= 3 || !wrapper) return;
-      fluidEvictions++;
-      player.video.removeAttribute("controls");
-      player.box.prepend(player.video);
-      wrapper.remove();
-      player.select(player.index());
-    });
-    fluidGuard.observe(galleryLayout, { childList: true, subtree: true });
   }
   const TARGETS = {
     title: () => document.querySelector(".post__title > span"),

@@ -152,6 +152,8 @@ export interface KuiAppState {
 }
 
 export interface VideoData {
+  poster?: string;
+  type?: string;
   title: string;
   src: string;
 }

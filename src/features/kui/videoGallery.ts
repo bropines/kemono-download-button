@@ -28,12 +28,26 @@ function hookFlush(): void {
 }
 
 let activePlayer: VideoPlayerHandle | null = null;
-let fluidGuard: MutationObserver | null = null;
+// A site-wide Plyr or Fluid scan must never claim our media element. Keep the kit's
+// controls in the page for keyboard focus and fullscreen, isolating just the video.
+function isolateMedia(video: HTMLVideoElement): void {
+  const host = document.createElement('div');
+  host.className = video.className;
+  video.replaceWith(host);
+  Object.assign(video.style, { display: 'block', width: '100%', height: '100%', objectFit: 'contain' });
+  host.attachShadow({ mode: 'open' }).append(video);
+}
+
+function mediaSource(video: HTMLVideoElement | null, fallback = '') {
+  const source = video?.querySelector<HTMLSourceElement>('source[src]');
+  const src = video?.src || source?.src || video?.currentSrc || fallback;
+  const poster = video?.poster || video?.dataset.poster || undefined;
+  const type = source?.src === src ? source.type || undefined : undefined;
+  return { src, poster, type };
+}
 
 export function destroyVideoGallery(): void {
   flushHiddenOriginalListeners();
-  fluidGuard?.disconnect();
-  fluidGuard = null;
   activePlayer?.destroy();
   activePlayer = null;
 }
@@ -65,14 +79,12 @@ export function initializeVideoGallery(): void {
     items.forEach((item, index) => {
       hideElement(item);
       const summary = item.querySelector("summary")?.textContent?.trim();
-      const sourceEl = item.querySelector<HTMLSourceElement>("video source") || item.querySelector<HTMLVideoElement>("video");
-      const linkEl = item.querySelector<HTMLAnchorElement>("a[href]");
-      const src = sourceEl?.src || linkEl?.href || "";
-
+      const media = mediaSource(item.querySelector('video'), item.querySelector<HTMLAnchorElement>('a[href]')?.href);
+      const { src } = media;
       if (src) {
         videosData.push({
           title: summary || src.split("/").pop()?.split("?")[0] || t('kui.video.untitled', { n: index + 1 }),
-          src: src
+          ...media
         });
       }
     });
@@ -87,7 +99,8 @@ export function initializeVideoGallery(): void {
     hideElement(parentContainer);
     hideElement(video);
 
-    const src = video.src || video.querySelector("source")?.src || "";
+    const media = mediaSource(video);
+    const { src } = media;
     if (src && !videosData.some(v => v.src === src)) {
       const titleCandidate = parentContainer.querySelector("summary, figcaption, .file-name, a")?.textContent?.trim()
         || video.getAttribute("title")
@@ -96,7 +109,7 @@ export function initializeVideoGallery(): void {
 
       videosData.push({
         title: titleCandidate,
-        src: src
+        ...media
       });
       if (!videoSectionContainer) {
         videoSectionContainer = parentContainer.parentElement;
@@ -128,7 +141,7 @@ export function initializeVideoGallery(): void {
   ensureKit();
 
   const player = videoPlayer({
-    playlist: videosData.map((v) => ({ src: v.src, title: v.title, type: 'video/mp4' })),
+    playlist: videosData,
     store: playerStore,
     storePrefix: PLAYER_PREFIX,
     labels: playerLabels,
@@ -137,6 +150,7 @@ export function initializeVideoGallery(): void {
     keyboard: 'global',
     gestures: { formatSeek: (n) => t('kui.video.seekSeconds', { n }) },
   });
+  isolateMedia(player.video);
   activePlayer = player;
 
   const galleryLayout = document.createElement("div");
@@ -148,19 +162,4 @@ export function initializeVideoGallery(): void {
   } else {
     targetParent.appendChild(galleryLayout);
   }
-
-  // The site runs fluidPlayer() on every <video> in the document (pawchive: getElementsByTagName("video")),
-  // possibly after we built the gallery, and wraps our <video> in its own player. Put the video back first in the
-  // player box, drop Fluid's wrapper and controls, and load the video again.
-  let fluidEvictions = 0;
-  fluidGuard = new MutationObserver(() => {
-    const wrapper = galleryLayout.querySelector(".fluid_video_wrapper");
-    if (fluidEvictions >= 3 || !wrapper) return;
-    fluidEvictions++;
-    player.video.removeAttribute("controls");
-    player.box.prepend(player.video);
-    wrapper.remove();
-    player.select(player.index());
-  });
-  fluidGuard.observe(galleryLayout, { childList: true, subtree: true });
 }

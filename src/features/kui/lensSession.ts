@@ -1,17 +1,22 @@
+import { KUI_STORAGE_KEYS } from '../../config/storage';
+import { readStored, writeStored } from '../../state/gmStorage';
 import { NothingToTranslate, prepareTranslation } from '../../services/lensImages';
 
 export type LensMode = 'all' | 'ten' | 'browse' | 'inline' | 'off';
 
 /** One post owns the queue. Background work only prepares answers, never full-size canvases. */
 export class LensSession {
-  mode: LensMode = 'off';
+  mode: LensMode;
   done = 0;
   skipped = 0;
   total = 0;
   private generation = 0;
   private listeners = new Set<(changed: boolean) => void>();
 
-  constructor(private links: HTMLAnchorElement[], private connected: () => boolean) {}
+  constructor(private links: HTMLAnchorElement[], private connected: () => boolean) {
+    const saved = readStored<string>(KUI_STORAGE_KEYS.LENS_BROWSE_MODE, 'off');
+    this.mode = saved === 'inline' || saved === 'browse' ? saved : 'off';
+  }
 
   includes(index: number, expanded: boolean): boolean {
     if (this.mode === 'inline') return !expanded;
@@ -30,6 +35,10 @@ export class LensSession {
 
   select(mode: LensMode) {
     const generation = ++this.generation;
+    // Batch jobs are one-off actions. Restoring originals also clears the saved preference.
+    if (mode === 'browse' || mode === 'inline' || mode === 'off') {
+      writeStored(KUI_STORAGE_KEYS.LENS_BROWSE_MODE, mode);
+    }
     this.mode = mode;
     this.done = this.skipped = 0;
     this.total = mode === 'all' ? this.links.length : mode === 'ten' ? Math.min(10, this.links.length) : 0;

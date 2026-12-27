@@ -11,5 +11,6 @@ export const KUI_STORAGE_KEYS = {
   COMMENTS_LAYOUT: "kui_comments_layout",
   COMMENTS_LIMIT: "kui_comments_limit",
   COMMENTS_LIST_LIMIT: "kui_comments_list_limit",
+  LENS_BROWSE_MODE: "kui_lens_browse_mode",
   LENS_PANEL_OPEN: "kui_lens_panel_open"
 };
