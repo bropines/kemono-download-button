@@ -123,6 +123,12 @@ see above) draws it unchanged.  calls and, as upstream's  does, files a tiled st
 under its fingerprint plus , so the empty answer a single upload once
 got for the same pixels is not what comes back.
 
+## Translation retry (2.19.2)
+
+From upstream d3684fd, copy lens/ask.ts and lens/translation.ts together.
+Our lensImages.ts applies ocrOnly on both cache reads and before either write,
+since our older cache and store do not have upstream's editor or similarity lookup.
+
 ## Local files
 
 Two files here are not upstream's:

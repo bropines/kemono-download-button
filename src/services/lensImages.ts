@@ -5,6 +5,7 @@ import { cacheKey, clearCache, getCached, getRender, putCached, putRender, rende
 import { acquireSource, fingerprint } from '../vendor/lens/image';
 import type { Source } from '../vendor/lens/image';
 import { askLens } from '../vendor/lens/lens/ask';
+import { ocrOnly } from '../vendor/lens/lens/translation';
 import { tilingTag } from '../vendor/lens/lens/tiles';
 import { renderToBlob, renderToCanvas } from '../vendor/lens/render/canvas';
 import { clearStored, getStored, putStored, storedStats } from '../vendor/lens/store';
@@ -142,7 +143,7 @@ export class NothingToTranslate extends Error {}
 
 function usableAnswer(result: LensResult | null): LensResult | null {
   // Older caches can contain text without a translation. Keep genuine blank pages.
-  return result && !result.blocks.length && result.ocr.some(p => p.lines.length) ? null : result;
+  return result && ocrOnly(result) ? null : result;
 }
 
 // What Lens said about the picture at `url`: from memory, from an earlier visit (recognised by its
@@ -162,16 +163,7 @@ async function answer(url: string, settings: Settings, pixels: Pixels): Promise<
   }
   if (!result) {
     result = await askLens(pixels.source, settings);
-    if (!usableAnswer(result)) {
-      const language = result.contentLanguage.trim();
-      const base = (tag: string) => tag.toLowerCase().split('-')[0];
-      // Never resend an entire tiled strip or guess an unknown source language.
-      if (/^[a-z]{2}(?:-[a-z0-9]+)*$/i.test(language) && base(language) !== base(settings.targetLang)
-          && !tilingTag(pixels.width, pixels.height, settings)) {
-        result = await askLens(pixels.source, { ...settings, sourceLang: language, ocrLang: language });
-      }
-      if (!result.blocks.length) throw new NothingToTranslate(t('kui.lens.noTranslation'));
-    }
+    if (ocrOnly(result)) throw new NothingToTranslate(t('kui.lens.noTranslation'));
     putCached(key, result, settings);
     void putStored(hash, result, settings);
   }

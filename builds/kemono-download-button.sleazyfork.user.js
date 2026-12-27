@@ -19373,6 +19373,23 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
       release: () => bitmap.close()
     };
   }
+  function ocrOnly(result) {
+    return !result.blocks.length && result.ocr.some((paragraph) => paragraph.lines.length > 0);
+  }
+  async function askSingle(options, send, mayRetry) {
+    const first = await send(options);
+    if (options.sourceLang || !ocrOnly(first)) return first;
+    const language = first.contentLanguage.trim();
+    if (!/^(?:[a-z]{2}|fil)(?:-[a-z0-9]+)*$/i.test(language)) return first;
+    const base = (tag) => tag.toLowerCase().split("-")[0];
+    if (base(language) === base(options.targetLang) || mayRetry) return first;
+    try {
+      const second = await send({ ...options, sourceLang: language, ocrLang: options.ocrLang || language });
+      return second.blocks.length ? second : first;
+    } catch {
+      return first;
+    }
+  }
   const TILE_BELOW = 0.7;
   const TILE_ASPECT = 1.5;
   const TILE_MAX_ASPECT = 4;
@@ -19621,10 +19638,13 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     if (!status2) return true;
     return status2 === "408" || status2 === "429" || !status2.startsWith("4");
   }
-  async function askLens(source, options) {
+  async function askLens(source, options, mayRetry) {
     const { width, height } = sourceSize(source);
     const plan = planTiles(width, height, options);
-    if (!plan) return callLens(await encodeForUpload(source, options), options);
+    if (!plan) {
+      const image2 = await encodeForUpload(source, options);
+      return askSingle(options, (request2) => callLens(image2, request2), mayRetry);
+    }
     const total2 = plan.tiles.length;
     const results = new Array(total2);
     const ask = async (index) => {
@@ -20405,7 +20425,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
   class NothingToTranslate extends Error {
   }
   function usableAnswer(result) {
-    return result && !result.blocks.length && result.ocr.some((p2) => p2.lines.length) ? null : result;
+    return result && ocrOnly(result) ? null : result;
   }
   async function answer(url, settings2, pixels) {
     const key = cacheKey(url, settings2);
@@ -20418,14 +20438,7 @@ ${fieldDoc("imageTranslateSharpness", "render scale of the text layer: 1, 2 or 3
     }
     if (!result) {
       result = await askLens(pixels.source, settings2);
-      if (!usableAnswer(result)) {
-        const language = result.contentLanguage.trim();
-        const base = (tag) => tag.toLowerCase().split("-")[0];
-        if (/^[a-z]{2}(?:-[a-z0-9]+)*$/i.test(language) && base(language) !== base(settings2.targetLang) && !tilingTag(pixels.width, pixels.height, settings2)) {
-          result = await askLens(pixels.source, { ...settings2, sourceLang: language, ocrLang: language });
-        }
-        if (!result.blocks.length) throw new NothingToTranslate(t("kui.lens.noTranslation"));
-      }
+      if (ocrOnly(result)) throw new NothingToTranslate(t("kui.lens.noTranslation"));
       putCached(key, result, settings2);
       void putStored(hash, result, settings2);
     }
